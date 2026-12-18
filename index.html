@@ -246,6 +246,14 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 #heatEarn{position:absolute;inset:0;pointer-events:none;z-index:2}
 #heatEarn span{position:absolute;left:0;top:0;white-space:nowrap;font:clamp(10px,1.3vw,19px) pixel;color:#91ff9d;paint-order:stroke fill;-webkit-text-stroke:5px #11192d;text-shadow:0 4px #12203a}
 #heatEarn .big{color:#ffdc47}
+#heatEarn span:before{content:"✦";color:#fff59a;margin-right:3px}
+#heatEarn span:after{content:"✦";color:#ffcf24;font-size:.7em;margin-left:4px;vertical-align:top}
+.cashCoin{position:absolute;opacity:0;z-index:3;top:-7px;left:-7px;width:14px;height:14px;border:2px solid #401d2e;border-radius:50%;background:#ffdf36;box-shadow:inset 2px 2px #fff9b4,inset -2px -2px #e88912,0 1px 0 #4e2241;pointer-events:none}
+.cashCoin:before{content:"";position:absolute;left:4px;top:2px;width:2px;height:6px;background:#b26211}
+#rank.heatRank{left:auto;top:4.5%;right:3.2%;scale:.68;transform:rotate(-7deg);transform-origin:top right}
+@media(max-height:540px),(max-width:820px){#rank.heatRank{scale:.45;top:5%;right:4%}#rank.heatRank #rankWord{display:none}}
+@media(max-width:540px) and (orientation:portrait){#rank.heatRank{top:16%;scale:.43;right:auto;left:5%;transform-origin:top left}}
+@media(prefers-reduced-motion:reduce){#rank.heatRank #rankBurst{animation:none}}
 @media(max-width:620px),(max-height:500px){
  #heatStats{padding:3px 6px;gap:1px 3px}
  #heatStats b{font-size:clamp(9px,2.4vw,12px)}
@@ -3416,6 +3424,42 @@ function soundtrack(ac){
    o.connect(v).connect(out)
    o.start(t);o.stop(t+len)
  }
+ // One cached cash-register strike. A rack of teeth, drawer stop and
+ // inharmonic bell partials give it a short attack and a ringing tail.
+ let register,lastTill=-1
+ function makeRegister(){
+   const rate=ac.sampleRate,b=ac.createBuffer(1,Math.ceil(rate*.72),rate)
+   const data=b.getChannelData(0)
+   function strike(at,duration,level,freq,decay,noise=0){
+     let low=0
+     for(let i=0,j=Math.round(at*rate);i<duration*rate&&j+i<data.length;i++){
+       const t=i/rate,n=Math.random()*2-1
+       low+=.35*(n-low)
+       const wave=Math.sin(t*freq*2*Math.PI)
+       data[j+i]+=level*Math.min(1,t*1700)*Math.exp(-t*decay)*(wave+noise*(n-low))
+     }
+   }
+   strike(0,.1,.32,218,49,1.1)
+   for(let i=0;i<5;i++)strike(.009+.014*i,.024,.13,810+131*i,158,1.3)
+   strike(.079,.13,.43,148,34,.74)
+   for(const [f,v,k] of [[1319,.38,7],[1760,.23,10],[2835,.16,13],[3517,.13,16],[5010,.09,23]]){
+     strike(.094,.62,v,f,k)
+   }
+   for(const [at,f] of [[.192,2637],[.242,2190],[.302,3520]])strike(at,.16,.14,f,30,.24)
+   return b
+ }
+ function cashRegister(amount){
+   const t=ac.currentTime,delta=t-lastTill
+   if(delta<.07)return
+   lastTill=t
+   const src=ac.createBufferSource(),gain=ac.createGain()
+   src.buffer=register??=makeRegister()
+   src.playbackRate.value=delta<.32?1.26:amount>=50?1.12:amount>=25?1.06:1
+   gain.gain.value=delta<.32?.34:.69
+   src.connect(gain).connect(bus)
+   src.start(t+.055,delta<.32?.084:0)
+   if(amount>=50)voice(t+.31,2093,.39,.18,'sine',2093)
+ }
  function pickup(kind){
    const t=ac.currentTime
    if(kind==='cash'){
@@ -3479,7 +3523,7 @@ function soundtrack(ac){
      crashSound(ac,kind,p,bus)
    }
  }
- return {update,hit,panic,pickup}
+ return {update,hit,panic,pickup,cashRegister}
 }
 
 </script><script>
@@ -4457,6 +4501,7 @@ class Heat{
  }
  earn(amount,source){
   this.money+=amount
+  this.sound?.cashRegister?.(amount)
   const [x,y]=xy(source.x,source.y)
   const gain={amount,x,y:y-(source.z||0)-27,age:0}
   // Keep simultaneous rewards from a chain explosion on separate rows.
@@ -4496,7 +4541,7 @@ class Heat{
   }else if(s.phase==='intercept'&&s.t>=.48){
    s.phase='clear';s.t=0
    this.stopped++;this.score+=25000;this.earn(25,s);this.speak('GOOD JOB !',true)
-   this.sound?.pickup('cash');this.tone(1250,95,.2,.26)
+   this.tone(1250,95,.2,.26)
    this.note('SNIPER NEUTRALISÉ · +25 000 PTS')
   }else if((s.phase==='clear'&&s.t>.85)||(s.phase==='hit'&&s.t>.38)){
    this.sniper=null;this.nextRoof=this.chaseTime+.65
@@ -4568,7 +4613,7 @@ class Heat{
    for(const s of this.sites){s.wind=0;s.kick=0;s.cd=0}
    this.score+=50000
    if(this.wave===5)this.startEscape()
-   else{this.money+=55;this.prep=true;this.note('Vague repoussée ! +55 $');this.sound?.pickup('cash')}
+   else{this.money+=55;this.prep=true;this.note('Vague repoussée ! +55 $');this.sound?.cashRegister?.(55)}
   }
  }
  // Bill coordinates are relative to the convoy. Drag brings them up to road
@@ -5177,7 +5222,9 @@ function updateRank(score,state){
  let idx=0
  for(let i=styleRanks.length-1;i>=0;i--)if(score>=styleRanks[i].min){idx=i;break}
  const r=styleRanks[idx]
- const show=state==='crash'||(state==='drive'&&score>0)
+ const heat=g.map==='heat'
+ rankEl.classList.toggle('heatRank',heat)
+ const show=state==='crash'||(state==='drive'&&(score>0||heat&&g.wave>0))
  rankEl.hidden=!show
  if(!show)return r
  if(idx!==lastRank){
@@ -5189,7 +5236,7 @@ function updateRank(score,state){
   rankEmoji.textContent=r.emoji
   rankWord.textContent=r.word
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-   rankEl.animate([{transform:'scale(2.1) rotate(-20deg)'},{transform:'scale(.9) rotate(4deg)',offset:.45},{transform:'scale(1) rotate(-7deg)'}],{duration:440})
+   rankEl.animate([{transform:'scale('+(heat?1.34:2.1)+') rotate(-20deg)'},{transform:'scale(.9) rotate(4deg)',offset:.45},{transform:'scale(1) rotate(-7deg)'}],{duration:440})
   }
   burstFx(rankFx,r.color,r.grade==='SSS'?26:16)
   if(lastRank>=0){
@@ -5658,6 +5705,28 @@ function rollBudget(from,to,spin){
  }
  total.append(' $')
 }
+const cashMotion=matchMedia('(prefers-reduced-motion:reduce)')
+function collectCoins(a){
+ const target=wallet.querySelector('span').getBoundingClientRect()
+ const x=target.left+target.width/2,y=target.top+target.height/2
+ const dx=x-a.sx,dy=y-a.sy
+ const count=a.amount>=25?4:3
+ for(let i=0;i<count;i++){
+  const coin=document.createElement('i')
+  coin.className='cashCoin';coin.setAttribute('aria-hidden','true')
+  const at=(u,v,k)=>'translate('+u+'px,'+v+'px) scaleX('+k+')'
+  const spread=(i-(count-1)*.5)*15
+  $('#heatHud').append(coin)
+  const flight=coin.animate([
+   {transform:at(a.sx,a.sy,.4),opacity:0},
+   {transform:at(a.sx+spread,a.sy-29,1),offset:.18,opacity:1},
+   {transform:at(a.sx+spread+dx*.17,a.sy+dy*.17-58,.22),offset:.42},
+   {transform:at(a.sx+dx*.59,a.sy+dy*.59-45,1),offset:.73},
+   {transform:at(x,y,.5),opacity:1}
+  ],{duration:480,delay:i*42,easing:'ease-in'})
+  flight.finished.then(()=>coin.remove(),()=>coin.remove())
+ }
+}
 function moneyHud(){
  if(wallet.game!==g||wallet.money!==g.money){
   const cashUp=wallet.game===g&&g.money>wallet.money&&!matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -5665,7 +5734,9 @@ function moneyHud(){
   wallet.game=g;wallet.money=g.money
   wallet.querySelector('span').textContent=g.money>=500?'🤑':g.money>=180?'💰':g.money>=80?'💵':'🪙'
   if(cashUp)
-   wallet.animate([{transform:'scale(1.11)',filter:'brightness(1.8)'},{transform:'scale(1)',filter:'brightness(1)'}],{duration:300})
+   wallet.animate([{filter:'brightness(1.7)'},{transform:'scale(1)',filter:'brightness(1)',offset:.52},
+    {transform:'scale(1.12)',filter:'brightness(1.65)',boxShadow:'0 0 22px #ffcd36',offset:.77},
+    {transform:'scale(1)',filter:'brightness(1)'}],{duration:735})
  }
  if(wallet.score!==g.score){
   wallet.score=g.score
@@ -5676,12 +5747,17 @@ function moneyHud(){
  g.gains.forEach((a,i)=>{
   let el=layer.children[i]
   if(!el){el=document.createElement('span');layer.append(el)}
+  if(!a.collected){
+   a.collected=true
+   if(!cashMotion.matches)collectCoins(a)
+  }
   if(el.amount!==a.amount){
    el.amount=a.amount;el.textContent='+'+cash(a.amount)
    el.classList.toggle('big',a.amount>15)
   }
   const t=a.age
-  el.style.transform='translate(-50%,-50%) translate('+a.sx+'px,'+a.sy+'px) scale('+(1+.25*Math.sin(Math.min(1,t*4)*Math.PI))+')'
+  const pop=cashMotion.matches?0:Math.sin(Math.min(1,t*3.8)*Math.PI)
+  el.style.transform='translate(-50%,-50%) translate('+a.sx+'px,'+a.sy+'px) rotate(-6deg) scale('+(1+.45*pop)+')'
   el.style.opacity=Math.min(1,(1.15-t)*4)
  })
 }
@@ -5708,7 +5784,8 @@ function comicHud(){
 }
 function heatHud(){
  const ready=g.state==='ready',end=g.state==='done',driving=g.state==='drive'
- for(const id of ['speed','dial','rank','raceInfo','racePop','raceSOS','touch','rotate','towerCallout','rbWarn'])$('#'+id).hidden=true
+ const tier=updateRank(g.score,g.state)
+ for(const id of ['speed','dial','raceInfo','racePop','raceSOS','touch','rotate','towerCallout','rbWarn'])$('#'+id).hidden=true
  for(const id of ['picker','mapPicker','brand','actions','go'])$('#'+id).hidden=!ready
  $('#go').disabled=false;$('#go').style.filter=''
  $('#label').textContent='HEAT';$('#tips').textContent=g.gunner?g.maxLife+' PV · TIREUR AUTO · 5 VAGUES':'DÉFENDS LE CONVOI · 5 VAGUES'
@@ -5741,7 +5818,7 @@ function heatHud(){
  }
  if(end&&previous!=='done'){
   $('#modal').hidden=false;$('h1').textContent=g.life?'ÉVASION !':'INTERCEPTÉ !'
-  $('#summary').innerHTML=g.spec.name+' · '+(g.life?'Pont atteint !':'Vague '+g.wave+'/5')+'<br>'+g.kills+' véhicules neutralisés · '+g.stopped+' interception'+(g.stopped===1?'':'s')+'<br>🏆 '+g.score.toLocaleString('fr-FR')+' PTS'
+  $('#summary').innerHTML='<div class="modalRank" style="--rc:'+tier.color+'"><b>'+tier.grade+'</b><span>'+tier.word+'</span><em>'+tier.emoji+'</em></div><br>'+g.spec.name+' · '+(g.life?'Pont atteint !':'Vague '+g.wave+'/5')+'<br>'+g.kills+' véhicules neutralisés · '+g.stopped+' interception'+(g.stopped===1?'':'s')+'<br>🏆 '+g.score.toLocaleString('fr-FR')+' PTS'
   $('#resume').textContent='GARAGE'
   let record=g.score
   try{record=Math.max(record,Number(localStorage.clubHeat)||0);localStorage.clubHeat=record}catch{}
