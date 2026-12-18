@@ -542,39 +542,39 @@ const sfx={
 // dernière munition, puis on revient au blaster, infini mais limité par sa chaleur. Une arme
 // spéciale ne chauffe pas et tire même pendant la surchauffe du blaster.
 const ARMS={
- confetti:{name:'CONFETTIS',ammo:14,rate:.42,col:'#ffc531',glow:'#ffd433'},
- petard:{name:'PÉTARDS',ammo:8,rate:.5,col:'#ff8a1f',glow:'#ff8a1f'},
- zappeur:{name:'ZAPPEUR',ammo:70,rate:.08,col:'#54fff4',glow:'#54fff4'},
- scie:{name:'SCIES',ammo:10,rate:.55,col:'#c9cfe8',glow:'#fff6dc'},
- glace:{name:'GLAÇANT',ammo:16,rate:.32,col:'#46c8ff',glow:'#46c8ff'},
- disco:{name:'BOULE DISCO',ammo:4,rate:.9,col:'#ff4f9a',glow:'#ff4f9a'},
- bulles:{name:'BULLES',ammo:12,rate:.42,col:'#5aa8ff',glow:'#9fdcff'},
- ricochet:{name:'RICOCHET',ammo:24,rate:.24,col:'#3fe08a',glow:'#3fe08a'},
- trounoir:{name:'TROU NOIR',ammo:3,rate:1.1,col:'#b06bff',glow:'#b06bff',rare:true},
+ confetti:{name:'CONFETTIS',ammo:14,rate:.42,col:'#ffc531',glow:'#ffd433',tip:'Gerbe de confettis qui explosent'},
+ petard:{name:'PÉTARDS',ammo:8,rate:.5,col:'#ff8a1f',glow:'#ff8a1f',tip:'Rebondit puis explose'},
+ zappeur:{name:'ZAPPEUR',ammo:70,rate:.08,col:'#54fff4',glow:'#54fff4',tip:'Éclair qui saute de robot en robot'},
+ scie:{name:'SCIES',ammo:10,rate:.55,col:'#c9cfe8',glow:'#fff6dc',tip:'Lame qui transperce et rebondit'},
+ glace:{name:'GLAÇANT',ammo:16,rate:.32,col:'#46c8ff',glow:'#46c8ff',tip:'Gèle le robot sur place'},
+ disco:{name:'BOULE DISCO',ammo:4,rate:.9,col:'#ff4f9a',glow:'#ff4f9a',tip:'Les robots dansent au lieu de tirer'},
+ bulles:{name:'BULLES',ammo:12,rate:.42,col:'#5aa8ff',glow:'#9fdcff',tip:'Enferme un robot qui s’écrase en tombant'},
+ ricochet:{name:'RICOCHET',ammo:24,rate:.24,col:'#3fe08a',glow:'#3fe08a',tip:'Laser qui rebondit trois fois'},
+ trounoir:{name:'TROU NOIR',ammo:3,rate:1.1,col:'#b06bff',glow:'#b06bff',rare:true,tip:'Aspire tout, puis implose'},
  // Lot 1. `letter` : symbole de la carte qui pose l'arme au sol.
- tarte:{name:'LANCE-TARTES',ammo:10,rate:.55,col:'#ff9ec4',glow:'#ffd0e4',letter:'1'},
- bowling:{name:'BOULE DE BOWLING',ammo:5,rate:.9,col:'#b06bff',glow:'#b06bff',letter:'2'},
- popcorn:{name:'POP-CORN',ammo:60,rate:.07,col:'#ffe9a0',glow:'#fff6dc',letter:'4'},
- feux:{name:'FEUX D’ARTIFICE',ammo:8,rate:.7,col:'#ff3049',glow:'#ffd433',letter:'5'},
- canard:{name:'CANARDS-MINES',ammo:6,rate:.6,col:'#ffc531',glow:'#ffc531',letter:'6'},
+ tarte:{name:'LANCE-TARTES',ammo:10,rate:.55,col:'#ff9ec4',glow:'#ffd0e4',letter:'1',tip:'Aveugle le robot : il ne tire plus'},
+ bowling:{name:'BOULE DE BOWLING',ammo:5,rate:.9,col:'#b06bff',glow:'#b06bff',letter:'2',tip:'Renverse tout sur sa ligne'},
+ popcorn:{name:'POP-CORN',ammo:60,rate:.07,col:'#ffe9a0',glow:'#fff6dc',letter:'4',tip:'Grains qui éclatent comme des pétards'},
+ feux:{name:'FEUX D’ARTIFICE',ammo:8,rate:.7,col:'#ff3049',glow:'#ffd433',letter:'5',tip:'Fusée, gerbe et étincelles'},
+ canard:{name:'CANARDS-MINES',ammo:6,rate:.6,col:'#ffc531',glow:'#ffc531',letter:'6',tip:'Explose au passage d’un robot'},
  // Lot 2.
- tornade:{name:'TORNADE',ammo:4,rate:1,col:'#9fdcff',glow:'#9fdcff',letter:'7'},
- retrecit:{name:'RÉTRÉCISSEUR',ammo:8,rate:.45,col:'#54fff4',glow:'#54fff4',letter:'8'},
- gravite:{name:'FUSIL À GRAVITÉ',ammo:6,rate:.8,col:'#b06bff',glow:'#b06bff',letter:'9'},
- sonique:{name:'CANON SONIQUE',ammo:10,rate:.6,col:'#9fdcff',glow:'#fff6dc',letter:'0'},
- glu:{name:'PISTOLET À GLU',ammo:14,rate:.35,col:'#7dff4a',glow:'#7dff4a',letter:'A'},
+ tornade:{name:'TORNADE',ammo:4,rate:1,col:'#9fdcff',glow:'#9fdcff',letter:'7',tip:'Aspire, fait tourner, projette'},
+ retrecit:{name:'RÉTRÉCISSEUR',ammo:5,rate:.45,col:'#54fff4',glow:'#54fff4',letter:'8',tip:'Rétrécit le robot : écrase-le en marchant dessus'},
+ gravite:{name:'FUSIL À GRAVITÉ',ammo:6,rate:.8,col:'#b06bff',glow:'#b06bff',letter:'9',tip:'Soulève les robots, ils retombent lourdement'},
+ sonique:{name:'CANON SONIQUE',ammo:10,rate:.6,col:'#9fdcff',glow:'#fff6dc',letter:'0',tip:'Repousse et détruit les tirs ennemis'},
+ glu:{name:'PISTOLET À GLU',ammo:14,rate:.35,col:'#7dff4a',glow:'#7dff4a',letter:'A',tip:'Englue : le robot rampe'},
  // Lot 3.
- piratage:{name:'FLÉCHETTES PIRATES',ammo:5,rate:.8,col:'#3fe08a',glow:'#3fe08a',letter:'I'},
- cle:{name:'CLÉ À MOLETTE',ammo:30,rate:.45,col:'#c9cfe8',glow:'#ffd433',letter:'M'},
- flammes:{name:'LANCE-FLAMMES',ammo:120,rate:.05,col:'#f08a24',glow:'#ff3049',letter:'L'},
- boomerang:{name:'BOOMERANG LASER',ammo:6,rate:.9,col:'#3fe08a',glow:'#3fe08a',letter:'O'},
- meteores:{name:'PLUIE DE MÉTÉORES',ammo:4,rate:1.2,col:'#f08a24',glow:'#ff3049',letter:'R'},
+ piratage:{name:'FLÉCHETTES PIRATES',ammo:5,rate:.8,col:'#3fe08a',glow:'#3fe08a',letter:'I',tip:'Le robot change de camp 8 s'},
+ cle:{name:'CLÉ À MOLETTE',ammo:20,rate:.45,col:'#c9cfe8',glow:'#ffd433',letter:'M',tip:'Corps à corps : assomme et renverse'},
+ flammes:{name:'LANCE-FLAMMES',ammo:120,rate:.05,col:'#f08a24',glow:'#ff3049',letter:'L',tip:'Met le feu aux robots'},
+ boomerang:{name:'BOOMERANG LASER',ammo:6,rate:.9,col:'#3fe08a',glow:'#3fe08a',letter:'O',tip:'Va chercher sa cible et revient'},
+ meteores:{name:'PLUIE DE MÉTÉORES',ammo:4,rate:1.2,col:'#f08a24',glow:'#ff3049',letter:'R',tip:'Vise une zone : cinq météores tombent'},
  // Lot 4.
- boulons:{name:'CANON À BOULONS',ammo:40,rate:.16,col:'#ffc531',glow:'#ffd433',letter:'V'},
- aimant:{name:'AIMANT BROYEUR',ammo:4,rate:1.2,col:'#ff3049',glow:'#ff3049',letter:'Y'},
- grappe:{name:'BOMBES À GRAPPE',ammo:5,rate:.9,col:'#f08a24',glow:'#ffd433',letter:'Z'},
- ballons:{name:'BALLONS D’EAU',ammo:12,rate:.5,col:'#5aa8ff',glow:'#9fdcff',letter:'+'},
- ventouses:{name:'ARBALÈTE À VENTOUSES',ammo:8,rate:.6,col:'#ff4f9a',glow:'#ff4f9a',letter:'-'},
+ boulons:{name:'CANON À BOULONS',ammo:40,rate:.16,col:'#ffc531',glow:'#ffd433',letter:'V',tip:'Rafale de boulons qui ricochent'},
+ aimant:{name:'AIMANT BROYEUR',ammo:4,rate:1.2,col:'#ff3049',glow:'#ff3049',letter:'Y',tip:'Attire les robots et les broie ensemble'},
+ grappe:{name:'BOMBES À GRAPPE',ammo:5,rate:.9,col:'#f08a24',glow:'#ffd433',letter:'Z',tip:'Éclate en cinq petites bombes'},
+ ballons:{name:'BALLONS D’EAU',ammo:12,rate:.5,col:'#5aa8ff',glow:'#9fdcff',letter:'+',tip:'Mouille : l’électricité fait double dégât'},
+ ventouses:{name:'ARBALÈTE À VENTOUSES',ammo:8,rate:.6,col:'#ff4f9a',glow:'#ff4f9a',letter:'-',tip:'Se colle, clignote, explose'},
 }
 // Les armes « rares » ne se trouvent pas au hasard : le lance-trou-noir récompense une horde.
 const ARM_KEYS=Object.keys(ARMS).filter(k=>!ARMS[k].rare)
@@ -628,7 +628,7 @@ function updateHorde(dt){
  const alive=ents.some(e=>e.robot&&e.horde)
  if(alive)return
  if(horde.wave>=horde.waves.length){
-  horde.over=true;slowmo(1.2,.3);tell('HORDE VAINCUE !',2.2);sfx.arm()
+  horde.over=true;slowmo(1.2,.3);tell('HORDE VAINCUE !',2.2);sfx.arm();unlock('horde')
   const a=p.a,x=p.x+cos(a)*1.2,y=p.y+sin(a)*1.2
   ents.push(armPickup('trounoir',solidAt(x,y)?p.x:x,solidAt(x,y)?p.y:y))
   dropBolts(p.x+cos(a)*.8,p.y+sin(a)*.8,12)
@@ -667,6 +667,19 @@ let p,score=0,floorScore=0,level=0,combo=0,lastKill=-9,time=0,levelTime=0,shake=
 let bolts=[],rings=[],kickTime=1,charged=false,confirmTime=0,confirmGold=false
 let alarmAt=0,bar=null,notice=0,best=0,aim={e:null,crit:false,d2:1e9,exact:false},wallHit=0
 try{const n=Number(localStorage.raidRecord);if(Number.isSafeInteger(n)&&n>0)best=n}catch{}
+// Records par étage (meilleur temps, en secondes) et succès, gardés dans ce navigateur. Clés
+// nouvelles : `raidRecord` (meilleur score) reste inchangé pour les records déjà enregistrés.
+// Une valeur illisible ou inattendue est ignorée, jamais propagée.
+const SUCCES={strike:'Strike',broyeur:'Broyeur',ecraseur:'Écraseur',horde:'Horde vaincue',tresor:'Chasseur de trésor',
+ secret:'Passage secret',miniboss:'Mini-boss abattu',boss:'Boss abattu',legendaire:'Combo légendaire'}
+const succes=new Set(),floorBest=[]
+try{for(const k of JSON.parse(localStorage.raidSucces||'[]'))if(Object.hasOwn(SUCCES,k))succes.add(k)}catch{}
+try{const a=JSON.parse(localStorage.raidEtages||'[]');if(Array.isArray(a))a.forEach((t,i)=>{if(Number.isSafeInteger(t)&&t>0)floorBest[i]=t})}catch{}
+function unlock(k){
+ if(succes.has(k))return
+ succes.add(k);try{localStorage.raidSucces=JSON.stringify([...succes])}catch{}
+ showTip('SUCCÈS DÉBLOQUÉ : '+SUCCES[k]+' ('+succes.size+'/'+Object.keys(SUCCES).length+')')
+}
 const num=n=>String(n).padStart(6,'0')
 $('#best').textContent=best?'RECORD · '+num(best):''
 const SOLID=1,DOOR=2,KEY=3
@@ -1159,6 +1172,9 @@ function tell(msg,d=1.4,combo=false){
  delete el.dataset.combo
  if(combo){void el.offsetWidth;el.dataset.combo='yes'}
 }
+// Ligne d'aide sous l'annonce, 2,6 s.
+let tipUntil=0
+function showTip(t){$('#tip').textContent=t;tipUntil=time+2.6}
 function popup(x,y,z,text,col='#ffd433'){pops.push({x,y,z,text,col,life:1})}
 function burst(x,y,z,n,cols,speed=3,size=.06,glow=false,life=1.4){
  for(let i=0;i<n;i++){
@@ -1227,6 +1243,7 @@ function kill(e){
  sfx.streak(mult)
  // Paliers de combo ; à quatre puis à sept destructions en série, le temps ralentit.
  if(combo>1)tell(combo===2?'DOUBLÉ !':combo===3?'TRIPLÉ !':combo===4?'CARNAGE !':combo<7?'DÉCHAÎNÉ ×'+mult:'LÉGENDAIRE ×'+mult,1,true)
+ if(combo>=7)unlock('legendaire')
  if(combo===4||combo===7){slowmo(1.5);sfx.slowmo()}
  const big=e.boss
  energyRing(e.x,e.y,e.z+.36,big?1.12:.52,e.critKill||e.hotKill,big?.34:.22)
@@ -1244,12 +1261,12 @@ function kill(e){
  else if(random()<{drone:.06,walker:.12,chrome:.15,kamikaze:.05,shield:.2,jumper:.15,turret:.2,flea:.03}[e.kind])ents.push({kind:BONUS_KEYS[floor(random()*BONUS_KEYS.length)],pick:true,x:e.x-.2,y:e.y,z:0,spin:0})
  if(e.mini){
   score+=MINI[e.mini].pts;popup(e.x,e.y,1.4,'+'+MINI[e.mini].pts,'#ffd433')
-  tell(MINI[e.mini].name+' DÉTRUITE !',2.2);slowmo(1.2,.3);treasure(e.x,e.y)
+  tell(MINI[e.mini].name+' DÉTRUITE !',2.2);slowmo(1.2,.3);treasure(e.x,e.y);unlock('miniboss')
  }
  if(e===bar)passBar()
  if(big){
   ents.push({kind:'card',pick:true,x:e.x,y:e.y,z:0,spin:0})
-  tell(BOSS[e.kind].name.slice(BOSS[e.kind].name.indexOf(' ')+1)+' DÉTRUIT !',2.2)
+  tell(BOSS[e.kind].name.slice(BOSS[e.kind].name.indexOf(' ')+1)+' DÉTRUIT !',2.2);unlock('boss')
   slowmo(1.6,.25)
  }
 }
@@ -1290,7 +1307,7 @@ function openCracks(x,y,r){
   if(cell(i,j)!=='X'||hypot(i+.5-x,j+.5-y)>r+.5)continue
   grid[j][i]='.';flowT=0;score+=150
   burst(i+.5,j+.5,.5,40,[abgr(P.navy),abgr(P.plate),abgr(P.gold),abgr(P.ink)],3.2,.08,false,1.4)
-  popup(i+.5,j+.5,.9,'+150','#ffd433');tell('PASSAGE SECRET !',1.8);sfx.crate()
+  popup(i+.5,j+.5,.9,'+150','#ffd433');tell('PASSAGE SECRET !',1.8);sfx.crate();unlock('secret')
  }
 }
 function explode(b){
@@ -1323,7 +1340,7 @@ function openChest(e){
  const i=ents.indexOf(e);if(i<0)return
  ents.splice(i,1);blockers.delete(floor(e.y)*cols+floor(e.x))
  burst(e.x,e.y,.5,34,[abgr(P.gold),abgr(P.amber),abgr(P.white),abgr(P.plum)],3,.06,true,1)
- shake=max(shake,.3);treasure(e.x,e.y)
+ shake=max(shake,.3);treasure(e.x,e.y);unlock('tresor')
 }
 // Boulons : jaillissent, rebondissent, puis filent vers le joueur quand il passe près.
 function dropBolts(x,y,n){
@@ -1448,7 +1465,7 @@ function updateRobot(e,dt){
  // Rétréci : minuscule pendant 6 s ; le joueur qui lui marche dessus l'écrase.
  if(e.shrink>0){
   e.shrink-=dt
-  if(hypot(p.x-e.x,p.y-e.y)<e.r+.3&&p.z<.2){tell('ÉCRASÉ !',1.2,true);sfx.squash();burst(e.x,e.y,.05,16,[abgr(P.steel),abgr(P.pale),abgr(P.mint)],2.4,.04,false,.6);damage(e,99,false,false);return}
+  if(hypot(p.x-e.x,p.y-e.y)<e.r+.3&&p.z<.2){tell('ÉCRASÉ !',1.2,true);unlock('ecraseur');sfx.squash();burst(e.x,e.y,.05,16,[abgr(P.steel),abgr(P.pale),abgr(P.mint)],2.4,.04,false,.6);damage(e,99,false,false);return}
   if(e.shrink<=0){e.scale=e.scale0;e.r=e.r0}
  }
  // Englué : 5 s au ralenti, tir deux fois moins souvent (voir moveTo et le refroidissement).
@@ -1770,7 +1787,7 @@ function zapShot(){
  const chain=[t]
  for(let cur=t,j=0;j<3&&t.robot;j++){
   let next=null,nd=3.4
-  for(const e of ents)if(e.robot&&e.dying<0&&!chain.includes(e)){const d=hypot(e.x-cur.x,e.y-cur.y);if(d<nd&&los(cur.x,cur.y,e.x,e.y)){nd=d;next=e}}
+  for(const e of ents)if(foe(e)&&!chain.includes(e)){const d=hypot(e.x-cur.x,e.y-cur.y);if(d<nd&&los(cur.x,cur.y,e.x,e.y)){nd=d;next=e}}
   if(!next)break
   chain.push(next);cur=next
  }
@@ -1782,6 +1799,10 @@ function zapShot(){
  arcs.push({pts:chain.map(e=>[e.x,e.y,(e.z||0)+.45]),life:.07})
  if(wet)zapWet(wet,1,chain)
 }
+// Cibles des armes spéciales : un robot vivant et hostile (un robot piraté combat pour le joueur).
+const foe=e=>e.robot&&e.dying<0&&!(e.ally>0)
+// Les armes qui roulent ou marchent au sol (boule, canard, grains) passent sous un robot volant haut.
+const low=e=>(e.z||0)<.8
 // Boule disco : lancée à quatre cases, elle s'arrête en l'air et tourne 4 s. Ses faisceaux
 // éblouissent les robots en vue à moins de 4,5 cases : ils dansent sur place et perdent un
 // point de vie toutes les demi-secondes. Les boss résistent à la danse mais pas aux dégâts.
@@ -1796,7 +1817,7 @@ function updateDisco(b,dt){
  b.beat-=dt
  if(b.t>.65&&b.beat<=0){
   b.beat=.5;sfx.disco()
-  for(const e of ents)if(e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<4.5&&los(b.x,b.y,e.x,e.y)){
+  for(const e of ents)if(foe(e)&&hypot(e.x-b.x,e.y-b.y)<4.5&&los(b.x,b.y,e.x,e.y)){
    if(!e.boss)e.dance=.6
    arcs.push({from:[b.x,b.y,b.z],pts:[[e.x,e.y,(e.z||0)+.5]],life:.12,col:[P.pink,P.mint,P.gold][floor(random()*3)]})
    damage(e,1,false,false,true)
@@ -1813,7 +1834,7 @@ function bubbleShot(){
 function updateBubble(b,dt){
  b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z=.5+sin(b.life*9)*.04
  if(solidAt(b.x,b.y)){b.life=0;sfx.pop();burst(b.x,b.y,.5,8,[abgr(0x9fdcff)],1.5,.03,true,.3);return}
- const e=ents.find(e=>e.robot&&e.dying<0&&!(e.bubbled>0)&&!(e.float>0)&&e.fall===undefined&&hypot(e.x-b.x,e.y-b.y)<e.r+.2)
+ const e=ents.find(e=>foe(e)&&!(e.bubbled>0)&&!(e.float>0)&&e.fall===undefined&&hypot(e.x-b.x,e.y-b.y)<e.r+.2)
  if(!e)return
  b.life=0;wake(e);p.hits++
  if(e.boss){sfx.pop();damage(e,3,false,false);return}
@@ -1830,7 +1851,7 @@ function ricochetShot(){
    d+=.05;const nx=x+dx*.05,ny=y+dy*.05
    if(solidAt(nx,ny)){reflect=solidAt(nx,y)?'x':'y';break}
    x=nx;y=ny
-   for(const e of ents)if(e.robot&&e.dying<0&&!hit.has(e)&&hypot(e.x-x,e.y-y)<e.r){
+   for(const e of ents)if(foe(e)&&!hit.has(e)&&hypot(e.x-x,e.y-y)<e.r){
     hit.add(e)
     if(guarded(e)&&abs(wrap(e.a-atan2(y-e.y,x-e.x)))<1.15){parry(e);reflect='back';break}
     damage(e,2,false,false);p.hits++
@@ -1861,12 +1882,12 @@ function updateHoles(dt){
   }
   for(const e of ents){
    const d=hypot(h.x-e.x,h.y-e.y);if(d>5||d<.05)continue
-   if(e.robot&&e.dying<0){slide(e,(h.x-e.x)/d*min(d,2.4*dt*(e.boss?.3:1)),(h.y-e.y)/d*min(d,2.4*dt*(e.boss?.3:1)),e.r);e.stun=max(e.stun||0,.1)}
+   if(foe(e)){slide(e,(h.x-e.x)/d*min(d,2.4*dt*(e.boss?.3:1)),(h.y-e.y)/d*min(d,2.4*dt*(e.boss?.3:1)),e.r);e.stun=max(e.stun||0,.1)}
    else if(e.bolt){e.x+=(h.x-e.x)*dt*2;e.y+=(h.y-e.y)*dt*2}
   }
   for(let i=0;i<4;i++){const a=random()*TAU,r=1.5+random()*2.5;parts.push({x:h.x+cos(a)*r,y:h.y+sin(a)*r,z:.2+random()*.8,vx:-cos(a)*r*1.6+sin(a)*2,vy:-sin(a)*r*1.6-cos(a)*2,vz:0,g:0,col:abgr(random()<.5?0xb06bff:P.pink),size:.035,life:.55,glow:true})}
   h.bite-=dt
-  if(h.bite<=0){h.bite=.5;for(const e of [...ents])if(e.robot&&e.dying<0&&hypot(h.x-e.x,h.y-e.y)<1)damage(e,1,false,false,true)}
+  if(h.bite<=0){h.bite=.5;for(const e of [...ents])if(foe(e)&&hypot(h.x-e.x,h.y-e.y)<1)damage(e,1,false,false,true)}
   if(h.t>2.5){h.done=true;blast(h.x,h.y,.5,2.6,14,1.6,false);slowmo(.5,.3);flash=max(flash,.6)}
  }
  holes=holes.filter(h=>!h.done)
@@ -1883,7 +1904,7 @@ function splat(x,y,z){
 }
 function updatePie(b,dt){
  b.life-=dt;b.vz-=4*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.spin+=dt*4
- const e=ents.find(e=>e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<e.r+.2)
+ const e=ents.find(e=>foe(e)&&hypot(e.x-b.x,e.y-b.y)<e.r+.2)
  if(e){
   b.life=0;splat(b.x,b.y,b.z);wake(e);p.hits++
   e.blind=e.boss?1.2:4;damage(e,2,false,false);popup(e.x,e.y,e.z+1.1,'AVEUGLÉ !','#ffd0e4')
@@ -1905,12 +1926,12 @@ function updateBowl(b,dt){
  }else{b.x=nx;b.y=ny}
  if(random()<dt*20)parts.push({x:b.x,y:b.y,z:.03,vx:0,vy:0,vz:.2,col:abgr(P.steel),size:.03,life:.3,glow:false})
  for(const e of ents){
-  if(!e.robot||e.dying>=0||b.hit.has(e)||hypot(e.x-b.x,e.y-b.y)>e.r+.25)continue
+  if(!foe(e)||!low(e)||b.hit.has(e)||hypot(e.x-b.x,e.y-b.y)>e.r+.25)continue
   b.hit.add(e);wake(e);p.hits++
   const s=random()<.5?1:-1,sp=hypot(b.vx,b.vy)
   e.vx=-b.vy/sp*5*s+b.vx*.3;e.vy=b.vx/sp*5*s+b.vy*.3;e.jolt=1
   damage(e,6,false,false);sfx.pins();shake=max(shake,.25)
-  if(b.hit.size===3){tell('STRIKE !',1.6,true);score+=500;popup(e.x,e.y,1.2,'STRIKE +500','#ffd433')}
+  if(b.hit.size===3){tell('STRIKE !',1.6,true);unlock('strike');score+=500;popup(e.x,e.y,1.2,'STRIKE +500','#ffd433')}
  }
 }
 // Pop-corn : rafale de grains qui sautillent puis éclatent en petits pétards (1 dégât autour).
@@ -1922,11 +1943,11 @@ function updateCorn(b,dt){
  b.life-=dt;b.vz-=7*dt;b.z+=b.vz*dt
  if(b.z<.05){b.z=.05;b.vz=abs(b.vz)*.5}
  const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt
- const hit=ents.some(e=>e.robot&&e.dying<0&&hypot(e.x-nx,e.y-ny)<e.r+.1)
+ const hit=ents.some(e=>foe(e)&&low(e)&&hypot(e.x-nx,e.y-ny)<e.r+.1)
  if(solidAt(nx,ny)||hit||b.life<=0){
   b.life=0;sfx.corn()
   burst(b.x,b.y,b.z+.05,6,[abgr(P.white),abgr(0xffe9a0),abgr(P.gold)],1.8,.045,false,.5)
-  for(const e of [...ents])if(e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<e.r+.5)damage(e,1,false,false,true)
+  for(const e of [...ents])if(foe(e)&&hypot(e.x-b.x,e.y-b.y)<e.r+.5)damage(e,1,false,false,true)
   return
  }
  b.x=nx;b.y=ny
@@ -1941,12 +1962,12 @@ function updateRocket(b,dt){
  b.life-=dt
  const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt
  parts.push({x:b.x,y:b.y,z:b.z,vx:(random()-.5)*.5,vy:(random()-.5)*.5,vz:0,g:.3,col:abgr(b.spark?b.col:random()<.5?P.gold:P.white),size:.035,life:.35,glow:true})
- const hit=ents.some(e=>e.robot&&e.dying<0&&hypot(e.x-nx,e.y-ny)<e.r+.15)
+ const hit=ents.some(e=>foe(e)&&hypot(e.x-nx,e.y-ny)<e.r+.15)
  if(!(solidAt(nx,ny)||hit||b.life<=0)){b.x=nx;b.y=ny;return}
  b.life=0
  if(b.spark){
   sfx.crackle();burst(b.x,b.y,b.z,12,[abgr(b.col),abgr(P.white)],2.6,.04,true,.5)
-  for(const e of [...ents])if(e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<.9)damage(e,2,false,false,true)
+  for(const e of [...ents])if(foe(e)&&hypot(e.x-b.x,e.y-b.y)<.9)damage(e,2,false,false,true)
   return
  }
  blast(b.x,b.y,b.z,2.2,7,1.1,false)
@@ -1969,7 +1990,7 @@ function updateDuck(b,dt){
  if(solidAt(nx,ny))b.a+=PI;else{b.x=nx;b.y=ny}
  b.spin=b.a+sin(time*10)*.25
  if(b.talk<=0){b.talk=1.2+random()*1.4;sfx.quack()}
- const near=ents.some(e=>e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<1.3)
+ const near=ents.some(e=>foe(e)&&low(e)&&hypot(e.x-b.x,e.y-b.y)<1.3)
  if(b.life<=0||b.arm<=0&&near){b.life=0;sfx.quack();duckBoom(b)}
 }
 // ---------- Armes, lot 2 ----------
@@ -1990,7 +2011,7 @@ function updateTornado(b,dt){
  if(!solidAt(b.x+b.vx*dt,b.y+b.vy*dt)){b.x+=b.vx*dt;b.y+=b.vy*dt}else{b.vx*=-1;b.vy*=-1}
  for(let i=0;i<5;i++){const a=b.t*9+i*1.26,z=i*.28,r=.25+z*.45;parts.push({x:b.x+cos(a)*r,y:b.y+sin(a)*r,z,vx:-sin(a)*2,vy:cos(a)*2,vz:.4,g:0,col:abgr(i%2?0x9fdcff:P.white),size:.04,life:.25,glow:i%2===0})}
  if(b.t%0.6<dt)sfx.whoosh()
- for(const e of ents)if(e.robot&&e.dying<0&&!e.boss&&!e.mini&&hypot(e.x-b.x,e.y-b.y)<1.3){
+ for(const e of ents)if(foe(e)&&!e.boss&&!e.mini&&hypot(e.x-b.x,e.y-b.y)<1.3){
   if(!b.caught.has(e)){b.caught.add(e);wake(e);p.hits++}
  }
  let i=0
@@ -2025,22 +2046,22 @@ function gravityShot(){
  const {x,y}=beam(0xb06bff)
  burst(x,y,.4,30,[abgr(0xb06bff),abgr(P.pink),abgr(P.white)],3,.05,true,.6)
  for(const e of ents){
-  if(!e.robot||e.dying>=0||hypot(e.x-x,e.y-y)>2)continue
+  if(!foe(e)||hypot(e.x-x,e.y-y)>2)continue
   wake(e);p.hits++
   if(e.boss||e.mini){damage(e,2,false,false);continue}
   if(!(e.float>0)&&!(e.bubbled>0)&&e.fall===undefined)e.float=1.6
  }
 }
-// Canon sonique : une onde en cône (4 cases, 60°) repousse violemment les robots (2 dégâts),
+// Canon sonique : une onde en cône (4 cases, 60°) repousse violemment les robots (3 dégâts),
 // les étourdit et pulvérise les tirs ennemis qu'elle traverse.
 function sonicShot(){
  sfx.sonic();shake=max(shake,.35)
  for(let i=0;i<40;i++){const a=p.a+(random()-.5)*1.05,s=6+random()*3;parts.push({x:p.x+cos(a)*.4,y:p.y+sin(a)*.4,z:.3+random()*.5,vx:cos(a)*s,vy:sin(a)*s,vz:0,g:0,col:abgr(i%3?0x9fdcff:P.white),size:.04,life:.45,glow:true})}
  const inCone=(x,y,r)=>{const d=hypot(x-p.x,y-p.y);return d<r&&abs(wrap(atan2(y-p.y,x-p.x)-p.a))<.55}
- for(const e of ents)if(e.robot&&e.dying<0&&inCone(e.x,e.y,4)&&los(p.x,p.y,e.x,e.y)){
+ for(const e of ents)if(foe(e)&&inCone(e.x,e.y,4)&&los(p.x,p.y,e.x,e.y)){
   const a=atan2(e.y-p.y,e.x-p.x),k=e.boss||e.mini?.25:1
   e.vx=cos(a)*9*k;e.vy=sin(a)*9*k;e.jolt=1;e.stun=max(e.stun||0,.5*k);wake(e);p.hits++
-  damage(e,2,false,false)
+  damage(e,3,false,false)
  }
  for(const s of shots)if(inCone(s.x,s.y,4.5)){s.life=0;burst(s.x,s.y,s.z,6,[abgr(s.col),abgr(P.white)],1.5,.04,true,.3)}
 }
@@ -2053,12 +2074,12 @@ function glueShot(){
 function updateGlue(b,dt){
  b.life-=dt
  if(b.puddle){
-  for(const e of ents)if(e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<.75)e.glue=max(e.glue||0,2)
+  for(const e of ents)if(foe(e)&&hypot(e.x-b.x,e.y-b.y)<.75)e.glue=max(e.glue||0,2)
   return
  }
  b.vz-=3*dt;b.z=max(.04,b.z+b.vz*dt)
  const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt
- const e=ents.find(e=>e.robot&&e.dying<0&&hypot(e.x-nx,e.y-ny)<e.r+.15)
+ const e=ents.find(e=>foe(e)&&hypot(e.x-nx,e.y-ny)<e.r+.15)
  if(e){
   b.life=0;wake(e);p.hits++;e.glue=e.boss?2:5;damage(e,1,false,false);sfx.splat()
   popup(e.x,e.y,e.z+1,'ENGLUÉ !','#7dff4a');burst(b.x,b.y,b.z,14,[abgr(0x7dff4a),abgr(0x3fa02a)],1.6,.05,false,.6)
@@ -2084,12 +2105,12 @@ function hackShot(){
  popup(e.x,e.y,(e.z||0)+1.1,'PIRATÉ !','#3fe08a');burst(e.x,e.y,.6,16,[abgr(0x3fe08a),abgr(P.white)],2,.04,true,.4)
 }
 // Clé à molette géante : coup au corps à corps (portée 1,4 case) qui assomme et renverse
-// (5 dégâts). Elle s'use : 30 coups.
+// (5 dégâts). Elle s'use : 20 coups.
 function wrenchSwing(){
  sfx.swing()
  let hit=false
  for(const e of ents){
-  if(!e.robot||e.dying>=0||e.ally>0)continue
+  if(!foe(e))continue
   const d=hypot(e.x-p.x,e.y-p.y),a=atan2(e.y-p.y,e.x-p.x)
   if(d>1.4+e.r||abs(wrap(a-p.a))>.7)continue
   hit=true;wake(e);p.hits++
@@ -2105,7 +2126,7 @@ function flameShot(){
  for(let i=0;i<4;i++){const a=p.a+(random()-.5)*.35,s=5+random()*2;parts.push({x:p.x+cos(a)*.5,y:p.y+sin(a)*.5,z:.38,vx:cos(a)*s,vy:sin(a)*s,vz:.5,g:-.2,col:abgr([P.white,P.gold,P.orange,P.red][i]),size:.06+random()*.04,life:.5,glow:true})}
  if(random()<.3)sfx.flame()
  for(const e of ents){
-  if(!e.robot||e.dying>=0||e.ally>0)continue
+  if(!foe(e))continue
   const d=hypot(e.x-p.x,e.y-p.y),a=atan2(e.y-p.y,e.x-p.x)
   if(d>3+e.r||abs(wrap(a-p.a))>.3||!los(p.x,p.y,e.x,e.y))continue
   if(!(e.burnT>0))p.hits++
@@ -2123,14 +2144,14 @@ function updateBoomerang(b,dt){
  let goal=null
  if(!b.back){
   let best=7
-  for(const e of ents)if(e.robot&&e.dying<0&&!(e.ally>0)&&!b.hit.has(e)){const d=hypot(e.x-b.x,e.y-b.y),a=atan2(e.y-b.y,e.x-b.x);if(d<best&&abs(wrap(a-b.a))<1.4){best=d;goal=[e.x,e.y]}}
+  for(const e of ents)if(foe(e)&&!b.hit.has(e)){const d=hypot(e.x-b.x,e.y-b.y),a=atan2(e.y-b.y,e.x-b.x);if(d<best&&abs(wrap(a-b.a))<1.4){best=d;goal=[e.x,e.y]}}
   if(b.t>1.1){b.back=true;b.hit.clear();sfx.ricochet()}
  }else goal=[p.x,p.y]
  if(goal){const want=atan2(goal[1]-b.y,goal[0]-b.x);b.a+=clip(wrap(want-b.a),-6*dt,6*dt)}
  const sp=b.back?8:7,nx=b.x+cos(b.a)*sp*dt,ny=b.y+sin(b.a)*sp*dt
  if(solidAt(nx,ny)){if(!b.back){b.back=true;b.hit.clear()}else{b.life=0;return}}else{b.x=nx;b.y=ny}
  parts.push({x:b.x,y:b.y,z:b.z,vx:0,vy:0,vz:0,g:0,col:abgr(b.t%.1<.05?0x3fe08a:P.white),size:.04,life:.25,glow:true})
- for(const e of ents)if(e.robot&&e.dying<0&&!(e.ally>0)&&!b.hit.has(e)&&hypot(e.x-b.x,e.y-b.y)<e.r+.25){
+ for(const e of ents)if(foe(e)&&!b.hit.has(e)&&hypot(e.x-b.x,e.y-b.y)<e.r+.25){
   b.hit.add(e);wake(e);p.hits++;damage(e,zapWet(e,3),false,false);sfx.zap()
  }
  if(b.back&&hypot(p.x-b.x,p.y-b.y)<.5||b.life<=0)b.life=0
@@ -2177,7 +2198,7 @@ function updateBoltShot(b,dt){
   sfx.tink();burst(b.x,b.y,b.z,4,[abgr(P.gold),abgr(P.white)],1.4,.03,true,.2);return
  }
  b.x=nx;b.y=ny
- const e=ents.find(e=>e.robot&&e.dying<0&&!(e.ally>0)&&hypot(e.x-b.x,e.y-b.y)<e.r+.1)
+ const e=ents.find(e=>foe(e)&&hypot(e.x-b.x,e.y-b.y)<e.r+.1)
  if(e){b.life=0;wake(e);p.hits++;damage(e,2,false,false);sfx.tink();if(e.dying>=0)dropBolts(e.x,e.y,2)}
 }
 // Aimant broyeur : un électroaimant rouge se pose à 3 cases et attire pendant 1,5 s tous les
@@ -2192,7 +2213,7 @@ function updateMagnet(b,dt){
  b.t+=dt;b.life-=dt
  if(random()<dt*40){const a=random()*TAU,r=1+random()*3;parts.push({x:b.x+cos(a)*r,y:b.y+sin(a)*r,z:.2+random()*.6,vx:-cos(a)*r*2,vy:-sin(a)*r*2,vz:0,g:0,col:abgr(random()<.5?P.red:P.white),size:.03,life:.4,glow:true})}
  for(const e of ents){
-  if(!e.robot||e.dying>=0||e.ally>0||e.boss)continue
+  if(!foe(e)||e.boss)continue
   const d=hypot(b.x-e.x,b.y-e.y);if(d>5)continue
   if(!b.pulled.has(e)){b.pulled.add(e);wake(e)}
   if(d>.4)slide(e,(b.x-e.x)/d*min(d-.35,4*dt),(b.y-e.y)/d*min(d-.35,4*dt),e.r)
@@ -2204,6 +2225,7 @@ function updateMagnet(b,dt){
   for(const e of near){p.hits++;damage(e,3+4*(near.length-1),false,false)}
   burst(b.x,b.y,.5,30,[abgr(P.red),abgr(P.steel),abgr(P.white)],3,.05,false,.7)
   if(near.length>=2)tell('BROYÉS ×'+near.length,1.4,true)
+  if(near.length>=3)unlock('broyeur')
  }
 }
 // Bombes à grappe : lancé comme un pétard, il éclate en cinq bombes qui rebondissent et sautent
@@ -2222,11 +2244,11 @@ function throwBalloon(){
 function updateBalloon(b,dt){
  b.life-=dt;b.vz-=5*dt;b.z+=b.vz*dt
  const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt
- const hit=ents.some(e=>e.robot&&e.dying<0&&hypot(e.x-nx,e.y-ny)<e.r+.15)
+ const hit=ents.some(e=>foe(e)&&hypot(e.x-nx,e.y-ny)<e.r+.15)
  if(!(solidAt(nx,ny)||hit||b.z<.05||b.life<=0)){b.x=nx;b.y=ny;return}
  b.life=0;sfx.splash()
  burst(b.x,b.y,max(.1,b.z),28,[abgr(0x5aa8ff),abgr(0x9fdcff),abgr(P.white)],3,.045,false,.6)
- for(const e of ents)if(e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<1.5){
+ for(const e of ents)if(foe(e)&&hypot(e.x-b.x,e.y-b.y)<1.5){
   wake(e);p.hits++;e.wet=6;e.stun=max(e.stun||0,e.boss?.3:1)
   damage(e,1,false,false,true);sfx.zap();popup(e.x,e.y,(e.z||0)+1,'COURT-CIRCUIT !','#9fdcff')
   arcs.push({from:[e.x,e.y,(e.z||0)+.4],pts:[[e.x+(random()-.5)*.6,e.y+(random()-.5)*.6,(e.z||0)+1.1]],life:.15,col:0x9fdcff})
@@ -2261,7 +2283,7 @@ function updateCup(b,dt){
  }
  b.life-=dt
  const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt
- const e=ents.find(e=>e.robot&&e.dying<0&&!(e.ally>0)&&hypot(e.x-nx,e.y-ny)<e.r+.1)
+ const e=ents.find(e=>foe(e)&&hypot(e.x-nx,e.y-ny)<e.r+.1)
  if(e){b.on=e;b.fuse=1.2;b.life=9;wake(e);p.hits++;sfx.thup();popup(e.x,e.y,(e.z||0)+1,'COLLÉ !','#ff4f9a');return}
  if(solidAt(nx,ny)){b.fuse=1.2;b.life=9;sfx.thup();return}
  if(b.life<=0){b.fuse=.01;b.life=9;return}
@@ -2521,7 +2543,8 @@ function step(dt){
     }
     if(e.arm){
      const w=ARMS[e.arm]
-     if(p.weapon===e.arm)p.ammo=min(p.ammo+w.ammo,w.ammo*2);else{p.weapon=e.arm;p.ammo=w.ammo}
+     // Nouvelle arme : son effet en une ligne sous le nom ; une recharge n'affiche que le nom.
+     if(p.weapon===e.arm)p.ammo=min(p.ammo+w.ammo,w.ammo*2);else{p.weapon=e.arm;p.ammo=w.ammo;showTip(w.tip)}
      p.fireT=0;sfx.arm();tell(w.name+' !',1.3);popup(e.x,e.y,.6,'+'+w.ammo,w.col)
      continue
     }
@@ -2712,11 +2735,13 @@ function hud(){
  setText('#buffs',buffs.join(' · '))
  const left=ents.filter(e=>e.robot).length
  setText('#floor',`ÉTAGE ${level+1} · ${L.name} · ${left?left+' ROBOT'+(left>1?'S':''):'SECTEUR NETTOYÉ'}`)
+ if(tipUntil&&time>tipUntil){$('#tip').textContent='';tipUntil=0}
  if(notice&&time>notice){$('#call').textContent='';delete $('#call').dataset.combo;notice=0}
 }
 function begin(n=level,keep=false){
  initSound()
  level=n;pitch=kick=0;fovK=1;if(!keep){score=n===0?0:floorScore}
+ $('#tip').textContent='';tipUntil=0
  floorScore=score
  load(level)
  state='live'
@@ -2741,7 +2766,11 @@ function finish(kind){
   const last=level===LEVELS.length-1
   $('#report h2').textContent=last?'USINE LIBÉRÉE !':'ÉTAGE '+(level+1)+' TERMINÉ'
   $('#stars').innerHTML=stars.map(s=>s?'★':'<s>★</s>').join('')
+  // Record de l'étage : meilleur temps d'une partie terminée, en secondes entières.
+  const prev=floorBest[level],rec=prev===undefined||t<prev
+  if(rec){floorBest[level]=max(1,t);try{localStorage.raidEtages=JSON.stringify(floorBest.map(v=>v??0))}catch{}}
   $('#report p').innerHTML=`Temps ${t} s (objectif ${L.par} s) · Précision ${round(acc*100)} % · Dégâts subis ${p.taken}<br>Bonus ${bonus} · Score <b>${num(score)}</b>`
+   +`<br>${rec?'<b>NOUVEAU RECORD DE L’ÉTAGE !</b>':'Record de l’étage '+prev+' s'} · Succès ${succes.size}/${Object.keys(SUCCES).length}`
   $('#again').textContent=last?'REJOUER':'ÉTAGE SUIVANT'
   $('#again').onclick=()=>last?begin(0):begin(level+1,true)
   record()

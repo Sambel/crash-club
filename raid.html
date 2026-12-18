@@ -80,6 +80,7 @@ kbd{font:inherit;color:var(--sun);margin-right:.22em}
 #floor{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center;font-style:italic;letter-spacing:.055em;padding:6px 15px 8px;background:#151932e6;border-radius:7px;white-space:nowrap}
 #boss{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:clamp(200px,34vw,420px);text-align:center;font:italic .95em bar;letter-spacing:.08em;color:#ff8a1f}
 #boss .bar{margin-top:4px}#boss .bar i{background:#ff8a1f}
+#tip{position:absolute;top:calc(19% + 2.6em);left:50%;transform:translateX(-50%);max-width:90%;text-align:center;color:#fff9e7;font:600 1.05em bar;-webkit-text-stroke:.14em var(--navy);paint-order:stroke fill}#tip:empty{display:none}
 #call{position:absolute;top:19%;left:50%;white-space:nowrap;transform:translateX(-50%) rotate(-3deg) skew(-7deg);color:var(--sun);font:italic 1.85em bar;-webkit-text-stroke:.18em var(--navy);paint-order:stroke fill;filter:drop-shadow(0 2px var(--navy))}
 #call[data-combo]:not(:empty){
  top:24%;font-size:min(7vw,7.6dvh,58px);line-height:1;letter-spacing:.025em;
@@ -172,7 +173,7 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 <button id="radar" aria-label="Agrandir le plan et mettre en pause"><canvas></canvas><span><kbd>M</kbd>PLAN +</span></button>
 <div id="floor"></div>
 <div id="boss" hidden>GARDIEN<div class="bar"><i></i></div></div>
-<div id="call"></div>
+<div id="call"></div><div id="tip"></div>
 <div id="bindings" aria-label="Commandes"><span><kbd>ZQSD</kbd>Bouger</span><span><kbd>SOURIS</kbd>Viser</span><span><kbd>CLIC</kbd>Tirer</span><span><kbd>ESPACE</kbd>Sauter</span><span><kbd>MAJ</kbd>Glisser</span></div>
 <div id="touchPad"><div id="stick" hidden><i></i></div><div id="acts"><button id="jump">SAUT</button><button id="dash">GLISSER</button><button id="fire">TIR</button></div></div></div>
 <nav><a id="back" href="#arcade">‹ ARCADE</a><button aria-label="Son" aria-pressed="true" id="sound">SON</button><button aria-label="Pause" id="pause" hidden>Ⅱ</button></nav>

@@ -310,7 +310,10 @@ async function run() {
     const topPixel = () => page.evaluate(() => { const v = document.querySelector('#view'); const d = v.getContext('2d').getImageData(v.width >> 1, 0, 1, 1).data; return (d[0] << 16 | d[1] << 8 | d[2]).toString(16) })
     const dusk = ['5a3c94', '2b2a6b', 'fff6dc'], night = ['101030', 'fff6dc']
     await page.goto(chain)
-    await page.evaluate(() => localStorage.removeItem('raidRecord'))
+    // Record de l'étage 1 imbattable (1 s) : il doit être conservé et affiché ; les autres étages
+    // n'ont pas de record et en reçoivent un. Rechargement : le jeu lit ces valeurs au démarrage.
+    await page.evaluate(() => { localStorage.removeItem('raidRecord'); localStorage.raidEtages = '[1]' })
+    await page.reload()
     await page.click('#go')
     for (let n = 1; n <= 6; n++) {
       assert.match(await page.textContent('#floor'), new RegExp('ÉTAGE ' + n))
@@ -323,6 +326,9 @@ async function run() {
       await page.keyboard.up('KeyW')
       assert.equal((await page.textContent('#stars')).length, 3)
       assert.equal(Number(await page.evaluate(() => localStorage.raidRecord)), await score(page), 'record gardé à chaque étage')
+      const report = await page.textContent('#report p')
+      if (n === 1) assert.match(report, /Record de l’étage 1 s/, 'un record meilleur doit être conservé')
+      else assert.match(report, /NOUVEAU RECORD DE L’ÉTAGE/)
       if (n < 6) {
         assert.equal(await page.textContent('#report h2'), `ÉTAGE ${n} TERMINÉ`)
         await page.click('#again')
@@ -331,6 +337,9 @@ async function run() {
     assert.equal(await page.textContent('#report h2'), 'USINE LIBÉRÉE !')
     const final = Number(await page.evaluate(() => localStorage.raidRecord))
     assert.ok(final > 0 && final === await score(page), 'le record doit valoir le score final')
+    const floors = await page.evaluate(() => JSON.parse(localStorage.raidEtages))
+    assert.equal(floors.length, 6)
+    assert.ok(floors[0] === 1 && floors.slice(1).every(t => Number.isInteger(t) && t > 0), `records par étage : ${floors}`)
     console.log('OK étages')
 
     // Défaite face à huit robots, puis nouvel essai de l'étage avec le score d'entrée (0).
@@ -680,6 +689,7 @@ async function run() {
     await play(pieMap)
     await walk(330)
     assert.match(await fun.textContent('#arm'), /LANCE-TARTES/)
+    assert.match(await fun.textContent('#tip'), /Aveugle le robot/, 'la description de l’arme doit s’afficher au ramassage')
     await fun.keyboard.press('KeyF')
     await fun.waitForTimeout(3800)
     assert.equal(await hp(), 100, 'une sentinelle aveuglée ne doit pas tirer')
@@ -691,6 +701,8 @@ async function run() {
     await fun.keyboard.press('KeyF')
     await cleared(4000)
     assert.ok((await fun.evaluate(() => window.calls)).includes('STRIKE !'), 'trois robots d’un coup doivent annoncer STRIKE !')
+    assert.match(await fun.textContent('#tip'), /SUCCÈS DÉBLOQUÉ : Strike/)
+    assert.ok(JSON.parse(await fun.evaluate(() => localStorage.raidSucces)).includes('strike'), 'le succès doit être enregistré')
     // Pop-corn : la rafale de grains qui éclatent détruit la sentinelle.
     // Rafale bornée à 2 s : les grains seuls doivent suffire, l'arme est encore en main ensuite
     // (sinon le blaster, repris une fois les 60 grains vidés, ferait le travail).

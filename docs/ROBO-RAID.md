@@ -62,17 +62,17 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 | Ricochet laser | 24 | An instant beam that bounces off walls three times and passes through every robot on its path (2 damage each). A shield robot's front sends it back. |
 | Black hole launcher | 3 | Reward for beating a horde or found in treasure, never at random. The sphere flies five tiles, then opens for 2.5 seconds, pulling in robots and bolts and gnawing at whatever reaches its center (1 damage every half second), before imploding (14 damage). It never hurts you. |
 | Pie launcher | 10 | A cream pie lobbed in an arc. The robot it hits takes 2 damage and is blinded for 4 seconds (1.2 for a boss): it staggers around and can't fire. |
-| Bowling ball | 5 | Rolls straight, bowls over and hurts everything in its path (6 damage), bounces off one wall and stops at the next. Three robots in one roll: STRIKE! (+500). |
+| Bowling ball | 5 | Rolls straight under flying robots, bowls over and hurts everything in its path (6 damage), bounces off one wall and stops at the next. Three robots in one roll: STRIKE! (+500). |
 | Popcorn | 60 | A spray of kernels that hop along, then pop like tiny firecrackers (1 damage around them). |
 | Fireworks | 8 | A whistling rocket that bursts into a shower of color (7 damage at the center, enough to destroy a sentry on a direct hit) and throws six sparks that each pop a little farther (2 damage). |
 | Duck mines | 6 | Drops a rubber duck that waddles forward, turns at walls, and quacks. A robot within 1.3 tiles sets it off (8 damage). Three at most: a fourth one detonates the oldest. |
 | Tornado | 4 | A twister crawls forward for 3 seconds, sucks in nearby robots and spins them (1 damage every half second), then flings them away (3 damage). Bosses are too heavy. |
-| Shrink ray | 8 | Shrinks the robot to a third of its size for 6 seconds. Walk over it to squash it (ÉCRASÉ!). Bosses and mini-bosses don't shrink and take 3 damage. |
+| Shrink ray | 5 | Shrinks the robot to a third of its size for 6 seconds. Walk over it to squash it (ÉCRASÉ!). Bosses and mini-bosses don't shrink and take 3 damage. |
 | Gravity gun | 6 | Opens an antigravity well where it hits. Every robot within 2 tiles floats up for 1.6 seconds, then slams down (8 damage). Bosses take 2. |
-| Sonic cannon | 10 | A 60° cone of sound, 4 tiles deep, blasts robots back (2 damage), stuns them, and destroys enemy shots it crosses. |
+| Sonic cannon | 10 | A 60° cone of sound, 4 tiles deep, blasts robots back (3 damage), stuns them, and destroys enemy shots it crosses. |
 | Glue gun | 14 | A sticky blob that glues the robot for 5 seconds: it crawls and fires half as often. A miss leaves a puddle that glues anything walking through it. |
-| Hacking darts | 5 | The robot switches sides for 8 seconds: it hunts the nearest enemy robot and zaps it (2 damage every 0.8 seconds), then overheats and blows up without hurting you, even if it was a kamikaze. Your blaster and explosions can't hurt it in the meantime. Bosses resist (3 damage). |
-| Giant wrench | 30 | A melee swing (1.4 tiles) that stuns and bowls robots over (5 damage, BONK!). It wears out after 30 swings. |
+| Hacking darts | 5 | The robot switches sides for 8 seconds: it hunts the nearest enemy robot and zaps it (2 damage every 0.8 seconds), then overheats and blows up without hurting you, even if it was a kamikaze. Your blaster, the special weapons and explosions all leave it alone in the meantime. Bosses resist (3 damage). |
+| Giant wrench | 20 | A melee swing (1.4 tiles) that stuns and bowls robots over (5 damage, BONK!). It wears out after 20 swings. |
 | Flamethrower | 120 | A continuous jet of flame, 3 tiles long. Robots it touches burn for 2 seconds (1 damage every half second), and the jet keeps them burning. |
 | Laser boomerang | 6 | Homes in on the nearest robot ahead, cuts through it, then curves back to you and cuts again on the way back (3 damage per pass). |
 | Meteor shower | 4 | A red circle marks the spot you aim at (up to 8 tiles). Five meteors crash into it over 1.2 seconds (4 damage each, never hurting you). |
@@ -104,6 +104,8 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 - **Red barrels.** Chain reactions set off explosions 0.12 seconds apart. The blasts damage both you and the robots.
 - **Scoring.** Destroy robots less than 2.8 seconds apart to build a score multiplier of up to ×8. A finishing shot to a weak spot earns 50% extra. Each floor awards one star for beating the target time, one for at least 55% accuracy, and one for taking at most 30 damage. Each star is worth 500 points. Each second under the target time earns another 10 points.
 - **Defeat.** Retry the floor with the score you had when you entered it. The browser saves your high score under `raidRecord` when you finish a floor, lose, or return to the menu.
+- **Floor records and achievements.** The browser also keeps your best time on each floor under `raidEtages`. The end-of-floor screen shows it, or announces a new floor record. Nine achievements unlock once each and stay saved under `raidSucces`: Strike, Broyeur (three robots crushed by one magnet), Écraseur (a shrunken robot squashed), Horde vaincue, Chasseur de trésor (a chest opened), Passage secret, Mini-boss abattu, Boss abattu, and Combo légendaire (seven kills in a row). A line under the announcement marks each unlock, and the end-of-floor screen counts them.
+- **Weapon tips.** Picking up a new weapon shows a one-line description of its effect under its name for 2.6 seconds.
 
 ## Source files
 
