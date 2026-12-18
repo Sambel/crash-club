@@ -5205,16 +5205,34 @@ function heatRadio(onChange){
   {id:1974852723,name:'God Moving over the Face of the Waters (Heat Mix)'}
  ]
  let mode='film',session,stage=-1,running=false,active=false,player,api
- let local,filename,canPreview=false
+ let local,filename,canPreview=false,storageNote='',picked=false
+ // One private copy per browser. The rest of the game works without storage.
+ function trackStore(operation){
+  return new Promise((resolve,reject)=>{
+   const open=indexedDB.open('crash-club-heat',1)
+   open.onupgradeneeded=()=>open.result.createObjectStore('music')
+   open.onerror=()=>reject(open.error)
+   open.onsuccess=()=>{
+    const db=open.result
+    try{
+     const tx=db.transaction('music','readwrite')
+     const request=operation(tx.objectStore('music'))
+     tx.oncomplete=()=>resolve(request.result)
+     tx.onabort=()=>reject(tx.error)
+    }catch(error){reject(error)}
+    finally{db.close()}
+   }
+  })
+ }
  function audible(on){
   if(active===on)return
   active=on
   onChange()
  }
  function describe(){
-  status.textContent=mode==='local'?filename:mode==='club'?'Crash Club · Dernière sortie':
+  status.textContent=mode==='local'?filename+storageNote:mode==='club'?'Crash Club · Dernière sortie':
    player?.error?'SoundCloud indisponible · Musique du jeu':
-   'Moby · '+list[Math.max(0,stage)].name+(player?.preview?' · Extrait':'')
+   'Moby · '+list[Math.max(0,stage)].name+(player?.preview?' · Extrait en boucle':'')
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===mode)))
  }
  function stop(){
@@ -5244,10 +5262,16 @@ function heatRadio(onChange){
  function play(){
   if(!running)return
   if(mode==='local'&&local){
-   audible(true)
-   local.play().catch(()=>{if(mode==='local'&&running)choose('club')})
-  }else if(mode==='film'&&player?.ready&&!player.ended&&!player.error){
+   const audio=local
+   audio.play().catch(error=>{
+    if(audio===local&&mode==='local'&&running&&error.name!=='AbortError')audible(false)
+   })
+  }else if(mode==='film'&&player?.ready&&!player.error){
    player.widget.setVolume(53)
+   if(player.rewind){
+    player.rewind=false
+    player.widget.seekTo(0)
+   }
    player.widget.play()
   }
  }
@@ -5285,42 +5309,75 @@ function heatRadio(onChange){
    w.bind(ev.PLAY_PROGRESS,event=>{
     if(player!==p||event.currentPosition<=0)return
     if(!running&&canPreview)return
-    if(!running||p.ended||p.error){w.pause();return}
+    if(!running||p.error){w.pause();return}
     audible(true)
     clearTimeout(p.stall)
     p.stall=setTimeout(()=>{if(player===p)audible(false)},2600)
    })
-   w.bind(ev.PAUSE,()=>{if(player===p)audible(false)})
+   // The widget also emits PAUSE at the loop boundary. Give it time to
+   // restart before bringing up the fallback. Game pauses call stop directly.
+   w.bind(ev.PAUSE,()=>{
+    if(player!==p||!running)return
+    clearTimeout(p.stall)
+    p.stall=setTimeout(()=>{if(player===p)audible(false)},850)
+   })
    w.bind(ev.FINISH,()=>{
-    if(player!==p)return
-    p.ended=true
-    audible(false)
-    status.textContent='Fin du morceau · Musique du jeu'
+    if(player!==p||p.error)return
+    p.rewind=true
+    if(running)play()
    })
   }).catch(fail)
  }
  function choose(value){
-  if(value===mode&&!(value==='film'&&(player?.error||player?.ended)))return
+  if(value===mode&&!(value==='film'&&player?.error))return
+  if(mode==='local'){
+   local.pause()
+   URL.revokeObjectURL(local.src)
+   local=null
+   trackStore(store=>store.delete('track')).catch(()=>{})
+  }
   dispose();mode=value
   if(mode==='film'&&stage>=0)tune()
   else describe()
  }
- buttons.forEach(b=>b.onclick=()=>b.value==='local'?file.click():choose(b.value))
- file.onchange=()=>{
-  const song=file.files[0]
-  if(!song)return
+ buttons.forEach(b=>b.onclick=()=>{
+  picked=true
+  if(b.value==='local')file.click()
+  else choose(b.value)
+ })
+ function loadTrack(song,restored){
   if(local){local.pause();URL.revokeObjectURL(local.src)}
   filename=song.name
+  storageNote=restored?' · Sur cet appareil':''
   const audio=local=new Audio(URL.createObjectURL(song))
   audio.loop=true;audio.volume=.58
+  audio.onloadedmetadata=async()=>{
+   if(restored||audio!==local)return
+   let note
+   try{
+    await trackStore(store=>store.put(song,'track'))
+    note=' · Sur cet appareil'
+   }catch{note=' · Pour cette session'}
+   if(audio===local){storageNote=note;describe()}
+  }
   audio.onplaying=()=>{if(audio===local&&mode==='local'&&running)audible(true);else audio.pause()}
+  audio.onpause=()=>{if(audio===local&&mode==='local'&&audio.paused)audible(false)}
   audio.onerror=()=>{
    if(local!==audio)return
    choose('club')
    status.textContent='Fichier illisible · Musique du jeu'
   }
-  file.value='';choose('local');describe()
+  choose('local');describe()
+  if(running)play()
  }
+ file.onchange=()=>{
+  const song=file.files[0]
+  file.value=''
+  if(song)loadTrack(song,false)
+ }
+ trackStore(store=>store.get('track')).then(song=>{
+  if(song&&!picked)loadTrack(song,true)
+ }).catch(()=>{})
  function sync(game,enabled,paused){
   const live=game.map==='heat'&&game.state==='drive'
   const cue=live?(game.wave===5?1:0):-1
