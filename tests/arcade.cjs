@@ -42,9 +42,10 @@ async function run() {
         await page.keyboard.down('KeyW')
         await page.waitForTimeout(300)
         await page.keyboard.up('KeyW')
-        await page.keyboard.down('Space')
+        await page.keyboard.press('Space')
+        await page.keyboard.down('KeyF')
         await page.waitForTimeout(400)
-        await page.keyboard.up('Space')
+        await page.keyboard.up('KeyF')
         assert.ok(await page.evaluate(() => parseFloat(document.querySelector('#heat i').style.width) > 0), 'le tir doit chauffer l’arme')
         await page.keyboard.press('ShiftLeft')
         // Échap libère le pointeur verrouillé et met la partie en pause.

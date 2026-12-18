@@ -39,9 +39,9 @@ def raid_levels():
     Les portes doivent être encadrées par deux murs, et toute entité doit être accessible.
     """
     source = (ROOT / 'raid.js').read_text(encoding='utf-8')
-    walls = set('#=%&@|')
+    walls = set('#=%&@|CQB')
     levels = re.findall(r"\{name:'([^']+)',par:(\d+),map:\[(.*?)\]\}", source, re.S)
-    require(len(levels) == 3, 'Robo Raid : trois étages attendus')
+    require(len(levels) == 4, 'Robo Raid : quatre étages attendus')
     for name, par, block in levels:
         rows = re.findall(r"'([^']*)'", block)
         width = len(rows[0])
@@ -78,7 +78,7 @@ def raid_levels():
         require(not any(cells[k] == 'E' for k in before), f'{name} : ascenseur atteignable sans carte')
         require(any(cells[k] == 'E' for k in after), f'{name} : ascenseur inaccessible')
         for k, ch in cells.items():
-            if ch in 'dwmGhcsv':
+            if ch in 'dwmGkuhcsvfrzog':
                 require(k in after, f'{name} : {ch} en {k} inaccessible')
             if ch in 'bx':
                 require(any(n in after for n in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1))),

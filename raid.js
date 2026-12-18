@@ -14,7 +14,8 @@ const P={ink:0x17172f,navy:0x232650,steel:0x4b5684,plate:0x7c86b4,pale:0xc9cfe8,
  orange:0xff8a1f,teal:0x1d8a9a,floor:0x2a2d5c,deep:0x1b1940}
 const abgr=n=>(0xff000000|(n&255)<<16|(n&0xff00)|(n>>16&255))>>>0
 // Brume et néon d'accent propres à chaque étage (r,g,b de la brume, couleur d'accent).
-const MOODS=[{fog:[44,16,82],acc:P.pink},{fog:[86,24,26],acc:P.orange},{fog:[10,44,70],acc:P.mint}]
+// La cour (étage 2) est en plein air : `sky` remplace le plafond par le ciel du crépuscule.
+const MOODS=[{fog:[44,16,82],acc:P.pink},{fog:[236,128,104],acc:P.gold,sky:true},{fog:[86,24,26],acc:P.orange},{fog:[10,44,70],acc:P.mint}]
 let FOG=MOODS[0].fog,ACC=MOODS[0].acc
 // Brume par paliers, comme l'éclairage de Ply2D : la distance choisit une bande, jamais un dégradé.
 const BAND=[1,.84,.69,.55,.43,.33,.25]
@@ -40,7 +41,7 @@ const keyDoor=on=>texture((box,put)=>{
  bevel(box,8,6,16,20,P.steel,P.pale,P.ink);bevel(box,10,8,12,8,P.ink,P.ink,P.navy)
  box(12,10,8,4,on?P.mint:P.red,1);box(11,19,10,3,P.navy);box(12,20,8,1,on?P.mint:P.red,1)
 })
-let TEX,FLOOR,LIFTFLOOR,CEIL,LAMP
+let TEX,FLOOR,LIFTFLOOR,CEIL,LAMP,ASPHALT,GRASS
 function buildTextures(){
 TEX={
  panel:texture((box,put)=>{
@@ -85,6 +86,28 @@ TEX={
   bevel(box,8,8,16,7,P.ink,P.ink,P.navy);box(9,9,14,5,P.mint,1);box(9,9,14,1,P.white,1)
   box(12,18,8,4,P.navy);box(13,19,6,2,P.gold)
  }),
+ // Conteneur rouge : nervures verticales, rivets et pochoir.
+ container:texture((box,put)=>{
+  box(0,0,32,32,0xc8323c)
+  for(let x=1;x<32;x+=4){box(x,0,2,32,0xe5505a);box(x+2,0,1,32,0x8e1f2e)}
+  box(0,0,32,2,0x5c1426);box(0,30,32,2,0x5c1426);box(0,15,32,1,0x8e1f2e)
+  bevel(box,6,9,20,9,P.ink,P.ink,0x5c1426);box(8,11,4,5,P.white);box(14,11,4,5,P.white);box(20,11,4,5,P.gold)
+  for(const x of [2,29])for(const y of [3,27])box(x,y,1,2,P.pale)
+ }),
+ // Conteneur turquoise, pour varier les piles.
+ container2:texture((box,put)=>{
+  box(0,0,32,32,P.teal)
+  for(let x=1;x<32;x+=4){box(x,0,2,32,0x2fb7c4);box(x+2,0,1,32,0x125e70)}
+  box(0,0,32,2,0x0d3b52);box(0,30,32,2,0x0d3b52)
+  box(4,22,24,3,P.gold);for(let x=4;x<28;x+=4)box(x,22,2,3,P.ink)
+ }),
+ // Façade de briques : fenêtres allumées et enseigne néon (pixels lumineux dans la brume).
+ brick:texture((box,put)=>{
+  box(0,0,32,32,0x8a3b3b)
+  for(let y=0;y<32;y+=4){box(0,y,32,1,0x5a2430);for(let x=(y>>2&1)*4;x<32;x+=8)box(x,y,1,4,0x5a2430)}
+  for(const x of [3,19]){bevel(box,x,4,10,9,P.ink,P.ink,0x5a2430);box(x+1,5,8,7,(x>10)?P.gold:0xffd98a,1);box(x+5,5,1,7,P.ink);box(x+1,8,8,1,P.ink)}
+  box(2,19,28,6,P.ink);box(3,20,26,4,P.plum);for(let x=5;x<28;x+=3)box(x,21,2,2,P.pink,1)
+ }),
  locked:null,unlocked:null,
 }
 TEX.locked=keyDoor(false);TEX.unlocked=keyDoor(true)
@@ -96,21 +119,73 @@ LIFTFLOOR=texture((box,put)=>{
  for(let y=0;y<32;y++)for(let x=0;x<32;x++)put(x,y,(x>>3)+(y>>3)&1?P.gold:P.amber)
  for(let k=0;k<8;k++){put(16-k,10+k,P.white,1);put(15+k,10+k,P.white,1)}
 })
+// Asphalte de la cour : grain, fissures et marquage jaune ; herbe folle sur les cases « , ».
+ASPHALT=texture((box,put)=>{
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++)put(x,y,(x*7+y*13)%11<2?0x4a4560:(x*5+y*3)%7===0?0x34304a:0x3e3a55)
+ box(0,15,32,2,P.gold);box(12,15,8,2,0x3e3a55)
+ for(let i=0;i<7;i++)put(4+i,24+(i&1),0x262238)
+})
+GRASS=texture((box,put)=>{
+ for(let y=0;y<32;y++)for(let x=0;x<32;x++)put(x,y,(x*3+y*7)%5===0?0x6fbf3a:(x+y*5)%9<2?0x2f6b2a:0x47923a)
+ for(const [x,y] of [[5,6],[20,11],[11,24],[26,27]]){put(x,y,P.white);put(x+1,y,P.gold)}
+})
 CEIL=texture((box)=>{bevel(box,0,0,32,32,P.deep,0x24224f,0x100e28);box(15,0,2,32,0x100e28)})
 LAMP=texture((box)=>{bevel(box,0,0,32,32,P.deep,0x24224f,0x100e28);bevel(box,6,6,20,20,P.steel,P.plate,P.ink);box(8,8,16,16,P.pale,1);box(8,8,16,4,P.white,1);box(8,23,16,1,ACC,1)})
 }
-const WALLS={'#':'panel','=':'neon','%':'screen','&':'pipes','@':'hazard','|':'lift'}
+const SKY_W=1024,SKY_H=160,SKY_V=1.2
+let SKY=null
+// Bandes de couleur du bas vers le haut, séparées par un tramage en damier d'une ligne.
+const SKY_BANDS=[[.035,0xffd27a],[.075,0xffa76a],[.125,0xff7a8c],[.2,0xd9579b],[.32,0x9a4bab],[.5,0x5a3c94],[9,0x2b2a6b]]
+const hash2=(a,b)=>(Math.imul(a*374761393+b*668265263,1274126177)>>>0)/4294967296
+function buildSky(){
+ SKY=new Uint32Array(SKY_W*SKY_H)
+ const sunU=.13,sunV=.1,sunR=.085
+ // Silhouette de l'usine à l'horizon : blocs, cheminées et réservoirs, fenêtres allumées.
+ const ridge=new Float32Array(SKY_W),lit=new Uint8Array(SKY_W)
+ for(let x=0;x<SKY_W;x++){
+  const block=floor(x/14),r=hash2(block,7)
+  let h=.018+r*.05
+  if(r>.82&&x%14>5&&x%14<9)h=.16+hash2(block,3)*.06
+  else if(r<.12)h=.07+.03*Math.sqrt(max(0,1-((x%14-7)/7)**2))
+  ridge[x]=h;lit[x]=r>.3&&r<.75?1:0
+ }
+ for(let y=0;y<SKY_H;y++)for(let x=0;x<SKY_W;x++){
+  const v=(y+.5)/SKY_H*SKY_V
+  let i=0;while(v>SKY_BANDS[i][0])i++
+  // Tramage : sur la ligne qui précède une limite, un pixel sur deux prend la bande suivante.
+  if(i<SKY_BANDS.length-1&&SKY_BANDS[i][0]-v<SKY_V/SKY_H&&(x+y)&1)i++
+  let col=SKY_BANDS[i][1]
+  // Nuages étirés : rose clair dessus, violet dessous.
+  const cy=floor(v*28),cl=hash2(floor(x/(40+cy%5*9)),cy)
+  if(v>.2&&v<.46&&cl>.86)col=(v*28)%1<.5?0xffc3cf:0xb565b8
+  // Étoiles dans le haut du ciel.
+  if(v>.55&&hash2(x,y)>.996)col=P.white
+  // Soleil couchant rayé de bandes horizontales.
+  const du=((x/SKY_W-sunU+1.5)%1-.5)*TAU,dv=v-sunV,d=Math.hypot(du,dv)
+  if(d<sunR*1.35&&d>=sunR)col=((col&0xfefefe)>>>1)+0x7f6040
+  if(d<sunR&&!(dv<0&&floor(-dv*170)%3===0))col=dv>.02?0xfff1a0:dv>-.03?0xffc04a:0xff6f6f
+  if(v<ridge[x]){
+   col=0x4a2a5e
+   if(lit[x]&&x%3===1&&floor(v*90)%3===1&&hash2(x,floor(v*90))>.45)col=P.gold
+  }
+  SKY[y*SKY_W+x]=abgr(col)
+ }
+}
+const WALLS={'#':'panel','=':'neon','%':'screen','&':'pipes','@':'hazard','|':'lift','C':'container','Q':'container2','B':'brick'}
 
 // ---------- Étages ----------
 // Murs : # panneau, = néon, % écrans, & tuyaux, @ danger, | ascenseur. D porte, K porte à carte,
 // E plancher de l'ascenseur (sortie). Entités : P départ, d drone, w sentinelle, m sentinelle
-// chromée, G gardien, h soin, c carte, s surcharge, b baril, x caisse, v bouche d'aération
-// (des drones en sortent quand l'alarme se déclenche).
+// chromée, G gardien, h soin, c carte, s surcharge, b baril, x caisse (cassable, contient du
+// butin), v bouche d'aération (des drones en sortent quand l'alarme se déclenche).
+// Armes posées : f canon à confettis, r lance-pétards, z zappeur, o lanceur de scies, g canon
+// glaçant. Ennemis de renfort : k kamikaze, u robot à bouclier.
+// Dehors : C conteneur rouge, Q conteneur turquoise, B façade de briques, « , » herbe.
 const LEVELS=[
  {name:'L’ATELIER',par:100,map:[
  '########################',
  '#P.....#.....=.....#####',
- '#......#..d..=..h..#...#',
+ '#...f..#..d..=..h..#...#',
  '#..x...D.....=.....D.c.#',
  '#......#..b.....w..#...#',
  '###D####.....=.....##D##',
@@ -118,12 +193,31 @@ const LEVELS=[
  '#..d...=.........=.....#',
  '#......D....w....D..b..#',
  '#..h...=.........=.....#',
- '#......####...####.....#',
+ '#......####...####..k..#',
  '####K###..#...#..###D###',
  '#EEEE|....#.s.#.......v#',
  '#EEEE|.w..D...D..d..h..#',
  '#EEEE|..v.#...#........#',
  '########################']},
+ {name:'LA COUR',par:120,map:[
+ 'BBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+ 'Q,,,,.....b.......,,,,,,,,,Q',
+ 'Q,P,...........x.......d..,Q',
+ 'Q,,,..CCC....w....QQQ.....,Q',
+ 'Q,....CCC.........QQQ..h...Q',
+ 'Q..o..........b............Q',
+ 'Q.....x...QQQQ....CC...u...Q',
+ 'Q..d......QQQQ....CC.......Q',
+ 'Q,,,..........k.........x..Q',
+ 'Q,,,,,..CC.........r.......Q',
+ 'Q,,c,,..CC....w.......QQQ..Q',
+ 'Q,,,,,...........b....QQQ..Q',
+ 'Q.....v.....s........d.....Q',
+ 'Q..w.....QQQ.....CCC.....h.Q',
+ 'Q.......vQQQ.....CCC.......Q',
+ 'QBBBBBBBBBBBBBBBBBBBBKBBBBBQ',
+ 'QBBBBBBBBBBBBBBBBBBB|EEE|BBQ',
+ 'QQQQQQQQQQQQQQQQQQQQQQQQQQQQ']},
  {name:'LA FONDERIE',par:140,map:[
  '##########################',
  '#P..&.....&......@.......#',
@@ -131,13 +225,13 @@ const LEVELS=[
  '#...D.....D......D.......#',
  '#...&.....&..b...@...w...#',
  '#####.....&&&&D&&@&&D&&&&#',
- '#h..&..............&.....#',
- '#...&...x.....x....&..d..#',
+ '#h..&....u.........&..k..#',
+ '#.r.&...x.....x....&..d..#',
  '#...D..............D.....#',
  '#...&..m.....w.....&..s..#',
  '#&&D&&&&&&...&&&&&&&&&&D&#',
- '#.......@.....@..........#',
- '#..d....@..b..@....m.....#',
+ '#..o....@.....@..........#',
+ '#..d....@..b..@....m..k..#',
  '#.......D.....D..........#',
  '#..c..v.@.....@..v.....d.#',
  '#@@@@@@@@@K@@@@@@@@@@@@@@#',
@@ -146,13 +240,13 @@ const LEVELS=[
  {name:'LE CŒUR',par:170,map:[
  '########################',
  '#P...%.........%.......#',
- '#....%..d...w..%...h...#',
+ '#..z.%..d...w..%...h...#',
  '#....D.........D.......#',
- '#....%...b.....%...m...#',
+ '#....%...b.....%.k.m...#',
  '#%%D%%%%%%.%%%%%%%%%D%%#',
- '#......................#',
+ '#..g...................#',
  '#..x....=......=....x..#',
- '#......................#',
+ '#...u..............u...#',
  '#...b.......G.......b..#',
  '#......................#',
  '#..x....=......=....x..#',
@@ -165,20 +259,23 @@ const LEVELS=[
 ]
 
 // ---------- Rendu ----------
-let W=0,H=0,F=1,img,buf,zbuf,horizon
+let W=0,H=0,F=1,baseF=1,fovK=1,img,buf,zbuf,horizon,viewY=0
+// Caméra : hauteur de l'œil (0,5 au sol, plus en saut), inclinaison verticale `pitch` en pixels
+// (positive vers le haut) et à-coup de recul `kick` qui fait sauter la vue à chaque tir.
+let eye=.5,pitch=0,kick=0
 function resize(){
  const portrait=innerWidth<innerHeight
  const k=portrait?max(innerWidth/240,innerHeight/420):max(innerWidth/480,innerHeight/270)
  view.width=W=max(120,round(innerWidth/k));view.height=H=max(120,round(innerHeight/k))
  // Focale : environ 85° de champ en paysage ; en portrait on garde des murs lisibles.
- F=min(H*.98,W*.74)
+ baseF=F=min(H*.98,W*.74)
  img=c.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zbuf=new Float32Array(W)
  c.imageSmoothingEnabled=false
 }
 resize();addEventListener('resize',resize)
 
 // ---------- Son : synthèse WebAudio, rien ne démarre avant un geste du joueur ----------
-let ac,master,noise,music,musicGain,sound=true
+let ac,master,noise,musicGain,boomBuf,sound=true
 function initSound(){
  if(!sound)return
  if(ac){ac.resume().catch(()=>{});return}
@@ -187,11 +284,62 @@ function initSound(){
  master=ac.createGain();master.gain.value=.6;master.connect(comp).connect(ac.destination)
  noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
  const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1
- const raw=Uint8Array.from(atob(samples.neon),x=>x.charCodeAt(0))
- ac.decodeAudioData(raw.buffer).then(b=>{
-  music=ac.createBufferSource();music.buffer=b;music.loop=true
-  musicGain=ac.createGain();musicGain.gain.value=.36;music.connect(musicGain).connect(master);music.start()
- }).catch(()=>{})
+ musicGain=ac.createGain();musicGain.gain.value=.5;musicGain.connect(master)
+ // Vraie détonation de la banque de sons, superposée à la synthèse pour les grosses explosions.
+ const raw=Uint8Array.from(atob(samples.mechanical_explosion),x=>x.charCodeAt(0))
+ ac.decodeAudioData(raw.buffer).then(b=>{boomBuf=b}).catch(e=>console.warn('Robo Raid : explosion non décodée',e))
+}
+function sample(b,rate,level){
+ if(!b||!ac||!sound||ac.state!=='running')return
+ const s=ac.createBufferSource(),g=ac.createGain()
+ s.buffer=b;s.playbackRate.value=rate;g.gain.value=level;s.connect(g).connect(master);s.start()
+}
+// ---------- Musique : séquenceur chiptune à 132 BPM ----------
+// La mineur, grille La–Fa–Do–Sol sur quatre mesures. En exploration : basse pompée, arpège et
+// charleston. Dès qu'un robot chasse le joueur, la grosse caisse, la claque et la mélodie
+// entrent, toujours au début d'une mesure pour rester en rythme.
+const STEP=60/132/4,CHORDS=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]
+const LEAD=[
+ 76,0,76,79,0,76,74,0,72,0,74,0,76,0,0,0,
+ 77,0,77,76,0,74,72,0,74,0,72,0,69,0,0,0,
+ 72,0,72,74,0,76,79,0,81,0,79,0,76,0,0,0,
+ 74,0,74,76,0,74,71,0,74,0,76,0,79,0,0,0]
+const mtof=m=>440*2**((m-69)/12)
+let seqT=0,seqI=0,fightBar=false,fightWanted=false
+function tone(f,t,d,level,type){
+ const o=ac.createOscillator(),g=ac.createGain()
+ o.type=type;o.frequency.setValueAtTime(f,t)
+ g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(.001,t+d)
+ o.connect(g).connect(musicGain);o.start(t);o.stop(t+d+.02)
+}
+function drum(kind,t,level=1){
+ const g=ac.createGain()
+ if(kind==='kick'){
+  const o=ac.createOscillator();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(40,t+.16)
+  g.gain.setValueAtTime(.55*level,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);o.start(t);o.stop(t+.22)
+ }else{
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter(),d=kind==='clap'?.13:.035
+  n.buffer=noise;f.type=kind==='clap'?'bandpass':'highpass';f.frequency.value=kind==='clap'?1500:7000
+  g.gain.setValueAtTime((kind==='clap'?.3:.08)*level,t);g.gain.exponentialRampToValueAtTime(.001,t+d)
+  n.connect(f).connect(g);n.start(t,random()*.5);n.stop(t+d+.02)
+ }
+ g.connect(musicGain)
+}
+function sequence(){
+ if(!ac||!sound||ac.state!=='running'||!musicGain)return
+ const now=ac.currentTime
+ if(seqT<now-.1)seqT=now+.03
+ while(seqT<now+.12){
+  const i=seqI%64,s=i%16,ch=CHORDS[i>>4],t=seqT
+  if(s===0)fightBar=fightWanted
+  if(s%4===0&&(fightBar||s%8===0))drum('kick',t)
+  if(fightBar&&(s===4||s===12))drum('clap',t)
+  if(s%2===0)drum('hat',t,fightBar?1.4:.8)
+  if(s%2===0)tone(mtof(ch[0]-24+(s%4===2?12:0)),t,STEP*1.7,.09,'square')
+  tone(mtof(ch[s%3]+12+(s>=8&&s%3===0?12:0)),t,STEP*.9,.028,'square')
+  if(fightBar&&LEAD[i]){tone(mtof(LEAD[i]),t,STEP*1.9,.05,'square');tone(mtof(LEAD[i])*1.005,t+STEP*.5,STEP*1.4,.018,'triangle')}
+  seqT+=STEP;seqI++
+ }
 }
 function note(a,b,d,level=.15,type='sine',delay=0){
  if(!ac||!sound||ac.state!=='running')return
@@ -222,7 +370,22 @@ const sfx={
   note(pitch*1.5,pitch*1.48,.21,.08,'sine',.118)
   if(n>=3)note(pitch*2,pitch*2,.2,.05,'sine',.18)
  },
- boom:k=>{note(150,30,.55,.45*k);note(4200,90,.8,.9*k,'noise');note(90,25,.6,.3*k,'triangle',.06)},
+ boom:k=>{note(150,30,.55,.45*k);note(4200,90,.8,.9*k,'noise');note(90,25,.6,.3*k,'triangle',.06);if(k>=.9)sample(boomBuf,.85+random()*.3,min(1,.45*k))},
+ confetti:()=>{note(210,55,.22,.32,'square');note(5200,700,.18,.45,'noise');[1320,1760,2090].forEach((f,i)=>note(f,f*1.2,.06,.05,'triangle',.02+i*.03))},
+ launch:()=>{note(260,80,.2,.32,'square');note(800,180,.15,.25,'noise');note(1500,2600,.32,.035,'sine',.05)},
+ bounce:()=>note(420,880,.07,.09,'triangle'),
+ zapp:()=>{note(170+random()*90,70,.07,.06,'sawtooth');note(2600,1300,.05,.035,'square')},
+ bolt:n=>{const f=880*2**(min(n,12)/12);note(f,f,.05,.06,'square');note(f*1.5,f*1.5,.07,.05,'square',.04)},
+ arm:()=>[523,659,784,1047].forEach((f,i)=>note(f,f,.09,.09,'square',i*.05)),
+ empty:()=>{note(300,180,.07,.08,'square');note(240,150,.07,.08,'square',.09)},
+ crate:()=>{note(900,120,.22,.35,'noise');note(170,60,.18,.22,'square')},
+ jump:()=>{note(300,620,.12,.1,'square');note(900,1400,.08,.04,'triangle')},
+ land:()=>{note(140,60,.12,.22,'triangle');note(700,200,.1,.12,'noise')},
+ fuse:()=>{for(let i=0;i<3;i++)note(1800,1800,.05,.07,'square',i*.11)},
+ block:()=>{note(1900,900,.12,.12,'square');note(3800,2000,.08,.06,'triangle');note(6000,2500,.06,.06,'noise')},
+ saw:()=>{note(500,1500,.25,.08,'sawtooth');note(3000,5000,.2,.05,'noise')},
+ catch:()=>{note(700,1000,.06,.08,'square');note(1400,1400,.05,.05,'triangle',.05)},
+ freeze:()=>{note(2600,900,.25,.08,'triangle');[1568,2093,2637].forEach((f,i)=>note(f,f,.08,.04,'sine',.03+i*.04))},
  pick:()=>[660,880,1320].forEach((f,i)=>note(f,f*1.01,.09,.1,'square',i*.06)),
  door:()=>note(380,900,.3,.06,'noise'),
  hurt:()=>{note(220,70,.22,.2,'sawtooth');note(900,200,.15,.2,'noise')},
@@ -232,8 +395,20 @@ const sfx={
  alarm:()=>{for(let i=0;i<4;i++){note(660,880,.22,.08,'square',i*.45);note(880,660,.22,.08,'square',i*.45+.22)}},
 }
 
+// ---------- Armes spéciales ----------
+// Ramassées au sol, dans les caisses ou sur les robots détruits. On les utilise jusqu'à la
+// dernière munition, puis on revient au blaster, infini mais limité par sa chaleur. Une arme
+// spéciale ne chauffe pas et tire même pendant la surchauffe du blaster.
+const ARMS={
+ confetti:{name:'CONFETTIS',ammo:14,rate:.42,col:'#ffc531',glow:'#ffd433'},
+ petard:{name:'PÉTARDS',ammo:8,rate:.5,col:'#ff8a1f',glow:'#ff8a1f'},
+ zappeur:{name:'ZAPPEUR',ammo:70,rate:.08,col:'#54fff4',glow:'#54fff4'},
+ scie:{name:'SCIES',ammo:10,rate:.55,col:'#c9cfe8',glow:'#fff6dc'},
+ glace:{name:'GLAÇANT',ammo:16,rate:.32,col:'#46c8ff',glow:'#46c8ff'},
+}
+const ARM_KEYS=Object.keys(ARMS)
 // ---------- État ----------
-let state='title',L,grid,cols,rows,doors,ents,shots,parts,pops,vents,flow,flowT=0
+let state='title',L,grid,cols,rows,doors,ents,shots,parts,pops,vents,flow,flowT=0,fx=[],pshots=[],arcs=[],assist=null,assistY=0,hurtDir=0,hurtDirT=0,freeze=0,boltRun=0,boltT=0
 let p,score=0,floorScore=0,level=0,combo=0,lastKill=-9,time=0,levelTime=0,shake=0,hurt=0,flash=0,muzzle=0,recoil=0
 let bolts=[],rings=[],kickTime=1,charged=false,confirmTime=0,confirmGold=false
 let alarmAt=0,bossOn=false,notice=0,best=0,aim={e:null,crit:false,d2:1e9,exact:false},wallHit=0
@@ -252,19 +427,21 @@ let blockers=new Set()
 function load(n){
  L=LEVELS[n];rows=L.map.length;cols=L.map[0].length
  ;({fog:FOG,acc:ACC}=MOODS[n]);buildTextures()
- grid=L.map.map(r=>r.split(''));doors=new Map();ents=[];shots=[];parts=[];pops=[];vents=[];blockers=new Set()
+ if(MOODS[n].sky&&!SKY)buildSky()
+ grid=L.map.map(r=>r.split(''));doors=new Map();ents=[];shots=[];parts=[];pops=[];vents=[];blockers=new Set();fx=[];pshots=[];arcs=[]
  alarmAt=0;bossOn=false;flow=new Int16Array(cols*rows)
- const kinds={d:'drone',w:'walker',m:'chrome',G:'guardian'}
+ const kinds={d:'drone',w:'walker',m:'chrome',G:'guardian',k:'kamikaze',u:'shield'}
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const ch=grid[y][x],cx=x+.5,cy=y+.5
   if(ch==='D'||ch==='K')doors.set(y*cols+x,{x,y,open:0,hold:0,key:ch==='K'})
-  if(WALLS[ch]||ch==='D'||ch==='K'||ch==='E'||ch==='.')continue
+  if(WALLS[ch]||ch==='D'||ch==='K'||ch==='E'||ch==='.'||ch===',')continue
   grid[y][x]='.'
-  if(ch==='P')p={x:cx,y:cy,a:0,hp:100,heat:0,lock:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,surge:0,card:false,shots:0,hits:0,taken:0,bob:0,moving:0}
+  if(ch==='P')p={x:cx,y:cy,a:0,hp:100,heat:0,lock:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,vx:0,vy:0,z:0,vz:0,inv:0,surge:0,card:false,weapon:null,ammo:0,shots:0,hits:0,taken:0,bob:0,moving:0}
   else if(kinds[ch])ents.push(robot(kinds[ch],cx,cy))
   else if(ch==='h'||ch==='c'||ch==='s')ents.push({kind:{h:'heal',c:'card',s:'surge'}[ch],pick:true,x:cx,y:cy,z:0,spin:random()*TAU})
+  else if('frzog'.includes(ch))ents.push(armPickup({f:'confetti',r:'petard',z:'zappeur',o:'scie',g:'glace'}[ch],cx,cy))
   else if(ch==='b'){ents.push({kind:'barrel',x:cx,y:cy,z:0,hp:2,flash:0,prop:true});blockers.add(y*cols+x)}
-  else if(ch==='x'){ents.push({kind:'crate',x:cx,y:cy,z:0,prop:true,a:random()<.5?0:PI/4});blockers.add(y*cols+x)}
+  else if(ch==='x'){ents.push({kind:'crate',x:cx,y:cy,z:0,hp:8,flash:0,prop:true,a:random()<.5?0:PI/4});blockers.add(y*cols+x)}
   else if(ch==='v')vents.push({x:cx,y:cy})
  }
  // Orienter le départ vers la case ouverte la plus proche.
@@ -276,16 +453,18 @@ function load(n){
  prewarm()
 }
 function robot(kind,x,y){
- const hp={drone:2,walker:6,chrome:6,guardian:70}[kind]
+ const hp={drone:2,walker:6,chrome:6,guardian:70,kamikaze:2,shield:8}[kind]
  return {kind,x,y,z:kind==='drone'?.42:0,a:random()*TAU,hp,max:hp,awake:false,cool:1+random(),t:0,state:'walk',flash:0,anim:random()*9,
   vx:0,vy:0,jolt:0,side:random()<.5?-1:1,dying:-1,phase:0,robot:true,r:kind==='guardian'?.55:.28}
 }
 // Prérendu des angles pour éviter les saccades au premier regard sur un robot.
 function prewarm(){
  const kinds=new Set(ents.filter(e=>e.robot).map(e=>e.kind))
- if(L===LEVELS[2]||vents.length)kinds.add('drone')
+ if(guardFloor()||vents.length)kinds.add('drone')
  for(const k of kinds)for(let q=0;q<16;q++)for(let f=0;f<3;f++)Robots.sprite(k,q*TAU/16,f)
 }
+const guardFloor=()=>L.map.some(r=>r.includes('G'))
+const armPickup=(arm,x,y)=>({kind:'g'+arm,arm,pick:true,x,y,z:0,spin:random()*TAU})
 
 // ---------- Lancer de rayons ----------
 function castColumn(x,px,py,dx,dy,rx,ry){
@@ -316,9 +495,12 @@ function castColumn(x,px,py,dx,dy,rx,ry){
  return {dist,tex,u,side,rdx,rdy}
 }
 function render(){
- const camZ=.5,sh=shake>0?(random()-.5)*shake*6:0
- horizon=H/2+sh+(p.moving?sin(p.bob)*1.6:0)+recoil*2
- const dx=cos(p.a),dy=sin(p.a),rx=-dy,ry=dx
+ // Glissade : la focale s'élargit un instant, la vue semble accélérer.
+ F=baseF*fovK;eye=.5+p.z
+ const camZ=eye,sh=shake>0?(random()-.5)*shake*6:0
+ horizon=H/2+pitch+sh+(p.moving&&p.z<=0?sin(p.bob)*1.6:0)+recoil*2+kick
+ viewY=horizon-pitch
+ const dx=cos(p.a),dy=sin(p.a),rx=-dy,ry=dx,outdoor=!!MOODS[level].sky
  for(let x=0;x<W;x++){
   const r=castColumn(x,p.x,p.y,dx,dy,rx,ry),d=max(.05,r.dist)
   zbuf[x]=d
@@ -331,8 +513,14 @@ function render(){
   // Sol et plafond : chaque pixel retrouve sa position sur la carte.
   for(let y=y1;y<H;y++){
    const rd=camZ*F/(y-horizon+.5),wx=p.x+r.rdx*rd,wy=p.y+r.rdy*rd
-   const cx=floor(wx),cy=floor(wy),t=cell(cx,cy)==='E'?LIFTFLOOR:FLOOR
+   const cx=floor(wx),cy=floor(wy),ch=cell(cx,cy),t=ch==='E'?LIFTFLOOR:!outdoor?FLOOR:ch===','?GRASS:ASPHALT
    buf[y*W+x]=t[bandOf(rd)][(floor((wy-cy)*32)&31)*32+(floor((wx-cx)*32)&31)]
+  }
+  if(outdoor){
+   // Ciel : la colonne suit la direction du rayon, la ligne la hauteur au-dessus de l'horizon.
+   const u=floor(((atan2(r.rdy,r.rdx)/TAU)%1+1)%1*SKY_W)
+   for(let y=0;y<y0;y++)buf[y*W+x]=SKY[clip(floor((horizon-y)/F/SKY_V*SKY_H),0,SKY_H-1)*SKY_W+u]
+   continue
   }
   for(let y=0;y<y0;y++){
    const rd=(1-camZ)*F/(horizon-y+.5),wx=p.x+r.rdx*rd,wy=p.y+r.rdy*rd
@@ -360,17 +548,25 @@ function drawSprites(dx,dy){
   list.push([pr[1],0,e,pr[0]])
  }
  for(const s of shots){const pr=project(s.x,s.y,dx,dy);if(pr)list.push([pr[1],1,s,pr[0]])}
+ for(const s of pshots){const pr=project(s.x,s.y,dx,dy);if(pr)list.push([pr[1],s.saw?0:1,s,pr[0]])}
+ for(const o of fx){const pr=project(o.x,o.y,dx,dy);if(pr)list.push([pr[1],4,o,pr[0]])}
+ assist=null
  for(const q of parts){const pr=project(q.x,q.y,dx,dy);if(pr)list.push([pr[1],2,q,pr[0]])}
  for(const group of [bolts,rings])for(const q of group){
   const pr=project(q.x,q.y,dx,dy);if(pr)list.push([pr[1],3,q,pr[0]])
  }
  list.sort((a,b)=>b[0]-a[0])
- const ax=W>>1,ay=round(horizon),R=touch?7:3
+ const ax=W>>1,ay=round(viewY),R=touch?7:3
  for(const [depth,type,o,sx] of list){
   if(type===1){orb(o,sx,depth);continue}
   if(type===2){particle(o,sx,depth);continue}
   if(type===3){plasmaSprite(o,sx,depth);continue}
+  if(type===4){fireCloud(o,sx,depth);continue}
   const e=o
+  // Aide à la visée : écart horizontal du robot visible le plus proche du centre de l'écran.
+  if(e.robot&&e.dying<0&&depth<zbuf[clip(round(sx),0,W-1)]&&(assist===null||abs(sx-(W>>1))<abs(assist))){
+   assist=sx-(W>>1);assistY=horizon+(eye-(e.z+.45))*F/depth-viewY
+  }
   let s
   const rel=wrap((e.a??0)-atan2(p.y-e.y,p.x-e.x))
   if(e.robot){
@@ -379,13 +575,13 @@ function drawSprites(dx,dy){
    s=Robots.sprite(e.kind,rel,f,.3,spread)
   }else if(e.pick)s=Robots.sprite(e.kind,e.spin,0)
   else s=Robots.sprite(e.kind,e.kind==='crate'?rel:0,0)
-  const k=F/(depth*Robots.VOX),gy=horizon+(.5-(e.z+(e.pick?.12+sin(e.spin*2)*.05:0)))*F/depth
+  const k=F/(depth*Robots.VOX),gy=horizon+(eye-(e.z+(e.pick?.12+sin(e.spin*2)*.05:0)))*F/depth
   const jolt=e.jolt||0
   const ky=k*(1-jolt*.12),invY=1/ky
   const left=sx-s.ax*k,top=gy-s.ay*ky-jolt*k*4.8
   const c0=max(0,ceil(left)),c1=min(W-1,ceil(left+s.w*k)-1)
   if(c0>c1)continue
-  const band=bandOf(depth),kk=BAND[band],gk=glowK(kk),white=e.flash>0||e.dying>=0&&floor(e.dying*30)%2
+  const band=bandOf(depth),kk=BAND[band],gk=glowK(kk),white=e.flash>0||e.dying>=0&&floor(e.dying*30)%2,cold=e.frozen>0
   const r0=max(0,ceil(top)),r1=min(H-1,ceil(top+s.h*ky)-1),inv=1/k
   for(let x=c0;x<=c1;x++){
    if(depth>=zbuf[x])continue
@@ -394,27 +590,36 @@ function drawSprites(dx,dy){
     const i=floor((y-top)*invY)*s.w+u,px=s.data[i]
     if(!px)continue
     const glow=s.emi[i]
-    // Laisser les contours et les points faibles lisibles pendant l'impact.
-    buf[y*W+x]=white&&!glow&&px!==0xff2f1717?
-     0xffb0b0b0+((px&0xfcfcfc)>>>2):shade(px,glow?gk:kk)
-    // Le sprite le plus proche sous le viseur gagne. Cibles : robots vivants et barils ;
-    // une caisse ou un robot en train d'exploser arrête le tir (cible nulle) ; les bonus
-    // flottants ne bloquent rien.
+    // Laisser les contours et les points faibles lisibles pendant l'impact ; un robot gelé
+    // prend une teinte de givre.
+    const lit=shade(px,glow?gk:kk)
+    buf[y*W+x]=white&&!glow&&px!==0xff2f1717?0xffb0b0b0+((px&0xfcfcfc)>>>2):cold?ice(lit):lit
+    // Le sprite le plus proche sous le viseur gagne. Cibles : robots vivants, barils et
+    // caisses (qui protègent ce qui est derrière tant qu'elles tiennent) ; un robot en train
+    // d'exploser arrête le tir (cible nulle) ; les bonus flottants ne bloquent rien.
     if(near&&abs(y-ay)<=R&&!e.pick){
-     const t=e.robot?(e.dying<0?e:null):e.kind==='barrel'?e:null
-     const d2=(x-ax)**2+(y-ay)**2,crit=!!glow&&!!t
+     const t=e.robot?(e.dying<0?e:null):e
+     const d2=(x-ax)**2+(y-ay)**2,crit=!!glow&&!!e.robot&&!!t
      if(d2===0||!aim.exact&&d2<=aim.d2){
       aim.e=t;aim.crit=crit;aim.d2=d2;aim.exact=d2===0;aim.depth=depth
      }
     }
    }
   }
+  // Barre de vie au-dessus d'un robot touché, pendant 3 s après le dernier coup (le gardien
+  // a la sienne en haut de l'écran).
+  if(e.robot&&e.dying<0&&e.kind!=='guardian'&&e.hpT>time&&depth<zbuf[clip(round(sx),0,W-1)]){
+   const bw=max(8,round(s.w*k*.42)),bx=round(sx-bw/2),by=round(top+s.h*k*.08)-4,f=round((bw-2)*e.hp/e.max)
+   const fill=abgr(e.hp/e.max>.5?P.mint:e.hp/e.max>.25?P.gold:P.red)
+   for(let x=max(0,bx);x<min(W,bx+bw);x++)for(let y=max(0,by);y<min(H,by+4);y++)
+    buf[y*W+x]=x===bx||x===bx+bw-1||y===by||y===by+3?0xff301717:x-bx-1<f?fill:0xff5a2b28
+  }
  }
 }
 // Les projectiles et leurs éclats passent par le même tri et le même tampon de
 // profondeur que les robots. Une traînée reste dans la pièce quand on pivote.
 function plasmaSprite(o,sx,depth){
- const cy=horizon+(.5-o.z)*F/depth
+ const cy=horizon+(eye-o.z)*F/depth
  const t=o.age/o.duration,ring=o.ring
  const r=ring?clip(o.size*(.18+.82*(1-(1-t)**3))*F/depth,3,H*.24)
              :clip(o.size*F/depth,2.4,H*.052)
@@ -454,7 +659,7 @@ function energyRing(x,y,z,size,hot,duration){
  rings.push({x,y,z,size,hot,duration,age:0,ring:true})
 }
 function orb(s,sx,depth){
- const r=max(1.5,s.r*F/depth),cy=horizon+(.5-s.z)*F/depth
+ const r=max(1.5,s.r*F/depth),cy=horizon+(eye-s.z)*F/depth
  const x0=max(0,floor(sx-r)),x1=min(W-1,ceil(sx+r)),y0=max(0,floor(cy-r)),y1=min(H-1,ceil(cy+r))
  const core=abgr(P.white),ring=abgr(s.col),rim=abgr(P.ink)
  for(let x=x0;x<=x1;x++){
@@ -465,11 +670,43 @@ function orb(s,sx,depth){
   }
  }
 }
+// Boule de feu : disques de couleur par paliers (blanc, or, orange, rouge, prune) qui
+// refroidissent avec le temps, bord tramé, puis onde de choc elliptique au sol.
+const FIRE=[P.white,P.gold,P.orange,P.red,P.plum].map(abgr)
+// Teinte de glace d'un robot gelé : moitié couleur, moitié bleu givre.
+const ice=c=>(0xff000000|((c>>16&255)+255>>1)<<16|((c>>8&255)+232>>1)<<8|((c&255)+168>>1))>>>0
+const hash=(a,b,seed)=>(Math.imul(a*73856093^b*19349663,seed|1)>>>0)%97/97
+function fireCloud(o,sx,depth){
+ if(o.t<0)return
+ const k=o.t/o.life,R=o.r*(.35+.65*min(1,k*3))*(1-max(0,k-.55)*1.7)
+ const r=R*F/depth,cy=horizon+(eye-o.z)*F/depth
+ if(r>=1){
+  const x0=max(0,floor(sx-r)),x1=min(W-1,ceil(sx+r)),y0=max(0,floor(cy-r)),y1=min(H-1,ceil(cy+r)),cs=max(2,round(r/4))
+  for(let x=x0;x<=x1;x++){
+   if(depth>=zbuf[x])continue
+   for(let y=y0;y<=y1;y++){
+    // Bruit fixe propre à chaque bouffée : contour en bosses (dix secteurs) et taches de
+    // couleur en gros blocs proportionnels au rayon, pour rester lisible en pixel art.
+    const d=hypot(x-sx,y-cy)/r,sec=floor((atan2(y-cy,x-sx)+PI)/TAU*10)
+    if(d>1-hash(sec,0,o.seed)*.3)continue
+    const n=hash(floor(x/cs),floor(y/cs),o.seed)
+    buf[y*W+x]=FIRE[min(4,floor((d*.7+n*.25+k*1.1)*4))]
+   }
+  }
+ }
+ if(k>.7)return
+ const rr=o.r*1.7*min(1,k*1.7)*F/depth,fy=horizon+eye*F/depth,ry=max(1,rr*.28),col=abgr(k<.35?P.gold:P.pink)
+ for(let x=max(0,floor(sx-rr));x<=min(W-1,ceil(sx+rr));x++){
+  if(depth>=zbuf[x])continue
+  const t=(x-sx)/rr,h=ry*Math.sqrt(max(0,1-t*t))
+  for(const y of [round(fy-h),round(fy+h)])if(y>=0&&y<H)buf[y*W+x]=col
+ }
+}
 function particle(q,sx,depth){
  if(depth<.4)return
  if(q.streak){
   // Traits courts dans le sens du rebond, même quand la caméra tourne.
-  const k=F/depth,sy=horizon+(.5-q.z)*k
+  const k=F/depth,sy=horizon+(eye-q.z)*k
   const dx=(-q.vx*sin(p.a)+q.vy*cos(p.a))*k*.031,dy=-q.vz*k*.031
   const steps=clip(ceil(max(abs(dx),abs(dy))),1,16)
   for(let i=0;i<steps;i++){
@@ -481,7 +718,7 @@ function particle(q,sx,depth){
   }
   return
  }
- const s=clip(round(q.size*F/depth),1,q.chunk?12:6),cy=round(horizon+(.5-q.z)*F/depth-s/2),x0=round(sx-s/2)
+ const s=clip(round(q.size*F/depth),1,q.chunk?12:6),cy=round(horizon+(eye-q.z)*F/depth-s/2),x0=round(sx-s/2)
  const col=q.glow?q.col:shade(q.col,BAND[bandOf(depth)])
  for(let x=max(0,x0);x<min(W,x0+s);x++){
   if(depth>=zbuf[x])continue
@@ -498,7 +735,7 @@ function overlay(){
  const dx=cos(p.a),dy=sin(p.a)
  for(const q of pops){
   const pr=project(q.x,q.y,dx,dy);if(!pr||pr[1]>=zbuf[clip(round(pr[0]),0,W-1)]+.5)continue
-  const y=horizon+(.5-q.z)*F/pr[1]
+  const y=horizon+(eye-q.z)*F/pr[1]
   c.font='8px pix';c.textAlign='center';c.fillStyle='#17172f';c.fillText(q.text,round(pr[0])+1,round(y)+1)
   c.fillStyle=q.col;c.fillText(q.text,round(pr[0]),round(y))
  }
@@ -516,10 +753,22 @@ function overlay(){
  sleeve(-4,4,16,3,'#1085ad');sleeve(-4,4,11,2,charged?'#ffcd49':'#54fff4')
  sleeve(6,7,5,22,'#292752');sleeve(-3,8,2,19,'#6676b2')
  c.restore()
- Robots.draw(c,'blaster',0,0,scale,2.84,gf,.62)
+ Robots.draw(c,p.weapon||'blaster',0,0,scale,2.84,p.weapon?(muzzle>0?1:0):gf,.62)
  c.restore()
+ // Éclairs du zappeur : ligne brisée de la bouche du canon à chaque robot de la chaîne.
+ for(const a of arcs){
+  let x0=mx,y0=my
+  for(const pt of a.pts){
+   const pr=project(pt[0],pt[1],dx,dy);if(!pr)break
+   const x1=pr[0],y1=horizon+(eye-pt[2])*F/pr[1],pts=[[x0,y0]],j=a.ice?0:6
+   for(let i=1;i<6;i++){const t=i/6;pts.push([x0+(x1-x0)*t+(random()-.5)*j,y0+(y1-y0)*t+(random()-.5)*j])}
+   pts.push([x1,y1])
+   for(const [w,col] of a.ice?[[4,'#46c8ff'],[2,'#fff6dc']]:[[3,'#54fff4'],[1,'#fff6dc']]){c.lineWidth=w;c.strokeStyle=col;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+   x0=x1;y0=y1
+  }
+ }
  if(muzzle>0){
-  const r=round((4+9*muzzle/.055)*scale),color=charged?'#ffb028':'#42fffc'
+  const r=round((4+9*muzzle/.055)*scale),color=p.weapon?ARMS[p.weapon].glow:charged?'#ffb028':'#42fffc'
   const g=c.createRadialGradient(mx,my,0,mx,my,r*1.6)
   g.addColorStop(0,'#fffbe0');g.addColorStop(.24,color);g.addColorStop(1,color+'00')
   c.save();c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(mx-2*r,my-2*r,r*4,r*4);c.restore()
@@ -533,7 +782,7 @@ function overlay(){
   }
  }
  // Viseur : rose sur un robot, doré et en crochets sur un point faible.
- const cx=W>>1,cy=round(horizon)
+ const cx=W>>1,cy=round(viewY)
  const col=aim.e?(aim.crit?'#ffd433':'#ff4f9a'):'#fff6dc',gap=(aim.e?3:2)+round(recoil*2)
  c.fillStyle='#17172f'
  for(const [x,y,w,h] of [[cx-gap-4,cy,4,1],[cx+gap+1,cy,4,1],[cx,cy-gap-4,1,4],[cx,cy+gap+1,1,4]])c.fillRect(x-1,y-1,w+2,h+2)
@@ -545,6 +794,12 @@ function overlay(){
   c.fillStyle=confirmGold?'#ffdc47':'#eaffff'
   for(const x of [-1,1])for(const y of [-1,1])for(let i=0;i<4;i++)c.fillRect(cx+x*(r+i)-1,cy+y*(r+i)-1,2,2)
  }
+ // Chevron rouge au bord de l'écran, du côté d'où vient le dernier coup reçu.
+ if(hurtDirT>0){
+  const rel=wrap(hurtDir-p.a),hx=W/2+sin(rel)*W*.4,hy=H/2-cos(rel)*H*.38,ux=sin(rel),uy=-cos(rel)
+  c.fillStyle=`rgba(255,48,73,${min(1,hurtDirT)})`;c.beginPath()
+  c.moveTo(hx+ux*9,hy+uy*9);c.lineTo(hx-uy*7,hy+ux*7);c.lineTo(hx+uy*7,hy-ux*7);c.fill()
+ }
  // Voile de dégâts et alerte de vie basse.
  const low=p.hp<30&&state==='live'?(.16+.1*sin(time*8)):0,a=max(hurt*.42,low)
  if(a>0){const g=c.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);g.addColorStop(0,'#ff304900');g.addColorStop(1,`rgba(255,48,73,${a})`);c.fillStyle=g;c.fillRect(0,0,W,H)}
@@ -553,9 +808,9 @@ function overlay(){
 }
 
 // ---------- Simulation ----------
-const keys=new Set(),stick={x:0,y:0,id:null,ox:0,oy:0},look={id:null,x:0}
+const keys=new Set(),stick={x:0,y:0,id:null,ox:0,oy:0},look={id:null,x:0,y:0}
 let fireHeld=false,turnDelta=0,padOld=[]
-const padIn={str:0,fwd:0,turn:0,fire:false,dash:false}
+const padIn={str:0,fwd:0,turn:0,pitch:0,fire:false,dash:false,active:false}
 function los(ax,ay,bx,by){
  const d=hypot(bx-ax,by-ay),n=ceil(d/.18)
  for(let i=1;i<n;i++){const t=i/n;if(solidAt(ax+(bx-ax)*t,ay+(by-ay)*t))return false}
@@ -619,13 +874,22 @@ function shatter(e,big){
    size:(big?.105:.085)*(.62+random()*.78),life:.58+random()*.64,col,glow:sprite.emi[i],chunk:true})
  }
 }
-function damage(e,amount,crit,hot){
+function damage(e,amount,crit,hot,quiet=false){
  if(e.kind==='barrel'){e.hp-=amount;e.flash=.08;if(e.hp<=0)explode(e);return}
+ if(e.kind==='crate'){
+  e.hp-=amount;e.flash=.06;burst(e.x,e.y,.5,3,[abgr(P.gold),abgr(P.pale)],1.6,.03,true,.25)
+  if(e.hp<=0)breakCrate(e);else if(!quiet)sfx.hit()
+  return
+ }
  if(e.dying>=0)return
- e.flash=.033;wake(e)
+ e.flash=.033;wake(e);e.hpT=time+3
+ // Le robot recule sous le choc (le gardien encaisse, le bouclier presque).
+ if(amount>0&&e.kind!=='guardian'){const a=atan2(e.y-p.y,e.x-p.x),k=min(.22,.05*amount)*(e.kind==='shield'?.3:1);slide(e,cos(a)*k,sin(a)*k,e.r)}
+ // Un robot gelé est fragile : il encaisse le double.
+ if(e.frozen>0&&amount>0)amount*=2
  if(amount<=0){sfx.ping();popup(e.x,e.y,e.z+.8,'PING','#c9cfe8');burst(e.x,e.y,e.z+.5,4,[abgr(P.white),abgr(P.pale)],2,.03,true,.3);return}
  e.hp-=amount
- sfx.hit()
+ if(!quiet)sfx.hit()
  if(crit){
   sfx.crit()
   if(time-(e.lastCrit??-1)>.38){popup(e.x,e.y,e.z+.9,'CRITIQUE','#ffd433');e.lastCrit=time}
@@ -645,7 +909,7 @@ function fireball(e,radius){
  }
 }
 function kill(e){
- const base={drone:100,walker:200,chrome:300,guardian:2500}[e.kind]
+ const base={drone:100,walker:200,chrome:300,guardian:2500,kamikaze:150,shield:350}[e.kind]
  combo=time-lastKill<2.8?combo+1:1;lastKill=time
  const mult=min(combo,8),pts=round(base*mult*(e.critKill?1.5:1))
  score+=pts
@@ -661,11 +925,45 @@ function kill(e){
  burst(e.x,e.y,e.z+.4,big?30:10,[abgr(P.gold),abgr(P.white),abgr(P.pink)],big?4:2.6,.05,true,.5)
  sfx.boom(big?1.4:.7);shake=max(shake,big?1:.45);flash=max(flash,big?.9:.25)
  const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)
+ // Butin : boulons à chaque robot, et parfois une arme spéciale.
+ if(e.kind==='kamikaze')blast(e.x,e.y,.1,1.8,6,1.2,true)
+ dropBolts(e.x,e.y,{drone:3,walker:5,chrome:7,guardian:24,kamikaze:2,shield:8}[e.kind])
+ if(random()<{drone:.08,walker:.25,chrome:.35,guardian:1,kamikaze:.05,shield:.45}[e.kind])ents.push(armPickup(big?'zappeur':ARM_KEYS[floor(random()*3)],e.x+.2,e.y))
  if(big){
   bossOn=false;$('#boss').hidden=true
   ents.push({kind:'card',pick:true,x:e.x,y:e.y,z:0,spin:0})
   tell('GARDIEN DÉTRUIT !',2.2)
  }
+}
+// Spectacle d'une explosion : boule de feu, onde de choc, débris, braises, fumée, son,
+// secousse, éclair blanc et micro-arrêt sur image proportionnels à sa force k.
+function boomFx(x,y,z,r,k,debris){
+ // Trois à cinq bouffées décalées dans l'espace et le temps forment un nuage irrégulier.
+ const n=k>1.5?5:k>.8?4:3
+ for(let i=0;i<n;i++){
+  const a=random()*TAU,o=i?r*.28*random():0
+  fx.push({x:x+cos(a)*o,y:y+sin(a)*o,z:z+.15+(i?random()*.35*r:0),t:-i*.05,life:.4+.14*k,r:r*(i?.32+random()*.18:.55),seed:random()*1e9|0})
+ }
+ burst(x,y,z+.25,round(26*k),debris||[abgr(P.red),abgr(P.orange),abgr(P.gold),abgr(P.ink)],3.6*k,.07,false,1.3)
+ burst(x,y,z+.35,round(16*k),[abgr(P.white),abgr(P.gold),abgr(P.orange)],3*k,.055,true,.5)
+ for(let i=0;i<round(9*k);i++){
+  const a=random()*TAU,s=.4+random()*.8
+  parts.push({x:x+cos(a)*.2,y:y+sin(a)*.2,z:z+.3,vx:cos(a)*s,vy:sin(a)*s,vz:.6+random()*.6,g:-.05,col:abgr(random()<.5?P.plum:P.steel),size:.13,life:1+random()*.8,glow:false})
+ }
+ sfx.boom(k);shake=max(shake,.5*k);flash=max(flash,.28*k);freeze=max(freeze,.035*k)
+}
+// Explosion qui blesse : robots, caisses et barils dans le rayon (dégâts décroissants avec
+// la distance) ; le joueur seulement si `hurtsPlayer` (barils, pas ses propres pétards).
+function blast(x,y,z,r,dmg,k,hurtsPlayer){
+ boomFx(x,y,z,r,k)
+ for(const e of [...ents]){
+  const d=hypot(e.x-x,e.y-y);if(d>=r)continue
+  if(e.kind==='barrel')e.fuse??=.12
+  else if(e.kind==='crate')damage(e,dmg,false,false,true)
+  else if(e.robot&&e.dying<0)damage(e,max(1,round(dmg*(1-d/r*.5))),false,false,true)
+ }
+ if(hurtsPlayer){const d=hypot(p.x-x,p.y-y);if(d<r*.85)hurtPlayer(round(30*(1-d/(r*.95))),x,y)}
+ wakeNoise(x,y,7)
 }
 function explode(b){
  if(b.gone)return
@@ -673,21 +971,33 @@ function explode(b){
  fireball(b,.68)
  energyRing(b.x,b.y,.41,.8,true,.29)
  b.gone=true;ents.splice(i,1);blockers.delete(floor(b.y)*cols+floor(b.x))
- burst(b.x,b.y,.3,40,[abgr(P.red),abgr(P.orange),abgr(P.gold),abgr(P.ink)],4,.07,false,1.3)
- burst(b.x,b.y,.4,18,[abgr(P.white),abgr(P.gold)],3,.06,true,.45)
- sfx.boom(1);shake=max(shake,.8);flash=max(flash,.4)
- for(const e of [...ents]){
-  const d=hypot(e.x-b.x,e.y-b.y)
-  if(d<1.9&&e!==b){
-   if(e.kind==='barrel')e.fuse??=.12;else if(e.robot){
-    e.vx=(e.x-b.x)*2;e.vy=(e.y-b.y)*2;e.jolt=1
-    damage(e,6,false,false)
-   }
-  }
- }
- const d=hypot(p.x-b.x,p.y-b.y)
- if(d<1.6)hurtPlayer(round(30*(1-d/1.8)),b.x,b.y)
+ blast(b.x,b.y,.1,1.9,6,1.1,true)
 }
+// Caisse brisée : éclats de métal et son contenu (arme surtout, parfois soin ou surcharge).
+function breakCrate(e){
+ const i=ents.indexOf(e);if(i<0)return
+ ents.splice(i,1);blockers.delete(floor(e.y)*cols+floor(e.x))
+ burst(e.x,e.y,.4,26,[abgr(P.gold),abgr(P.pale),abgr(P.ink),abgr(P.white)],2.8,.07,false,1.2);sfx.crate();shake=max(shake,.25)
+ const r=random()
+ ents.push(r<.6?armPickup(ARM_KEYS[floor(random()*3)],e.x,e.y):{kind:r<.85?'heal':'surge',pick:true,x:e.x,y:e.y,z:0,spin:0})
+ dropBolts(e.x,e.y,4)
+}
+// Boulons : jaillissent, rebondissent, puis filent vers le joueur quand il passe près.
+function dropBolts(x,y,n){
+ for(let i=0;i<n;i++){
+  const a=random()*TAU,s=1+random()*2
+  ents.push({kind:'bolt',bolt:true,pick:true,x,y,z:.3,vx:cos(a)*s,vy:sin(a)*s,vz:2+random()*2,spin:random()*TAU,age:0})
+ }
+}
+// Le robot à bouclier arrête tout tir direct venu de devant (cône de 130°) : il faut le
+// contourner, viser son cœur dans le dos ou le faire sauter (explosions et scies passent).
+function guarded(e){return e.kind==='shield'&&e.dying<0&&abs(wrap(e.a-atan2(p.y-e.y,p.x-e.x)))<1.15}
+function parry(e){
+ sfx.block();e.flash=.05;e.hpT=time+3;wake(e)
+ popup(e.x,e.y,.9,'BLOQUÉ','#c9cfe8');burst(e.x,e.y,.5,5,[abgr(P.white),abgr(P.gold)],2.4,.03,true,.25)
+}
+// Les robots proches qui ont une ligne de vue sur un bruit (tir, explosion) se réveillent.
+function wakeNoise(x,y,r){for(const e of ents)if(e.robot&&!e.awake&&hypot(e.x-x,e.y-y)<r&&los(e.x,e.y,x,y))wake(e)}
 // Drones sortant des bouches d'aération, sauf de celles à moins de 3 cases du joueur.
 function ventDrones(n){
  for(const v of vents.filter(v=>hypot(v.x-p.x,v.y-p.y)>=3).slice(0,n))ents.push(Object.assign(robot('drone',v.x,v.y),{awake:true}))
@@ -699,9 +1009,11 @@ function wake(e){
 }
 function hurtPlayer(n,fx,fy){
  if(p.inv>0||state!=='live'||n<=0)return
- // Coordonnée latérale de l’attaque dans le repère du pilote.
+ // Coordonnée latérale de l’attaque dans le repère du pilote (portrait), et direction
+ // exacte pour le chevron rouge au bord de l’écran.
  const side=(fy-p.y)*cos(p.a)-(fx-p.x)*sin(p.a)
  hitSide=abs(side)<.08?0:Math.sign(side)
+ hurtDir=atan2(fy-p.y,fx-p.x);hurtDirT=1
  p.hp-=n;p.taken+=n;hurt=1;shake=max(shake,.5);sfx.hurt()
  if(p.hp<=0){p.hp=0;finish('over')}
 }
@@ -718,6 +1030,12 @@ function updateRobot(e,dt){
   e.vx*=decay;e.vy*=decay;e.jolt=max(0,e.jolt-dt*6)
  }
  if(e.dying>=0){e.dying+=dt;if(e.dying>.12)kill(e);return}
+ // Un robot gelé reste figé et fume de givre.
+ if(e.frozen>0){
+  e.frozen-=dt;e.moving=false
+  if(random()<dt*6)burst(e.x,e.y,(e.z||0)+.5,1,[abgr(P.white),abgr(P.pale)],.6,.03,true,.4)
+  return
+ }
  // Un court arrêt du robot laisse lire le choc, sans bloquer la caméra.
  if(e.jolt>.72)return
  const dx=p.x-e.x,dy=p.y-e.y,d=hypot(dx,dy)
@@ -740,6 +1058,14 @@ function updateRobot(e,dt){
   }
   if(e.state==='aim'){e.t-=dt;if(e.t<=0){fire(e,7,6,P.mint,.06);sfx.zap();e.state='walk';e.cool=1.2+random()*.6}}
   moveTo(e,goal,2.3,dt)
+ }else if(e.kind==='kamikaze'){
+  // Mèche allumée à moins d'une case : 0,4 s de clignotement, puis explosion qui blesse tout
+  // le monde, robots compris. Le détruire avant le fait exploser aussi.
+  if(e.state==='fuse'){e.t-=dt;e.flash=floor(e.t*20)%2?.05:0;if(e.t<=0){e.dying=0;e.critKill=false}}
+  else{
+   moveTo(e,see?[p.x,p.y]:flowDir(e),3.1,dt)
+   if(d<1){e.state='fuse';e.t=.4;sfx.fuse()}
+  }
  }else if(e.kind==='guardian'){
   const angry=e.hp<e.max*.5,fury=e.hp<e.max*.25
   if(angry&&e.phase===0){e.phase=1;tell('RENFORTS !',1.5);ventDrones(2)}
@@ -759,7 +1085,8 @@ function updateRobot(e,dt){
    else if(!see||d>4.2)moveTo(e,see?[p.x,p.y]:flowDir(e),e.kind==='chrome'?1.3:1.15,dt)
   }
  }
- e.a=e.a+wrap(face-e.a)*min(1,dt*6)
+ // Le robot à bouclier pivote lentement : une glissade sur le côté découvre son dos.
+ e.a=e.a+wrap(face-e.a)*min(1,dt*(e.kind==='shield'?1.3:6))
 }
 function moveTo(e,goal,speed,dt){
  if(!goal)return
@@ -776,17 +1103,129 @@ function blasterPose(){
  const scale=min(H/115,W/106),tilt=recoil*.19
  const grip=touch?(H>W?.54:.68):.76
  const gx=W*grip+(p.moving?cos(p.bob*.5)*3:0)+recoil*scale*3
- const gy=H+scale*(touch&&H>W?-12:3)+(p.moving?abs(sin(p.bob*.5))*3:0)-recoil*scale*1.6
+ const gy=H+scale*(touch&&H>W?-12:3)+(p.moving&&p.z<=0?abs(sin(p.bob*.5))*3:0)-recoil*scale*1.6-p.vz*2
  const mx=gx+scale*(-22*cos(tilt)+49*sin(tilt))
  const my=gy-scale*(22*sin(tilt)+49*cos(tilt))
  return {gx,gy,scale,tilt,mx,my}
 }
+// Douille éjectée à droite de l'arme : elle saute, retombe et rebondit au sol.
+function shell(col){
+ const a=p.a,rx=-sin(a),ry=cos(a)
+ parts.push({x:p.x+cos(a)*.3+rx*.16,y:p.y+sin(a)*.3+ry*.16,z:eye-.18,vx:rx*(1.2+random())+cos(a)*.3,vy:ry*(1.2+random())+sin(a)*.3,vz:1.6+random(),col:abgr(col),size:.022,life:.9,glow:false})
+}
+// Premier robot, baril ou caisse touché par un rayon partant du joueur, avant le mur.
+function rayHit(a){
+ const dx=cos(a),dy=sin(a)
+ let best=null,bd=castColumn(W/2,p.x,p.y,dx,dy,0,0).dist
+ for(const e of ents){
+  if(!(e.robot&&e.dying<0||e.kind==='barrel'||e.kind==='crate'))continue
+  const ox=e.x-p.x,oy=e.y-p.y,t=ox*dx+oy*dy
+  if(t>0&&t<bd&&abs(oy*dx-ox*dy)<(e.robot?e.r+.1:.36)){best=e;bd=t}
+ }
+ return {e:best,d:bd}
+}
+const PARTY=[P.pink,P.mint,P.gold,P.cobalt,P.white,0x3fe08a].map(abgr)
+// Canon à confettis : neuf plombs en éventail ; chaque plomb touche le premier obstacle.
+// Les armes spéciales entament le chrome (à moitié) sans viser ses parties lumineuses.
+function confettiShot(){
+ sfx.confetti()
+ const hits=new Map()
+ for(let i=0;i<9;i++){
+  const a=p.a+(i-4)*.035+(random()-.5)*.03,h=rayHit(a)
+  if(h.e)hits.set(h.e,(hits.get(h.e)||0)+1)
+  for(let s=.8;s<min(h.d,7);s+=.9+random())parts.push({x:p.x+cos(a)*s,y:p.y+sin(a)*s,z:.45+(random()-.5)*.2,vx:random()-.5,vy:random()-.5,vz:random()*1.5,g:.12,col:PARTY[floor(random()*6)],size:.035,life:.6+random()*.6,glow:true})
+ }
+ if(hits.size)p.hits++
+ for(const [e,n] of hits){if(guarded(e))parry(e);else damage(e,e.kind==='chrome'?ceil(n/2):n,false,false)}
+}
+// Lance-pétards : bombe en cloche qui rebondit sur le sol et les murs, explose au contact
+// d'un robot, après cinq rebonds ou au bout de 2,4 s. Elle ne blesse pas le joueur.
+function launchPetard(){
+ sfx.launch()
+ pshots.push({x:p.x+cos(p.a)*.3,y:p.y+sin(p.a)*.3,z:.4,vx:cos(p.a)*6.5,vy:sin(p.a)*6.5,vz:1.6,life:2.4,bounce:0,r:.1,col:P.orange})
+}
+function updatePetards(dt){
+ for(const b of pshots){
+  if(b.saw){updateSaw(b,dt);continue}
+  b.life-=dt;b.vz-=6*dt;b.z+=b.vz*dt
+  if(b.z<.06){b.z=.06;b.vz=abs(b.vz)*.62;b.bounce++;sfx.bounce()}
+  if(solidAt(b.x+b.vx*dt,b.y)){b.vx*=-.8;b.bounce++;sfx.bounce()}else b.x+=b.vx*dt
+  if(solidAt(b.x,b.y+b.vy*dt)){b.vy*=-.8;b.bounce++;sfx.bounce()}else b.y+=b.vy*dt
+  parts.push({x:b.x,y:b.y,z:b.z,vx:0,vy:0,vz:.4,g:0,col:abgr(random()<.5?P.gold:P.white),size:.03,life:.22,glow:true})
+  const hit=ents.some(e=>e.robot&&e.dying<0&&hypot(e.x-b.x,e.y-b.y)<e.r+.2)
+  if(hit||b.life<=0||b.bounce>5){b.life=0;blast(b.x,b.y,b.z,2.1,7,1.3,false)}
+ }
+ pshots=pshots.filter(b=>b.life>0)
+}
+// Zappeur : décharge continue sur la cible, qui rebondit sur trois robots proches au plus.
+function zapShot(){
+ sfx.zapp()
+ const h=rayHit(p.a),t=aim.e&&ents.includes(aim.e)?aim.e:h.e
+ if(!t){const d=min(h.d,8)-.1;arcs.push({pts:[[p.x+cos(p.a)*d,p.y+sin(p.a)*d,.5]],life:.06});return}
+ if(guarded(t)){parry(t);arcs.push({pts:[[t.x,t.y,.45]],life:.06});return}
+ const chain=[t]
+ for(let cur=t,j=0;j<3&&t.robot;j++){
+  let next=null,nd=3.4
+  for(const e of ents)if(e.robot&&e.dying<0&&!chain.includes(e)){const d=hypot(e.x-cur.x,e.y-cur.y);if(d<nd&&los(cur.x,cur.y,e.x,e.y)){nd=d;next=e}}
+  if(!next)break
+  chain.push(next);cur=next
+ }
+ p.hits++
+ for(const e of chain){damage(e,1,false,false,true);burst(e.x,e.y,(e.z||0)+.45,2,[abgr(P.mint),abgr(P.white)],1.5,.03,true,.2)}
+ arcs.push({pts:chain.map(e=>[e.x,e.y,(e.z||0)+.45]),life:.07})
+}
+// Lanceur de scies : la scie file six cases, revient au joueur, et entaille chaque robot,
+// caisse ou baril qu'elle traverse, une fois à l'aller et une fois au retour. Elle ignore
+// les boucliers. Un mur la renvoie plus tôt ; au retour, elle traverse tout.
+function throwSaw(){
+ sfx.saw()
+ pshots.push({saw:true,kind:'saw',pick:true,x:p.x+cos(p.a)*.4,y:p.y+sin(p.a)*.4,z:.3,vx:cos(p.a)*9,vy:sin(p.a)*9,t:0,out:true,hit:new Set(),life:5,spin:0})
+}
+function updateSaw(b,dt){
+ b.t+=dt;b.spin+=dt*30
+ if(b.out&&(b.t>.66||solidAt(b.x+b.vx*dt,b.y+b.vy*dt))){b.out=false;b.hit.clear();sfx.bounce()}
+ if(!b.out){
+  const d=hypot(p.x-b.x,p.y-b.y)
+  if(d<.45){b.life=0;sfx.catch();return}
+  b.vx=(p.x-b.x)/d*10;b.vy=(p.y-b.y)/d*10
+ }
+ b.x+=b.vx*dt;b.y+=b.vy*dt
+ if(random()<dt*30)parts.push({x:b.x,y:b.y,z:b.z,vx:(random()-.5)*2,vy:(random()-.5)*2,vz:1,col:abgr(random()<.5?P.gold:P.white),size:.025,life:.25,glow:true})
+ for(const e of [...ents]){
+  if(b.hit.has(e)||!(e.robot&&e.dying<0||e.kind==='crate'||e.kind==='barrel'))continue
+  if(hypot(e.x-b.x,e.y-b.y)<(e.robot?e.r+.2:.45)){b.hit.add(e);damage(e,3,false,false);burst(e.x,e.y,.45,6,[abgr(P.white),abgr(P.gold)],2.6,.03,true,.3)}
+ }
+}
+// Canon glaçant : rayon qui gèle la cible 2,5 s (immobile, muette et fragile).
+function freezeShot(){
+ sfx.freeze()
+ const h=rayHit(p.a),t=aim.e&&ents.includes(aim.e)?aim.e:h.e
+ const end=t?[t.x,t.y,(t.z||0)+.45]:[p.x+cos(p.a)*(min(h.d,9)-.1),p.y+sin(p.a)*(min(h.d,9)-.1),.5]
+ arcs.push({pts:[end],life:.1,ice:true})
+ if(!t)return
+ if(guarded(t))return parry(t)
+ p.hits++
+ if(t.robot){if(!(t.frozen>0))popup(t.x,t.y,(t.z||0)+.9,'GELÉ','#46c8ff');t.frozen=2.5}
+ damage(t,1,false,false,true)
+ burst(t.x,t.y,(t.z||0)+.45,6,[abgr(P.white),abgr(0x46c8ff)],2,.035,true,.4)
+}
 function shoot(){
+ if(p.weapon){
+  const w=ARMS[p.weapon]
+  p.fireT=w.rate;p.shots++;muzzle=.07;kickTime=p.weapon==='zappeur'?.12:0;charged=false
+  kick+={confetti:6,petard:7,zappeur:.6+random(),scie:3,glace:2}[p.weapon];flash=max(flash,.05)
+  if(p.weapon!=='zappeur')shell(p.weapon==='petard'?P.orange:p.weapon==='confetti'?P.pink:P.pale)
+  wakeNoise(p.x,p.y,6)
+  ;({confetti:confettiShot,petard:launchPetard,zappeur:zapShot,scie:throwSaw,glace:freezeShot})[p.weapon]()
+  if(--p.ammo<=0){p.weapon=null;tell('RETOUR AU BLASTER',1.2);sfx.empty()}
+  return
+ }
  const hot=p.surge>0||p.heat>=60&&p.heat<=92
  p.fireT=p.surge>0?.085:.14;p.shots++
  if(p.surge<=0)p.heat+=7
  if(p.heat>=100){p.heat=100;p.lock=1.35;tell('SURCHAUFFE',1.1);sfx.over()}
  charged=hot;muzzle=.055;kickTime=0;recoil=hot?.78:.6;sfx.shot(hot)
+ kick+=hot?3:2.2;shell(hot?P.gold:P.amber)
  for(const e of ents)if(e.robot&&!e.awake&&hypot(e.x-p.x,e.y-p.y)<6&&los(e.x,e.y,p.x,p.y))wake(e)
 
  // On garde le pixel réellement visé au départ, même si le joueur tourne
@@ -795,8 +1234,9 @@ function shoot(){
  const crit=target?.robot&&(aim.crit||p.surge>0&&target.kind!=='chrome')
  const damage=target?.kind==='chrome'&&!aim.crit?0:(hot?2:1)*(crit?3:1)
  const {mx,my}=blasterPose(),near=min(.52,d*.7),offset=(mx-W/2)*near/F
- const x=aim.x+dx*near-dy*offset,y=aim.y+dy*near+dx*offset,z=.5-(my-horizon)*near/F
- bolts.push({x,y,z,x0:x,y0:y,z0:z,tx:aim.x+dx*d,ty:aim.y+dy*d,dx,dy,
+ const x=aim.x+dx*near-dy*offset,y=aim.y+dy*near+dx*offset,z=eye-(my-horizon)*near/F
+ const tz=eye-(viewY-horizon)*d/F
+ bolts.push({x,y,z,x0:x,y0:y,z0:z,tx:aim.x+dx*d,ty:aim.y+dy*d,tz,dx,dy,
   target,damage,crit,hot,size:hot?.072:.054,spawn:time,age:0,duration:clip(.047+d*.010,.055,.17)})
 }
 function strike(b){
@@ -806,15 +1246,17 @@ function strike(b){
  const strong=solid&&(hot||crit)
  // Naissance légèrement devant la surface, y compris contre une caisse.
  const ix=x-b.dx*.04,iy=y-b.dy*.04
- energyRing(ix,iy,.5,strong?.33:solid?.23:.15,hot||crit,strong?.17:.12)
+ energyRing(ix,iy,b.tz,strong?.33:solid?.23:.15,hot||crit,strong?.17:.12)
  const count=strong?15:solid?10:6
  for(let i=0;i<count;i++){
   const a=(i+random())*TAU/count,speed=(strong?5:3.6)*(.4+.6*random())
   const side=cos(a)*speed,back=.45+random()*1.7
-  parts.push({x:ix,y:iy,z:.5,vx:-b.dx*back-b.dy*side,vy:-b.dy*back+b.dx*side,vz:sin(a)*speed,
+  parts.push({x:ix,y:iy,z:b.tz,vx:-b.dx*back-b.dy*side,vy:-b.dy*back+b.dx*side,vz:sin(a)*speed,
    col:abgr(hot||crit?P.gold:P.mint),size:.03,glow:true,streak:i%3!==0,life:.08+.13*random()})
  }
  if(!hit){sfx.splash(hot);return}
+ // Le robot à bouclier arrête le plasma venu de face.
+ if(guarded(e)){parry(e);return}
  if(solid){
   p.hits++
   if(e.robot){
@@ -836,7 +1278,7 @@ function tickPlasma(dt){
   if(b.age>=b.duration){strike(b);continue}
   // L'accélération donne au noyau le temps de sortir du canon au premier plan.
   const t=(b.age/b.duration)**2
-  b.x=b.x0+(b.tx-b.x0)*t;b.y=b.y0+(b.ty-b.y0)*t;b.z=b.z0+(.5-b.z0)*t
+  b.x=b.x0+(b.tx-b.x0)*t;b.y=b.y0+(b.ty-b.y0)*t;b.z=b.z0+(b.tz-b.z0)*t
   parts.push({x:b.x,y:b.y,z:b.z,vx:0,vy:0,vz:0,col:abgr(b.hot?P.gold:P.mint),size:.026,glow:true,life:.045})
  }
  bolts=bolts.filter(b=>b.age<b.duration)
@@ -846,15 +1288,22 @@ function step(dt){
  hurt=max(0,hurt-dt*1.6);flash=max(0,flash-dt*2.5);muzzle-=dt;shake=max(0,shake-dt*1.8);confirmTime=max(0,confirmTime-dt)
  kickTime+=dt
  recoil=kickTime<.23?(charged?1.55:1.2)*Math.exp(-18*kickTime)*sin(34*kickTime+.52):0
+ kick*=Math.exp(-dt*13);hurtDirT-=dt*1.3
  for(const q of pops){q.life-=dt;q.z+=dt*.5}
  pops=pops.filter(q=>q.life>0)
  for(const q of parts){
-  q.life-=dt;q.vz-=9*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt
+  q.life-=dt;q.vz-=9*(q.g??1)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt
+  if(q.g!==undefined){q.vx*=1-2*dt;q.vy*=1-2*dt}
   if(solidAt(q.x,q.y)){q.x-=q.vx*dt;q.y-=q.vy*dt;q.vx*=-.4;q.vy*=-.4}
   if(q.z<0){q.z=0;q.vz*=-.35;q.vx*=.6;q.vy*=.6}
  }
  parts=parts.filter(q=>q.life>0)
- if(parts.length>500)parts.splice(0,parts.length-500)
+ if(parts.length>700)parts.splice(0,parts.length-700)
+ for(const o of fx)o.t+=dt
+ fx=fx.filter(o=>o.t<o.life)
+ for(const a of arcs)a.life-=dt
+ arcs=arcs.filter(a=>a.life>0)
+ updatePetards(dt)
  for(const d of doors.values()){
   const near=hypot(p.x-d.x-.5,p.y-d.y-.5)<1.6&&(!d.key||p.card)||!d.key&&ents.some(e=>e.robot&&e.awake&&hypot(e.x-d.x-.5,e.y-d.y-.5)<1.2)
   if(near)d.hold=1.2;else d.hold-=dt
@@ -863,7 +1312,7 @@ function step(dt){
   if(target||!occupied&&!ents.some(e=>e.robot&&floor(e.x)===d.x&&floor(e.y)===d.y))d.open=clip(d.open+(target?2.4:-1.8)*dt,0,1)
   if(d.key&&!p.card&&hypot(p.x-d.x-.5,p.y-d.y-.5)<1.3&&notice<time)tell('IL FAUT LA CARTE D’ACCÈS',1.2)
  }
- if(state==='title'){p.a+=dt*.18;return}
+ if(state==='title'){p.a+=dt*.18;fightWanted=false;return}
  levelTime+=dt
  if(alarmAt&&levelTime>=alarmAt){alarmAt=0;tell('ALARME ! FILE À L’ASCENSEUR',2)}
  // Entrées : clavier, manette, joystick et glisser tactiles.
@@ -876,8 +1325,15 @@ function step(dt){
  if(keys.has('ArrowRight'))turn++
  fwd-=stick.y;str+=stick.x
  str+=padIn.str;fwd+=padIn.fwd;turn+=padIn.turn
- const padFire=padIn.fire,padDash=padIn.dash
+ const padDash=padIn.dash
  p.a+=turn*2.6*dt+turnDelta;turnDelta=0
+ const firing=fireHeld||keys.has('KeyF')||padIn.fire
+ // Aide à la visée au doigt et à la manette (jamais à la souris) : le viseur glisse vers le
+ // robot visible le plus proche du centre, plus franchement pendant le tir.
+ if((touch||padIn.active)&&assist!==null&&!aim.e&&abs(assist)<W*.09){
+  p.a+=clip(assist/F,-.5,.5)*dt*(firing?7:3)
+  if(abs(assistY)<H*.14)pitch=clip(pitch-assistY*dt*(firing?6:2.5),-H*.4,H*.4)
+ }
  const len=hypot(fwd,str)
  if(len>1){fwd/=len;str/=len}
  const dx=cos(p.a),dy=sin(p.a),mx=dx*fwd-dy*str,my=dy*fwd+dx*str
@@ -888,28 +1344,66 @@ function step(dt){
   p.dx=m>.1?mx/m:dx;p.dy=m>.1?my/m:dy;p.dash=.2;p.dashCd=.85;p.inv=.3;sfx.dash()
   burst(p.x-p.dx*.3,p.y-p.dy*.3,.05,8,[abgr(P.pale),abgr(P.plate)],1.2,.05,false,.5)
  }
- let vx=mx*3.4,vy=my*3.4
+ // Vitesse lissée : départ et arrêt en un quinzième de seconde au sol, plus mous en l'air.
+ const grip=min(1,dt*(p.z>0?5:16))
+ p.vx+=(mx*3.4-p.vx)*grip;p.vy+=(my*3.4-p.vy)*grip
+ let vx=p.vx,vy=p.vy
  if(p.dash>0){p.dash-=dt;vx=p.dx*10;vy=p.dy*10}
+ fovK+=((p.dash>0?.88:1)-fovK)*min(1,dt*14)
  p.moving=slide(p,vx*dt,vy*dt,.22)&&hypot(vx,vy)>.5
  if(p.moving)p.bob+=dt*hypot(vx,vy)*2.6
+ // Saut depuis le sol (Espace, bouton SAUT, A) ; atterrissage : poussière, à-coup et son.
+ if(keys.has('Jump')&&p.z<=0&&p.vz<=0){keys.delete('Jump');p.vz=2.7;sfx.jump()}
+ if(p.z>0||p.vz>0){
+  p.vz-=9.5*dt;p.z+=p.vz*dt
+  if(p.z<=0){
+   if(p.vz<-2){shake=max(shake,.15);kick+=3;sfx.land();burst(p.x,p.y,.02,8,[abgr(P.pale),abgr(P.plate)],1.3,.04,false,.45)}
+   p.z=0;p.vz=0
+  }
+ }
+ // Visée verticale à la manette (stick droit).
+ pitch=clip(pitch-padIn.pitch*H*1.1*dt,-H*.4,H*.4)
  // Chaleur : refroidissement dès qu'on relâche, verrouillage complet en surchauffe.
  p.fireT-=dt
  if(p.lock>0){p.lock-=dt;p.heat=max(0,p.heat-48*dt);if(p.lock<=0)p.heat=min(p.heat,45)}
  else if(p.fireT<-.08)p.heat=max(0,p.heat-40*dt)
- if((fireHeld||keys.has('Space')||padFire)&&p.fireT<=0&&p.lock<=0)shoot()
+ if(firing&&p.fireT<=0&&(p.weapon||p.lock<=0))shoot()
  flowT-=dt;if(flowT<=0){buildFlow();flowT=.35}
  for(const e of [...ents]){
   if(e.robot)updateRobot(e,dt)
   else if(e.pick){
    e.spin+=dt*2.4
-   if(hypot(e.x-p.x,e.y-p.y)<.5){
+   if(e.bolt){
+    e.age+=dt
+    const d=hypot(p.x-e.x,p.y-e.y)
+    if(d<2.8&&e.age>.4){const s=min(d,(2+7/(d+.3))*dt);e.x+=(p.x-e.x)/d*s;e.y+=(p.y-e.y)/d*s;e.z+=(.25-e.z)*min(1,dt*6)}
+    else{
+     e.vz-=9*dt;e.z+=e.vz*dt
+     if(e.z<0){e.z=0;e.vz*=-.45;e.vx*=.6;e.vy*=.6}
+     if(!solidAt(e.x+e.vx*dt,e.y))e.x+=e.vx*dt;else e.vx*=-.5
+     if(!solidAt(e.x,e.y+e.vy*dt))e.y+=e.vy*dt;else e.vy*=-.5
+    }
+   }
+   if(hypot(e.x-p.x,e.y-p.y)<.5&&(!e.bolt||e.age>.4)){
     if(e.kind==='heal'&&p.hp>=100)continue
-    ents.splice(ents.indexOf(e),1);sfx.pick()
+    ents.splice(ents.indexOf(e),1)
+    if(e.bolt){
+     boltRun=time-boltT<.8?boltRun+1:0;boltT=time;score+=10;sfx.bolt(boltRun)
+     burst(e.x,e.y,.3,2,[abgr(P.gold),abgr(P.white)],1,.03,true,.2)
+     continue
+    }
+    if(e.arm){
+     const w=ARMS[e.arm]
+     if(p.weapon===e.arm)p.ammo=min(p.ammo+w.ammo,w.ammo*2);else{p.weapon=e.arm;p.ammo=w.ammo}
+     p.fireT=0;sfx.arm();tell(w.name+' !',1.3);popup(e.x,e.y,.6,'+'+w.ammo,w.col)
+     continue
+    }
+    sfx.pick()
     if(e.kind==='heal'){healUntil=levelTime+.85;p.hp=min(100,p.hp+35);popup(e.x,e.y,.6,'+35 VIE','#54fff4')}
     else if(e.kind==='surge'){p.surge=8;p.heat=0;tell('SURCHARGE !',1.4)}
     else{
      p.card=true;$('#card').hidden=false;tell('CARTE D’ACCÈS',1.4)
-     if(vents.length&&L!==LEVELS[2]){alarmAt=levelTime+.9;sfx.alarm()
+     if(vents.length&&!guardFloor()){alarmAt=levelTime+.9;sfx.alarm()
       ventDrones(vents.length)}
     }
    }
@@ -927,6 +1421,7 @@ function step(dt){
   if(d<.3&&p.inv<=0){s.life=0;hurtPlayer(s.dmg,p.x-s.vx,p.y-s.vy);burst(s.x,s.y,s.z,6,[abgr(s.col)],1.5,.04,true,.3)}
  }
  shots=shots.filter(s=>s.life>0)
+ fightWanted=ents.some(e=>e.robot&&e.awake&&e.dying<0)
  if(cell(floor(p.x),floor(p.y))==='E'&&state==='live')finish('clear')
  hud()
 }
@@ -1074,13 +1569,16 @@ function hud(){
  $('#heat i').style.width=(p.surge>0?100:p.heat)+'%'
  const hot=p.surge>0||p.heat>=60&&p.heat<=92
  $('#heat').className='bar'+(p.lock>0?' over':hot?' hot':'')
+ const arm=p.weapon&&ARMS[p.weapon]
+ $('#arm').hidden=!arm
+ if(arm){setText('#arm',arm.name+' · '+p.ammo);$('#arm').style.color=arm.col}
  const left=ents.filter(e=>e.robot).length
  setText('#floor',`ÉTAGE ${level+1} · ${L.name} · ${left?left+' ROBOT'+(left>1?'S':''):'SECTEUR NETTOYÉ'}`)
  if(notice&&time>notice){$('#call').textContent='';delete $('#call').dataset.combo;notice=0}
 }
 function begin(n=level,keep=false){
  initSound()
- level=n;if(!keep){score=n===0?0:floorScore}
+ level=n;pitch=kick=0;fovK=1;if(!keep){score=n===0?0:floorScore}
  floorScore=score
  load(level)
  state='live'
@@ -1097,7 +1595,7 @@ function finish(kind){
  state=kind;keys.clear();fireHeld=false;stick.x=stick.y=0
  document.exitPointerLock?.()
  $('#hud').hidden=$('#pause').hidden=true;$('#report').hidden=$('#back').hidden=false
- const acc=p.shots?p.hits/p.shots:0,t=round(levelTime)
+ const acc=p.shots?min(1,p.hits/p.shots):0,t=round(levelTime)
  if(kind==='clear'){
   const stars=[levelTime<=L.par,acc>=.55,p.taken<=30]
   const bonus=stars.filter(Boolean).length*500+max(0,round((L.par-levelTime)*10))
@@ -1157,7 +1655,7 @@ $('#pause').onclick=pause
 $('#radar').onclick=pause
 $('#sound').onclick=()=>{
  sound=!sound;$('#sound').setAttribute('aria-pressed',sound);$('#sound').style.opacity=sound?1:.5
- if(musicGain)musicGain.gain.value=sound?.36:0
+ if(musicGain)musicGain.gain.value=sound?.5:0
  if(sound)initSound()
 }
 addEventListener('keydown',e=>{
@@ -1173,6 +1671,8 @@ addEventListener('keydown',e=>{
   return
  }
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
+ // Espace saute (une impulsion par appui) ; F tire, comme le clic.
+ if(e.code==='Space'){if(!e.repeat)keys.add('Jump');return}
  keys.add(e.code)
 })
 addEventListener('keyup',e=>keys.delete(e.code))
@@ -1185,25 +1685,28 @@ document.addEventListener('pointerlockchange',()=>{
  else if(state==='live'&&!touch)pause()
 })
 // Souris : viseur verrouillé quand le navigateur l'autorise, sinon glisser pour tourner.
-let drag=null
+let drag=null,dragY=0
 view.addEventListener('pointerdown',e=>{
  if(state!=='live')return
  if(e.pointerType==='touch'){
   if(e.clientX<innerWidth*.45&&stick.id===null){stick.id=e.pointerId;stick.ox=e.clientX;stick.oy=e.clientY;const s=$('#stick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px'}
-  else if(look.id===null){look.id=e.pointerId;look.x=e.clientX}
+  else if(look.id===null){look.id=e.pointerId;look.x=e.clientX;look.y=e.clientY}
   view.setPointerCapture(e.pointerId);return
  }
  if(!touch&&document.pointerLockElement!==view&&lockMisses<2&&view.requestPointerLock){lockPointer();return}
- drag=e.clientX;fireHeld=true
+ drag=e.clientX;dragY=e.clientY;fireHeld=true
 })
 view.addEventListener('pointermove',e=>{
  if(e.pointerId===stick.id){
   const ox=e.clientX-stick.ox,oy=e.clientY-stick.oy,m=hypot(ox,oy),r=50,k=m>r?r/m:1
   stick.x=ox*k/r;stick.y=oy*k/r
   $('#stick i').style.translate=`${ox*k}px ${oy*k}px`
- }else if(e.pointerId===look.id){turnDelta+=(e.clientX-look.x)*.0085;look.x=e.clientX}
- else if(document.pointerLockElement===view)turnDelta+=e.movementX*.0026
- else if(drag!==null&&e.buttons){turnDelta+=(e.clientX-drag)*.006;drag=e.clientX}
+ }else if(e.pointerId===look.id){
+  turnDelta+=(e.clientX-look.x)*.0085;pitch=clip(pitch-(e.clientY-look.y)*H/innerHeight*1.2,-H*.4,H*.4)
+  look.x=e.clientX;look.y=e.clientY
+ }
+ else if(document.pointerLockElement===view){turnDelta+=e.movementX*.0026;pitch=clip(pitch-e.movementY*H/innerHeight*1.1,-H*.4,H*.4)}
+ else if(drag!==null&&e.buttons){turnDelta+=(e.clientX-drag)*.006;pitch=clip(pitch-(e.clientY-dragY)*H/innerHeight,-H*.4,H*.4);drag=e.clientX;dragY=e.clientY}
 })
 const release=e=>{
  if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;$('#stick').hidden=true;$('#stick i').style.translate=''}
@@ -1214,15 +1717,20 @@ view.addEventListener('pointerup',release);view.addEventListener('pointercancel'
 const holdBtn=(el,on,off)=>{el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);on()};el.onpointerup=el.onpointercancel=off}
 holdBtn($('#fire'),()=>{fireHeld=true},()=>{fireHeld=false})
 holdBtn($('#dash'),()=>keys.add('Dash'),()=>{})
+holdBtn($('#jump'),()=>keys.add('Jump'),()=>{})
 
 // Manette, lue à chaque image quel que soit l'état : Start met en pause ou reprend ;
 // A ou Start lance la partie depuis le titre et valide le bilan (étage suivant, réessayer).
 function readPad(){
  const pad=[...(navigator.getGamepads?.()||[])].find(Boolean)
- if(!pad){padIn.str=padIn.fwd=padIn.turn=0;padIn.fire=padIn.dash=false;padOld=[];return}
+ padIn.active=!!pad
+ if(!pad){padIn.str=padIn.fwd=padIn.turn=padIn.pitch=0;padIn.fire=padIn.dash=false;padOld=[];return}
  const dz=v=>abs(v)<.18?0:v,b=i=>!!pad.buttons[i]?.pressed,edge=i=>b(i)&&!padOld[i]
  padIn.str=dz(pad.axes[0]??0);padIn.fwd=-dz(pad.axes[1]??0);padIn.turn=dz(pad.axes[2]??0)*1.2
- padIn.fire=b(7)||b(0);padIn.dash=b(6)||b(1)
+ // Manette : gâchette droite ou RB pour tirer, A pour sauter, gâchette gauche, LB ou B pour glisser.
+ padIn.pitch=dz(pad.axes[3]??0)
+ padIn.fire=b(7)||b(5);padIn.dash=b(6)||b(4)||b(1)
+ if(edge(0)&&state==='live')keys.add('Jump')
  if((edge(9)||edge(8))&&(state==='live'||state==='paused'))pause()
  else if(edge(0)||edge(9)){if(state==='title')begin(0);else if(state!=='live')$('#again').click()}
  padOld=pad.buttons.map(x=>x.pressed)
@@ -1232,8 +1740,11 @@ function readPad(){
 load(0)
 let last=performance.now()
 function frame(now){
- const dt=min(.05,(now-last)/1000);last=now
+ let dt=min(.05,(now-last)/1000);last=now
+ // Micro-arrêt sur image après une explosion : le temps ralentit quelques centièmes.
+ if(freeze>0){freeze-=dt;dt*=.2}
  readPad()
+ sequence()
  if(state==='live'||state==='title')step(dt)
  render()
  requestAnimationFrame(frame)

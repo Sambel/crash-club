@@ -7,7 +7,7 @@ const games=[
  ['miami','CRASH','CLUB','CASCADES  ·  4 CIRCUITS','Crash Club'],
  ['salon','SALON','GP','SURVIE  ·  6 PILOTES','Salon GP'],
  ['pocket','POCKET','GP','COURSE  ·  3 TOURS','Pocket GP'],
- ['raid','ROBO','RAID','TIR  ·  3 ÉTAGES','Robo Raid']
+ ['raid','ROBO','RAID','TIR  ·  4 ÉTAGES','Robo Raid']
 ]
 const ink='#14132e',white='#fffbe7',gold='#ffd433',pink='#ff3864'
 let ctx,seed

@@ -73,6 +73,7 @@ kbd{font:inherit;color:var(--sun);margin-right:.22em}
 #heat.over i{background:#ff3049;animation:blink .18s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
 #card{font:italic .9em bar;color:#46c8ff;letter-spacing:.06em}
+#arm{font:italic 1.05em bar;letter-spacing:.05em;-webkit-text-stroke:.16em var(--navy);paint-order:stroke fill}
 #floor{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center;font-style:italic;letter-spacing:.055em;padding:6px 15px 8px;background:#151932e6;border-radius:7px;white-space:nowrap}
 #boss{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:clamp(200px,34vw,420px);text-align:center;font:italic .95em bar;letter-spacing:.08em;color:#ff8a1f}
 #boss .bar{margin-top:4px}#boss .bar i{background:#ff8a1f}
@@ -161,16 +162,16 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 <h1>ROBO<b>RAID</b></h1>
 <div id="floorTag"><b>3 ÉTAGES</b><span>L’USINE DES VOXELS</span></div>
 <button id="go">JOUER</button></div>
-<div id="help"><span><kbd>ZQSD</kbd>/<kbd>↑↓</kbd> Bouger</span><span><kbd>SOURIS</kbd>/<kbd>←→</kbd> Viser</span><span><kbd>CLIC</kbd>/<kbd>ESPACE</kbd> Tirer</span><span><kbd>MAJ</kbd> Glisser</span></div>
-<div id="tip">Meilleur en paysage · Glisse à droite pour viser</div>
+<div id="help"><span><kbd>ZQSD</kbd>/<kbd>↑↓</kbd> Bouger</span><span><kbd>SOURIS</kbd>/<kbd>←→</kbd> Viser</span><span><kbd>CLIC</kbd>/<kbd>F</kbd> Tirer</span><span><kbd>ESPACE</kbd> Sauter</span><span><kbd>MAJ</kbd> Glisser</span></div>
+<div id="tip">Meilleur en paysage · Glisse à droite pour viser, en haut et en bas · Ramasse armes et boulons</div>
 <div id="best"></div></section>
-<div id="hud" hidden><div id="pilot"><canvas width="32" height="32" id="face" role="img" aria-label="Pilote"></canvas><div id="stats"><strong id="score">000000</strong><div class="bar" id="life"><i></i></div><div class="bar" id="heat"><i></i></div><span id="card" hidden>CARTE D’ACCÈS</span><span id="series"></span></div></div>
+<div id="hud" hidden><div id="pilot"><canvas width="32" height="32" id="face" role="img" aria-label="Pilote"></canvas><div id="stats"><strong id="score">000000</strong><div class="bar" id="life"><i></i></div><div class="bar" id="heat"><i></i></div><span id="arm" hidden></span><span id="card" hidden>CARTE D’ACCÈS</span><span id="series"></span></div></div>
 <button id="radar" aria-label="Agrandir le plan et mettre en pause"><canvas></canvas><span><kbd>M</kbd>PLAN +</span></button>
 <div id="floor"></div>
 <div id="boss" hidden>GARDIEN<div class="bar"><i></i></div></div>
 <div id="call"></div>
-<div id="bindings" aria-label="Commandes"><span><kbd>ZQSD</kbd>Bouger</span><span><kbd>SOURIS</kbd>Viser</span><span><kbd>CLIC</kbd>Tirer</span><span><kbd>MAJ</kbd>Glisser</span></div>
-<div id="touchPad"><div id="stick" hidden><i></i></div><div id="acts"><button id="dash">GLISSER</button><button id="fire">TIR</button></div></div></div>
+<div id="bindings" aria-label="Commandes"><span><kbd>ZQSD</kbd>Bouger</span><span><kbd>SOURIS</kbd>Viser</span><span><kbd>CLIC</kbd>Tirer</span><span><kbd>ESPACE</kbd>Sauter</span><span><kbd>MAJ</kbd>Glisser</span></div>
+<div id="touchPad"><div id="stick" hidden><i></i></div><div id="acts"><button id="jump">SAUT</button><button id="dash">GLISSER</button><button id="fire">TIR</button></div></div></div>
 <nav><a id="back" href="#arcade">‹ ARCADE</a><button aria-label="Son" aria-pressed="true" id="sound">SON</button><button aria-label="Pause" id="pause" hidden>Ⅱ</button></nav>
 <section id="report" hidden><article><h2></h2><div id="stars"></div><p></p>
 <div id="plan" hidden><canvas aria-label="Plan de l’étage"></canvas><b></b>
