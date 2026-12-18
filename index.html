@@ -4094,10 +4094,11 @@ const units=[
   role:'GEL DE ZONE',description:'La parabole du van<br>gèle les patrouilles.'},
  {kind:'fire',name:'Molotov',body:'wagon',paint:'#f13a27',color:'#ff8854',price:90,range:110,power:24,delay:1.35,
   role:'INCENDIE',description:'À courte portée, le feu<br>reste au sol 2 s.'},
- {kind:'pump',name:'Pompe',body:'pickup',paint:'#9854ec',color:'#d99aff',price:110,range:125,power:32,delay:.78,
-  role:'REPOUSSE',description:'Une décharge repousse<br>les voitures proches.'}
+ {kind:'pump',name:'Pompe',body:'pickup',paint:'#9854ec',color:'#d99aff',price:110,range:100,power:32,delay:.78,
+  role:'REPOUSSE',description:'À bout portant, repousse<br>les voitures proches.'}
 ]
 // Single-target fire has the longest reach. Persistent fire covers one lane.
+const mergeTime=1.08
 const attackRange=(unit,level)=>unit.range+10*(level-1)
 // HP are scaled to the number of hits a level-one Rafale can land (9 per hit).
 // Introduce one new threat at a time, keeping the original 60 vehicles.
@@ -4137,7 +4138,7 @@ class Heat{
   this.speed=this.slide=this.chaseTime=this.wave=this.score=this.kills=this.timer=this.escort=this.emp=this.shake=0
   this.gunner=vehicle==='vault'?{x:0,y:36,cd:0,round:0,kick:0}:null
   this.life=this.maxLife=this.gunner?165:vehicle==='bus'?135:vehicle==='moto'?85:100
-  this.sparks=[];this.wrecks=[];this.rings=[]
+  this.tracks=[];this.sparks=[];this.wrecks=[];this.rings=[]
   this.flare=this.slowmo=this.hitDelay=0;this.lastKill=-5
   this.bills=[];this.nextBill=0;this.bundle=3
   this.roofs=(window.blocks||[]).filter(b=>b.x>200&&b.x<360&&!b.tall)
@@ -4180,10 +4181,10 @@ class Heat{
  buy(site,offer){
   if(this.state!=='drive'||site.level===3||site.level+1!==offer.level||this.money<offer.price)return
   this.money-=offer.price
-  if(!site.level)site.joined=this.chaseTime
-  site.unit=offer.unit;site.level=offer.level;site.flash=1.2
+  if(!site.level){site.joined=this.chaseTime;site.entering=true}
+  site.unit=offer.unit;site.level=offer.level;site.flash=site.entering?mergeTime+.65:1.2
   this.tone(350,1200,.22,.16)
-  this.note(site.unit.name+' • niveau '+site.level+' · en position')
+  this.note(site.unit.name+(site.entering?' • renfort appelé':' • niveau '+site.level))
  }
  spawn(){
   const wave=waves[this.wave-1],n=wave.count-this.left--
@@ -4217,16 +4218,61 @@ class Heat{
   c.a+=(-PI/2+Math.atan2(c.vx,pace)*.64-c.a)*(1-Math.exp(-h*10))
   c.roll=-c.vx*.0014
  }
- driveCrew(s){
-  const t=this.chaseTime,side=Math.sign(s.lane),phase=t*2.35+s.row*.039+side
-  // A short merge, then each driver corrects their own line.
-  const entry=max(0,1-(t-s.joined)/.52)
-  const weave=this.prep?0:1
-  s.x=s.lane+side*5*sin(phase)*weave
-  s.y=s.row+7*sin(phase*.75)*weave+85*entry*entry
-  s.a=-PI/2+side*.075*cos(phase)*weave
+ driveCrew(s,dt){
+  const t=this.chaseTime,side=Math.sign(s.lane),p=min(1,(t-s.joined)/mergeTime)
+  if(s.entering&&p>=1){s.x=s.lane;s.y=s.row;s.a=-PI/2}
+  s.entering=p<1
+  if(s.entering){
+   // Run up the open middle lane before sliding out to the selected flank.
+   const smooth=u=>{u=min(1,max(0,u));return u*u*(3-2*u)}
+   const drift=sin(PI*smooth((p-.25)/.49)),catchTurn=sin(PI*smooth((p-.61)/.39))
+   const slip=smooth((p-.32)/.45)
+   s.entryY??=max(s.row+300,this.entryY||730)
+   s.x=side*18+(s.lane-side*18)*slip+side*10*catchTurn
+   s.y=s.row+(s.entryY-s.row)*(1-p)**2-11*catchTurn
+   s.a=-PI/2+side*(drift*.99-catchTurn*.44)
+   this.slide=max(this.slide,.76*drift+.31*catchTurn)
+   if(p>.28&&p<.9&&t>=(s.nextTrack||0)){
+    s.nextTrack=t+.027
+    const u=cos(s.a),v=sin(s.a)
+    for(const d of [-1,1]){
+     const mark={x:s.x-16*u-11*d*v,y:s.y-16*v+11*d*u,age:0,d}
+     const prev=d<0?s.lt:s.rt
+     if(prev)this.tracks.push({x0:prev.x,y0:prev.y+this.roadSpeed*(t-prev.t),mark})
+     mark.t=t
+     if(d<0)s.lt=mark;else s.rt=mark
+    }
+   }
+   return
+  }
+  // Ease away from a nearby cruiser, then steer back into formation.
+  const phase=t*2.7+s.row*.039+side
+  const gap=this.enemies.reduce((d,c)=>c.hp>0?min(d,hypot(c.x-s.lane,c.y-s.row)):d,220)
+  const alert=max(0,1-gap/220),weave=this.prep?0:1
+  const offset=weave*(5*sin(phase)+alert*(side*10+12*sin(phase*1.77)))
+  const pace=weave*(7*sin(phase*.75)+alert*16*cos(phase*1.31))
+  const dx=s.lane+offset-s.x
+  const ease=1-Math.exp(-dt*8)
+  s.x+=dx*ease;s.y+=(s.row+pace-s.y)*ease
+  s.a+=(-PI/2+max(-.32,min(.32,dx*.038))-s.a)*ease
+ }
+ drawTracks(ctx){
+  if(!this.tracks.length)return
+  ctx.save()
+  ctx.lineWidth=4;ctx.lineCap='round'
+  for(const {x0,y0,mark,scroll=0} of this.tracks){
+   const f=mark.age/.58
+   const [x,y]=xy(mark.x,mark.y+scroll),[u,v]=xy(x0,y0+scroll)
+   ctx.globalAlpha=(1-f)*.78;ctx.strokeStyle='#100e24'
+   ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(x,y);ctx.stroke()
+   const r=3+8*f
+   ctx.globalAlpha=.52*(1-f)**2;ctx.fillStyle=mark.d<0?'#aaaacd':'#fff0cc'
+   ctx.fillRect(round(x-r+mark.d*f*12),round(y-r-f*27),round(r*2),round(r*1.7))
+  }
+  ctx.restore()
  }
  fire(s,h,escort=false){
+  if(s.entering)return
   s.cd-=h;s.flash=max(0,(s.flash||0)-h);s.kick=max(0,(s.kick||0)-h*10)
   const rear=s===this.gunner,u=rear?units[0]:s.unit
   const level=rear?1:s.level,arc=u.kind==='arc',fire=u.kind==='fire',pump=u.kind==='pump'
@@ -4300,7 +4346,7 @@ class Heat{
   for(const c of this.enemies){
    if(c.hp<=0)continue
    const d=hypot(c.x-b.x,c.y-b.y)
-   if(d>(b.arc?49:b.pump?46:16))continue
+   if(d>(b.arc?49:b.pump?38:16))continue
    c.hp-=b.power;c.hitFlash=.075;struck=true
    if(b.arc){c.freeze=.18;c.slow=1.01}
    else if(b.pump){c.y+=c.tank?8:29;c.vx+=(c.x>b.x?1:-1)*95}
@@ -4393,7 +4439,7 @@ class Heat{
   }
  }
  startEscape(){
-  this.escape=0;this.escort=0;this.shots=[];this.preview=null
+  this.escape=0;this.escort=0;this.slide=0;this.tracks=[];this.shots=[];this.preview=null
   this.patrol=[-1,1].map((side,i)=>({x:side*48,y:290+i*55,type:'police',side,a:-PI/2,roll:0,color:ink}))
   this.tone(340,1180,.6,.22)
  }
@@ -4421,8 +4467,13 @@ class Heat{
   this.chaseTime+=dt;this.shake*=Math.exp(-dt*12)
   if(crossing){this.passBridge(dt);return}
   this.pulse=max(0,(this.pulse||0)-dt)
-  for(const s of this.sites)if(s.level)this.driveCrew(s)
-  if(this.escort>0)this.driveCrew(this.support)
+  this.slide=0
+  for(const segment of this.tracks){
+   segment.mark.age+=dt;segment.scroll=(segment.scroll||0)+dt*this.roadSpeed
+  }
+  this.tracks=this.tracks.filter(({mark})=>mark.age<.58)
+  for(const s of this.sites)if(s.level)this.driveCrew(s,dt)
+  if(this.escort>0)this.driveCrew(this.support,dt)
   for(const c of this.enemies)this.pilot(c,dt)
   this.shots=this.shots.filter(b=>{
    if((b.t+=dt)<b.life)return true
@@ -4707,6 +4758,7 @@ class Heat{
   // Keep the highest crew member below the cinematic bars.
   const convoyY=max(107+H*.055,H*.5-87-max(0,min(47,150-h*.18))/z)
   const oy=ready?H*(h<=530?.315:portrait?.35:.37):convoyY*(1-pan)+(H*.5-15)*pan
+  this.entryY=min((ox+94)/.866,2*(H-oy+88))
   for(const g of this.gains){
    g.sx=max(42,min(w-42,(g.x+ox)*z))
    g.sy=max(24,(g.y+oy)*z-54*Math.sqrt(g.age))
@@ -4755,6 +4807,7 @@ class Heat{
    ctx.restore()
   }
   if(this.incoming)this.drawApproach(ctx,-originX,H-originY)
+  this.drawTracks(ctx)
   if(this.preview&&!ready){
    const s=this.preview,[x,y]=xy(s.x,s.y)
    ctx.save();ctx.translate(x,y)
@@ -4812,12 +4865,12 @@ class Heat{
    if(!s.level)return
    const hover=!escort&&this.preview===s
    ctx.save();ctx.translate(left-originX,top-originY)
-   if(s.flash>0&&!escort&&!hover){
+   if(s.flash>0&&!s.entering&&!escort&&!hover){
     const r=attackRange(s.unit,s.level)
     ctx.beginPath();ctx.ellipse(0,0,r*1.225,r*.707,0,0,PI*2);ctx.fillStyle=s.unit.color+'26';ctx.fill();ctx.strokeStyle=s.unit.color;ctx.lineWidth=2;ctx.stroke()
    }
    Crew.draw(ctx,s,this.chaseTime,hover)
-   if(!escort){
+   if(!escort&&!s.entering){
     s.upgrade=s.level<3&&this.money>=s.level*65
     if(s.upgrade){box(-40,1,18,18,ink);box(-38,3,14,14,gold);text('↑',-31,15,ink,10)}
     for(let j=0;j<s.level;j++)box(j*9-s.level*4.5,17,7,5,s.unit.color)
@@ -4840,7 +4893,7 @@ class Heat{
    }else if(b.pump){
     const dx=u-b.sx,dy=v-10-b.sy,len=max(1,hypot(dx,dy))
     for(let j=-2;j<=2;j++){
-     const off=j*13*f
+     const off=j*10*f
      line(x-dx*.29-dy/len*off,y-dy*.29+dx/len*off,x-dy/len*off,y+dx/len*off,'#ffd3ff',2)
     }
    }else if(b.arc){
