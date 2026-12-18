@@ -210,26 +210,18 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 }
 @media(min-width:521px) and (pointer:coarse){.salon.racing #touch{padding-right:135px}.salon.racing #actions{bottom:4%}.salon.racing #go{height:54px}}
 
-#heatHud{position:absolute;inset:0;pointer-events:none;text-shadow:2px 2px var(--ink)}
-#heatIncoming{position:absolute;left:2.5%;bottom:4%;font:clamp(18px,2.1vw,30px)/1 bar;isolation:isolate}
-#heatIncoming:before{content:"";position:absolute;z-index:-1;left:-2.5vw;bottom:-4dvh;width:min(60vw,590px);height:min(48dvh,370px);background:radial-gradient(ellipse at bottom left,#ff152c,#ff002b99 42%,transparent 76%);animation:heatGlow .65s ease-in-out infinite alternate}
-#heatIncoming .alert{display:flex;align-items:center;gap:.32em;padding:.22em .55em .24em .32em;transform:skew(-8deg);background:linear-gradient(100deg,#830e30,#db1837);border:2px solid #ff6a6b;border-left:5px solid #ffdf49;box-shadow:0 0 0 3px #21152b,0 5px #21152b,0 0 24px #ff153cb3;color:white;white-space:nowrap;letter-spacing:.02em}
-#heatIncoming .alert span{transform:skew(8deg);text-shadow:none}
-#heatIncoming b{font-weight:normal;color:#ffed9a}
-#heatIncoming .trail{display:flex;position:absolute;bottom:72%;left:100%;transform-origin:left center;transform:rotate(-30deg);filter:drop-shadow(1px 2px 0 #36132b)}
-#heatIncoming i{width:.68em;height:1em;background:#ff394a;clip-path:polygon(0 0,48% 0,100% 50%,48% 100%,0 100%,52% 50%);animation:heatArrow .96s ease-in-out infinite}
-#heatIncoming i:nth-child(2){animation-delay:.15s}
-#heatIncoming i:last-child{animation-delay:.3s}
-@keyframes heatGlow{from{opacity:.74}to{opacity:1}}
-@keyframes heatArrow{0%,65%,100%{background:#ff394a}30%{background:#fff8ba}}
-@media(max-width:700px){
- #heatIncoming{font-size:clamp(12px,3.8vw,18px)}
- #heatIncoming .alert{padding:.2em .32em;gap:.16em}
- #heatIncoming b{display:block}
- #heatIncoming .alert span{font-size:1.3em}
- #heatIncoming .trail{bottom:59%}
-}
-@media(prefers-reduced-motion:reduce){#heatIncoming:before,#heatIncoming i{animation:none}}
+#heatHud{position:absolute;inset:0;pointer-events:none;isolation:isolate;text-shadow:2px 2px var(--ink)}
+#heatHud:before,#heatHud:after{content:"";position:absolute;left:0;right:0;height:clamp(5.5%,50% - 28.125vw,21%);background:#03030a;transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:-1}
+@media(orientation:portrait){#heatHud:before,#heatHud:after{height:12%}}
+#heatHud:before{top:0;transform:translateY(-100%)}
+#heatHud:after{bottom:0;transform:translateY(100%)}
+#heatHud.chasing:before,#heatHud.chasing:after{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){#heatHud:before,#heatHud:after{transition:none}}
+#heatIncoming{position:absolute;left:2.5%;bottom:4%;display:flex;align-items:center;gap:.45em;padding:.35em .65em .35em .5em;background:#100f20d9;border-left:3px solid #ff3658;border-radius:2px 6px 6px 2px;color:#fff4f4;font:clamp(13px,1.25vw,17px)/1 bar;letter-spacing:.045em;white-space:nowrap;isolation:isolate;text-shadow:none}
+#heatIncoming:before{content:"";position:absolute;inset:-1.6em -1em;z-index:-1;background:radial-gradient(ellipse at 12% 50%,#ff163e61,transparent 71%);animation:heatGlow .8s ease-in-out infinite alternate}
+@keyframes heatGlow{from{opacity:.42}to{opacity:1}}
+@media(max-width:540px){#heatIncoming{left:1.5%;bottom:5%;font-size:clamp(10px,3vw,13px);padding:.45em .35em;gap:.25em;letter-spacing:0;border-left-width:2px}}
+@media(prefers-reduced-motion:reduce){#heatIncoming:before{animation:none}}
 #heatStats{position:absolute;bottom:3%;right:2.5%;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 6px;border:3px solid #13172f;border-radius:9px;box-shadow:0 4px #10142a,inset 0 2px #59ffd754;background:#111b32ef;padding:5px 12px;transform-origin:bottom right;white-space:nowrap}
 #heatStats span{font-size:clamp(20px,2.4vw,32px);line-height:1.15}
 #heatStats b{font:clamp(12px,1.55vw,20px) pixel;color:#7affe0}
@@ -277,7 +269,6 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 @media(max-width:540px){
  #heatShop{left:52%}
  #heatShop button:last-child{padding:0 8px}
- #heatIncoming .trail{bottom:49%;left:103%}
  #heatStats{padding:3px 4px;gap:1px}
  #heatStats b{letter-spacing:-.6px}
 }
@@ -286,7 +277,6 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
  #heatStats{right:1.5%;padding:2px;gap:0}
  #heatStats span{font-size:15px}
  #heatStats small{font-size:11px}
- #heatIncoming .trail{display:none}
 }
 @media(max-width:430px){
  #heatSites .siteBtn:nth-child(2):not(.placed){margin-left:8vw;margin-top:-6vw}
@@ -336,8 +326,10 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
  .heatGarage .vcard .vname{font-size:clamp(7px,1.98vw,11px);letter-spacing:0}
  .heatGarage .vcard .vstats{width:90%}
 }
-#heatRoute{position:absolute;left:50%;top:3%;transform:translateX(-50%);width:clamp(222px,26vw,320px);background:#10152ee8;border:2px solid #383e61;border-radius:10px;box-shadow:0 4px #0e1227;padding:7px 12px 5px;text-align:center}
-#dest{color:#ffdc47;font:clamp(9px,1vw,12px)/1.4 pixel}
+#modal aside,#modal #pause,#modal.paused #record{display:none}
+#modal.paused aside{display:flex;position:static;transform:none}
+#heatRoute{display:block;height:auto;pointer-events:auto;position:absolute;left:50%;top:3%;transform:translateX(-50%);width:clamp(222px,26vw,320px);background:#10152ee8;border:2px solid #383e61;border-radius:10px;box-shadow:0 4px #0e1227;padding:7px 12px 5px;text-align:center}
+#dest{display:block;color:#ffdc47;font:clamp(9px,1vw,12px)/1.4 pixel}
 #steps{display:flex;align-items:center;justify-content:space-between;margin-top:3px;position:relative}
 #steps:before{content:'';position:absolute;left:3%;right:5%;height:4px;background:linear-gradient(to right,#42f4db var(--route),#525b78 var(--route))}
 #steps i{position:relative;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:16px/1 bar;background:#333959;color:#ccd5f1;border:2px solid #525b78}
@@ -356,7 +348,7 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
  #steps i{height:17px;width:17px;font-size:13px}
  #steps svg{width:30px;height:21px}
 }
-@media(max-width:650px){#heatRoute{left:3%;transform:none}}
+
 @media(max-height:600px) and (orientation:landscape){
  #heatRoute{left:3%;transform:none;width:158px}
  #dest{font-size:7px}
@@ -367,8 +359,6 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 }
 @media(max-height:500px){
  #droneCall{bottom:calc(3% + 46px);height:37px}
- #heatIncoming{bottom:3%}
- #heatIncoming .alert{font-size:15px;padding:2px 6px}
  #heatStats{padding:0 5px;bottom:2%}
 }
 @media(max-width:620px),(pointer:coarse){#droneCall kbd{display:none}#droneCall{font-size:16px;gap:5px}}
@@ -395,20 +385,17 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 <div id="actions"><button id="go" class="primary"><span id="label">FONCER</span><svg viewBox="0 0 20 16"><path d="M0 0h6l6 8-6 8H0l6-8zm9 0h5l6 8-6 8H9l6-8z"/></svg></button><div id="tips"></div></div>
 <div id="rotate" hidden><button data-key="KeyU">↶</button><button data-key="KeyO">↷</button></div><div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
 <div id="heatHud" hidden>
-<div id="heatIncoming" hidden role="status" lang="en">
-  <div class="alert"><span>⚠️</span><div>POLICE <b>INCOMING !</b></div></div>
-  <div class="trail" aria-hidden="true"><i></i><i></i><i></i></div>
-</div>
-<div id="heatRoute">
- <div id="dest">GET TO THE BRIDGE</div>
- <div id="steps"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i>
+<div id="heatIncoming" hidden role="status" lang="en"><span>⚠️</span>POLICE INCOMING</div>
+<button id="heatRoute" title="Pause et audio" aria-label="Progression vers le pont · Pause et audio" aria-keyshortcuts="Escape P">
+ <span id="dest">GET TO THE BRIDGE</span>
+ <span id="steps"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i>
   <svg viewBox="0 0 38 26" aria-label="Pont" shape-rendering="crispEdges">
    <path d="M1 17h36v3H1zM6 3h4v21H6zm22 0h4v21h-4z"/>
    <path d="M1 13L8 6Q19 22 30 6L37 13M14 12v6m5-4v4m5-6v6" stroke="currentColor" stroke-width="2" fill="none"/>
    <path d="M0 23h5m8 0h12m8 0h5" stroke="#52dbff" stroke-width="2"/>
   </svg>
- </div>
-</div>
+ </span>
+</button>
 <button id="droneCall" hidden aria-keyshortcuts="D"><span>SNIPER <b>3 s</b></span><canvas width="72" height="42" aria-hidden="true"></canvas>ENVOYER LE DRONE <kbd>D</kbd></button>
 <div id="heatSites"></div><div id="heatStats"><span></span><b aria-label="Budget"></b><small aria-label="Score"></small></div><div id="heatEarn" aria-hidden="true"></div><div id="heatNote"></div><div id="heatShop">
 <button>RENFORT<small>65 $</small></button><button>IEM<small>PRÊTE</small></button><button>VAGUE ▶</button></div></div>
@@ -3996,6 +3983,7 @@ class Heat{
   if(i===4){
    if(!this.prep)return
    if(!this.sites.some(s=>s.level)){this.note('Installe une tourelle avant de lancer la vague');return}
+   if(!this.preview?.level)this.preview=null
    this.prep=false;this.wave++;this.left=waves[this.wave-1].count;this.timer=0
    this.roofsLeft=this.wave===1?0:this.wave<4?1:2
    this.nextRoof=this.chaseTime+.65
@@ -4675,6 +4663,9 @@ function selectMap(id,withFx=false){
  if(!MAPS[id])return
  const changeGarage=(selectedMap==='heat')!==(id==='heat')
  selectedMap=id
+ const controls=$('aside')
+ if(id==='heat')$('#resume').before(controls)
+ else $('#dial').before(controls)
  if(changeGarage)selectedVehicle=savedVehicle()
  $('#picker').classList.toggle('heatGarage',id==='heat')
  pickerCards.vault.btn.hidden=id!=='heat'
@@ -4829,7 +4820,7 @@ function drawAwards(dt,w,h,W,H){
    return true
  })
 }
-function reset(){payouts=[];$('#payouts').replaceChildren();rankFx.replaceChildren();lastRank=-1;loadMap(selectedMap);fx=createFX();g=newGame();particles=[];shake=0;cx=cy=zoom=null;previous='';paused=tap=false;keys.clear();$('#modal').hidden=true;$('#best').textContent=cash(best);selectVehicle(selectedVehicle,false);selectMap(selectedMap,false)}
+function reset(){payouts=[];$('#payouts').replaceChildren();rankFx.replaceChildren();lastRank=-1;loadMap(selectedMap);fx=createFX();g=newGame();particles=[];shake=0;cx=cy=zoom=null;previous='';paused=tap=false;keys.clear();$('#modal').hidden=true;$('#modal').classList.remove('paused');$('#best').textContent=cash(best);selectVehicle(selectedVehicle,false);selectMap(selectedMap,false)}
 reset()
 function action(){
  ensureAudio()
@@ -4855,9 +4846,9 @@ function action(){
 }
 function pause(){
  if(g.state==='done')return
- paused=!paused;keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
+ paused=!paused;$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
 }
-$('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=pause
+$('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=$('#heatRoute').onclick=pause
 let musicOn=true
 $('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn))}
 let drag
@@ -4874,7 +4865,7 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>drag=null
 $('#sound').onclick=()=>{muted=!muted;$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted))}
 onkeydown=e=>{
- if(arm.open||e.target.closest?.('.siteBtn')&&['Space','Enter'].includes(e.code))return
+ if(arm.open||e.target.closest?.('.siteBtn,#heatRoute,#modal aside button')&&['Space','Enter'].includes(e.code))return
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape','KeyR','KeyP'].includes(e.code))e.preventDefault()
  if(e.repeat)return
  if(g.map==='heat'&&g.state==='drive'&&!paused&&e.code==='KeyD'){g.sendDrone();return}
@@ -5078,7 +5069,7 @@ shop.forEach((b,i)=>b.onclick=()=>{if(!paused&&g.map==='heat')g.select(i+2)})
 $('#armClose').onclick=()=>arm.close()
 arm.onclick=e=>{if(e.target===arm)arm.close()}
 function openArmory(site){
- if(!site||arm.open||g.state!=='drive')return
+ if(!site||arm.open||g.state!=='drive'||(!g.prep&&!site.level))return
  const offers=g.offers(site),maxed=site.level===3
  $('#armTitle').textContent=site.level?(maxed?'NIVEAU MAX':'AMÉLIORER ?'):'CHOISIS TA TOURELLE'
  $('#armCash').textContent='Budget · '+g.money+' $'+(g.prep?'':'　⏸ En pause')
@@ -5150,6 +5141,8 @@ const siteButtons=Array.from({length:6},(_,i)=>{
 function syncSites(){
  g.sites.forEach((s,i)=>{
   const btn=siteButtons[i]
+  btn.hidden=!g.prep&&!s.level
+  if(btn.hidden){btn.classList.remove('hot');return}
   if(btn.x!==s.sx||btn.y!==s.sy){
    btn.x=s.sx;btn.y=s.sy;btn.style.left=s.sx+'px';btn.style.top=s.sy+'px'
   }
@@ -5223,6 +5216,7 @@ function heatHud(){
  $('#go').disabled=false;$('#go').style.filter=''
  $('#label').textContent='HEAT';$('#tips').textContent=g.gunner?g.maxLife+' PV · TIREUR AUTO · 5 VAGUES':'DÉFENDS LE CONVOI · 5 VAGUES'
  $('#heatHud').hidden=!driving
+ $('#heatHud').classList.toggle('chasing',driving&&!g.prep)
  if(driving){
   syncSites();routeHud()
   $('#heatIncoming').hidden=!g.incoming
