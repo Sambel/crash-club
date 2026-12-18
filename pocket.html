@@ -1,0 +1,22 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Pocket GP · Grand Prix du salon</title>
+<style>
+@font-face{font-family:p;src:url(press-start-2p.woff2)}@font-face{font-family:b;src:url(barlow-condensed.woff2)}
+*{touch-action:none;user-select:none;box-sizing:border-box}body{margin:0;background:#201e39;color:#fff9dd;font:20px b;overflow:hidden;text-align:center;--i:#201e39;--y:#ffe047}
+canvas{display:block;width:100%;height:100dvh;image-rendering:pixelated}#veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#25163155,transparent 36%,transparent 66%,#21142b99)}
+[hidden]{display:none!important}button{cursor:pointer;background:var(--i);color:white;border:3px solid var(--i);border-radius:8px;font:19px b;padding:7px 12px;box-shadow:0 4px #110f25,inset 0 2px #ffffff38}button:active{translate:0 3px}aside{position:absolute;right:2%;top:3%;display:flex;gap:8px}header,footer,#pop{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}header{top:7%;rotate:-4deg;transform-origin:left center;pointer-events:none}
+h1{margin:0;font:clamp(23px,6vw,78px) p;letter-spacing:-.08em;transform:skew(-11deg);paint-order:stroke fill;-webkit-text-stroke:.16em var(--i);text-shadow:0 .09em #ee4b54,0 .17em var(--i);filter:drop-shadow(0 5px var(--i))}em{color:var(--y);font-style:normal}#sub{display:inline-block;background:var(--i);padding:4px 18px;font-size:clamp(16px,2vw,24px);letter-spacing:2px;transform:skew(-10deg);margin-top:1em}
+footer{bottom:5%;text-shadow:1px 2px var(--i)}#go{background:var(--y);color:var(--i);font:clamp(13px,2vw,19px) p;padding:18px 26px;border:4px solid;box-shadow:inset 0 -6px #f49b26,inset 0 4px #ffff9a,0 5px var(--i)}#help{margin-top:17px;font-size:clamp(14px,2vw,21px)}
+#pos,#pts,#speed,#map{position:absolute;left:2%;top:3%;font:clamp(13px,2vw,24px) p;text-shadow:2px 3px var(--i),-1px -2px var(--i);color:var(--y)}#pts{left:50%;transform:translateX(-50%)}small{font:18px b;color:white;display:block}#speed,#map{top:auto;bottom:4%}#map{left:auto;right:2%;width:160px;height:95px}#pop{top:22%;font:clamp(16px,3vw,32px) p;text-shadow:3px 4px var(--i);color:var(--y)}
+nav{position:absolute;bottom:4%;left:3%;right:3%;display:flex;gap:10px}nav button{width:16vw;max-width:85px;height:60px;font-size:24px;opacity:.86}nav button:nth-child(3){margin-left:auto;background:#ec4846}nav button:last-child{background:#10a880}
+@media(pointer:fine){nav{display:none}}@media(pointer:coarse){#speed,#map{bottom:calc(4% + 73px)}#help{display:none}}
+@media(max-width:680px){header{top:15%}aside button{font-size:14px;padding:5px}#map{width:105px;height:63px}small{font-size:14px}#pts{left:44%}}
+@media(max-height:500px){header{top:4%}h1{font-size:30px}#sub{font-size:14px}#go{padding:10px}#help{display:none}footer{bottom:3%}}
+#warning{z-index:4;cursor:pointer;position:absolute;top:15%;left:50%;transform:translateX(-50%) skew(-8deg);background:#e72145;border:3px solid var(--i);font:clamp(11px,2vw,20px) p;padding:10px;white-space:nowrap;box-shadow:0 4px var(--i)}#pop{pointer-events:none;top:24%;font-size:clamp(10px,2.4vw,27px)}#sub{font-size:clamp(12px,2vw,22px)}@media(max-width:520px){header{top:12%}#sub{letter-spacing:0;font-size:11px}} </style><div id="warning" hidden>⚠ RATTRAPE-LES !</div>
+<canvas id="view"></canvas><div id="veil"></div>
+<header><h1 id="title">POCKET <em>GP</em></h1><div id="sub">SALON • 3 TOURS • HORS ÉCRAN = ÉLIMINÉ</div></header>
+<footer><button id="go">DÉPART ▶</button><div id="help">↑ Accélérer　 ↓ Freiner　 ← → Braquer　 ESPACE Déraper</div></footer>
+<div id="hud" hidden><div id="pos"></div><div id="pts"></div><div id="speed"></div><canvas id="map" width="160" height="95"></canvas><nav><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="ArrowDown">FREIN</button><button data-key="ArrowUp">GO</button></nav></div>
+<aside><button id="sound">♫ ON</button><button id="pause" hidden>Ⅱ</button><button id="reset" hidden>↻</button></aside><div id="pop"></div>
+<script src="cars.js"></script><script src="pocket.js"></script>
+</html>

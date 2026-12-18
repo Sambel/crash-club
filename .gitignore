@@ -1,0 +1,19 @@
+# Le site publié est index.html. Les autres sorties se reconstruisent localement.
+/Pixel-Club.html
+/Pocket-GP.html
+/inline.html
+*.mp4
+*.mov
+*.webm
+*.wav
+*.f32
+/captures/
+/test-results/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+.DS_Store
+Thumbs.db

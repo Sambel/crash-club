@@ -1,0 +1,59 @@
+<style>
+@font-face{font-family:bar;src:url(barlow-condensed.woff2)}
+@font-face{font-family:pix;src:url(press-start-2p.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#151533;color:#fff9de;font:20px bar,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+#game{position:relative;height:100dvh;overflow:hidden;--ink:#131634;--sun:#ffdf40;--blue:#26cffa}
+#pitch{display:block;width:100%;height:100%;image-rendering:pixelated}
+#game button,#game a{color:inherit;cursor:pointer;background:var(--ink);border:2px solid #ffffff36;box-shadow:0 3px #0e1028;border-radius:8px;display:grid;place-items:center;font:inherit;padding:7px 12px;text-decoration:none}
+#game button:hover,#game a:hover{color:var(--sun)}
+#game button:active,#game .down{translate:0 3px;box-shadow:none}
+#bar{position:absolute;inset:clamp(12px,3vh,30px) 2.4% auto;display:flex;justify-content:space-between;font-size:17px}
+#bar div{display:flex;gap:8px}#bar button{min-width:40px}
+#board{position:absolute;top:clamp(12px,3vh,30px);left:50%;transform:translateX(-50%);display:flex;align-items:center;background:var(--ink);border:3px solid var(--ink);box-shadow:0 4px #0b0c23;border-radius:8px;font:clamp(13px,1.3vw,20px) pix;white-space:nowrap;pointer-events:none}
+#board b{display:flex;align-items:center;gap:9px;padding:7px 13px;font:italic 1.33em bar;letter-spacing:.04em}
+#board b:first-child{background:#1661db;border-radius:5px 0 0 5px}
+#board b:nth-of-type(2){background:#e2344c;border-radius:0 5px 5px 0}
+#board strong{padding:0 12px;font:inherit}
+#clock{background:var(--ink);position:absolute;top:100%;left:50%;transform:translateX(-50%);font: .79em pix;color:var(--sun);padding:9px 13px 7px;border-radius:0 0 7px 7px}
+#callout{position:absolute;top:24%;left:50%;transform:translateX(-50%) rotate(-4deg) skew(-7deg);color:var(--sun);font:clamp(23px,5vw,75px) pix;letter-spacing:-.08em;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;white-space:nowrap;filter:drop-shadow(0 .09em var(--ink));pointer-events:none}
+#controls{position:absolute;bottom:2.5%;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;gap:18px;padding:10px 16px;border-radius:9px;background:#11132ce8;font-size:clamp(13px,1.4vw,20px);align-items:center}
+kbd{font:inherit;border:1px solid #ffffff60;box-shadow:0 2px #787893;border-radius:4px;padding:0 5px;color:#fffdea;background:#333658;margin-right:3px}
+#controls b{color:var(--sun);font-weight:400}
+#intro{position:absolute;top:72%;left:50%;transform:translateX(-50%) skewX(-7deg);text-align:center;white-space:nowrap}
+#intro button,#panel button{font:clamp(12px,1.35vw,22px) pix;color:var(--ink);background:var(--sun);padding:16px 21px;box-shadow:0 5px #cb6328,0 8px var(--ink),0 0 0 3px var(--ink)}
+#intro button:hover,#panel button:hover{color:var(--ink);background:#fff28a}
+#intro small{display:inline-block;background:var(--ink);padding:6px 12px;margin-bottom:6px;letter-spacing:.04em}
+#overlay{position:absolute;inset:0;background:#10133099;display:grid;place-items:center}
+#panel{text-align:center;background:#191c3b;border:4px solid #101128;box-shadow:0 6px #101128;padding:clamp(17px,4vh,44px);border-radius:16px;max-width:96vw;max-height:96dvh;overflow:auto;touch-action:pan-y}
+h1{font:clamp(16px,2.4vw,34px) pix;color:var(--sun);margin:0}
+#panel p{font-size:clamp(16px,2.6vh,23px);line-height:1.55}
+#panel div{display:flex;justify-content:center;gap:16px;margin-top:22px}
+#pad{display:none;position:absolute;inset:auto 0 3%;height:clamp(100px,20vw,150px);pointer-events:none;--s:clamp(46px,8vw,66px)}
+#stick,#right{position:absolute;bottom:0;pointer-events:auto}
+#stick{width:clamp(109px,19vw,145px);aspect-ratio:1;border-radius:50%;background:#1217377a;border:3px solid #fff9;left:4%;display:grid;place-items:center}
+#stick i{display:block;width:42%;height:42%;background:#fffbe2;border:3px solid #171932;border-radius:50%;box-shadow:inset 0 -7px #9ca0c3,0 3px #121733}
+#right{right:4%;width:calc(2.6 * var(--s));height:calc(2.6 * var(--s))}
+#right button{position:absolute;width:var(--s);height:var(--s);border-radius:50%;font:italic 16px bar;padding:0;color:#151732;background:#fff3dc;border:3px solid #151732;box-shadow:inset 0 -5px #0002,0 3px #151732}
+#right .down{filter:brightness(.7)}
+#right [data-key=KeyX]{bottom:0;left:26%;background:#5ff6eb}
+#right [data-key=KeyC]{right:0;bottom:30%;background:var(--sun);width:calc(1.13 * var(--s));height:calc(1.13 * var(--s))}
+#right [data-key=KeyV]{top:0;left:28%}
+#right [data-key=ShiftLeft]{left:-17%;bottom:37%;background:#fe8790}
+@media(pointer:coarse),(max-width:780px){#pad{display:block}#controls{display:none}#intro{top:64%}}
+@media(max-height:500px){#controls{gap:9px;padding:6px}#bar{font-size:14px}#intro small{font-size:14px}#intro button{padding:11px 15px}#panel p{font-size:14px;margin:9px 0}#panel button{padding:9px}#board b{padding:4px 10px}}
+@media(max-width:600px){#bar{font-size:14px}#bar button,#bar a{padding:6px 8px;min-width:30px}#bar div{gap:4px}#board{font-size:11px}#board b{padding:7px 6px}#board strong{padding:0 7px}#intro{top:61%}#panel div{flex-wrap:wrap}}
+@media(max-width:365px){#audio{display:none!important}}
+</style>
+<div id="game"><canvas id="pitch"></canvas>
+<div id="bar"><a href="#arcade">‹ ARCADE</a><div><button id="audio" aria-label="Son" aria-pressed="true">♫</button><button id="pause" aria-label="Pause">Ⅱ</button></div></div>
+<div id="board"><b>AZUR</b><strong>0 – 0</strong><b>RUBIS</b><span id="clock">1:30</span></div>
+<div id="callout" hidden></div>
+<div id="intro"><small>AZUR · ATTAQUE VERS LA DROITE →</small><button>COUP D'ENVOI</button></div>
+<div id="controls"><span><kbd>← ↑ ↓ →</kbd> Bouger</span><span><kbd>MAJ</kbd> Sprint</span><span><kbd>X</kbd> Passe / Changer</span><span><kbd>V</kbd> Lob</span><span><kbd>C</kbd> <b>Tir dosé</b> / Tacle</span></div>
+<div id="pad"><div id="stick" aria-label="Direction"><i></i></div><div id="right">
+<button data-key="ShiftLeft">SPRINT</button><button data-key="KeyV">LOB</button><button data-key="KeyX">PASSE</button><button data-key="KeyC">TIR</button></div></div>
+<div id="overlay" hidden><section id="panel"><h1>PAUSE</h1><p id="result"></p>
+<p>Déplace-toi avec les flèches ou le joystick.<br>Vise un partenaire puis fais une passe ou un lob.<br>Maintiens le tir pour charger, relâche pour frapper.<br>En défense, passe et tir deviennent changement et tacle.</p>
+<div><button id="resume">REPRENDRE</button><a href="#arcade">ARCADE</a></div></section></div></div>
