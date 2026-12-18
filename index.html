@@ -289,15 +289,10 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
  #armory{padding:4px}#armCash{margin:5px 0;font-size:16px}#armCards .vstage{height:57px}#armCards canvas{width:87px;height:80px;margin-top:-13px}#armCards button{gap:3px;padding:4px 8px}#armCards .vname{font-size:12px}#armCards .effect{font-size:15px}#armCards .vrow{font-size:11px}#armCards .buy{font-size:16px;padding:5px}#armClose{margin-top:9px;height:30px}
 }
 #heatSites{position:absolute;inset:0;pointer-events:none}
-.siteBtn{position:absolute;translate:-50% -50%;width:112px;height:48px;padding:0;pointer-events:auto;background:none;border:0;box-shadow:none;isolation:isolate}
-.siteBtn .tile{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 7px;background:#1c2241;border:2px solid #42f4db;outline:3px solid #10142a;border-radius:7px;box-shadow:0 6px #10142a,inset 0 3px #ffffff18;color:#faffed;font:17px/1 bar;transition:transform .16s ease,background .16s,box-shadow .16s}
-.siteBtn svg{width:33px;height:30px;flex-shrink:0;overflow:visible}
-.siteBtn .tile:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 5px);border:6px solid transparent;border-top-color:#42f4db;border-bottom:0}
-.siteBtn .tile{position:relative}
-.siteBtn small{display:block;color:#53f9da;font:11px/1 bar;letter-spacing:.6px}
-.siteBtn.hot small{color:#593519}
-@media(max-width:850px),(max-height:540px){.siteBtn small{font-size:9px;letter-spacing:.35px}}
-@media(max-width:540px){.siteBtn .tile svg{height:18px}}
+.siteBtn{position:absolute;translate:-50% -50%;width:48px;min-width:44px;height:46px;padding:0;pointer-events:auto;background:none;border:0;box-shadow:none;isolation:isolate}
+.siteBtn .tile{position:relative;display:grid;place-items:center;width:44px;height:37px;background:#1c2241;border:2px solid #42f4db;outline:2px solid #10142a;border-radius:8px;box-shadow:0 4px #10142a,inset 0 2px #ffffff18;transition:transform .16s ease,background .16s,box-shadow .16s}
+.siteBtn svg{display:block;width:34px;height:30px;overflow:visible}
+.siteBtn .tile:after{content:"";position:absolute;bottom:-6px;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#42f4db;border-bottom:0}
 .siteBtn .badge{fill:#42f4db}
 .siteBtn:focus-visible{outline:2px dashed white;outline-offset:7px}
 .siteBtn.hot{z-index:1}
@@ -308,16 +303,10 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 .siteBtn.placed{height:12px;width:14px;min-width:0}
 .siteBtn.placed .tile{display:none}
 
-@media(max-width:850px),(max-height:540px){
- .siteBtn{width:94px}
- .siteBtn .tile{padding:3px 4px;gap:2px;font-size:14px}
- .siteBtn svg{width:26px;height:26px}
-}
-@media(max-width:540px){
- .siteBtn{width:62px;height:46px}
- .siteBtn .tile{flex-direction:column;font-size:12px;padding:1px 5px 3px;outline-width:2px;gap:0}
- .siteBtn svg{width:25px;height:23px}
-
+@media(max-width:850px),(max-height:540px),(pointer:coarse){
+ .siteBtn{width:44px;height:44px}
+ .siteBtn .tile{width:32px;height:28px;border-width:1.5px;border-radius:6px;box-shadow:0 3px #10142a}
+ .siteBtn svg{width:26px;height:23px}
 }
 @media(prefers-reduced-motion:reduce){.siteBtn .tile{transition:none}}
 @media(max-width:720px){
@@ -4511,20 +4500,43 @@ class Heat{
   })
  }
  get incoming(){return this.state==='drive'&&(this.prep||this.left>0||this.enemies.some(c=>c.y>348))}
- drawApproach(ctx){
-  // Draw the entry zone in road coordinates, under the arriving patrols.
+ drawApproach(ctx,cornerX,cornerY){
   const t=this.chaseTime
+  // The striped end follows the road. Fade the tail into the viewport corner.
+  const [x0,y0]=xy(0,110+348*.76)
+  let dx=cornerX-x0,dy=cornerY-y0
+  // On tall or ultrawide screens the corner is off the road. Keep the
+  // markings in the lane and carry only the soft glow to the corner.
+  if(Math.abs(dx*.5+dy*.866)>24){
+   const reach=min(-dx/.866,dy/.5)
+   dx=-.866*reach;dy=.5*reach
+   const glow=ctx.createRadialGradient(cornerX,cornerY,0,cornerX,cornerY,235)
+   glow.addColorStop(0,'rgba(255,24,52,.16)')
+   glow.addColorStop(1,'rgba(255,24,52,0)')
+   ctx.save();ctx.fillStyle=glow;ctx.fillRect(cornerX,cornerY-235,235,235);ctx.restore()
+  }
+  const mid=min(.45,94/hypot(dx,dy))
+  const fade=(color,alpha)=>{
+   const g=ctx.createLinearGradient(0,0,0,1)
+   g.addColorStop(0,'rgba('+color+','+alpha+')')
+   g.addColorStop(mid,'rgba('+color+','+alpha*.67+')')
+   g.addColorStop(1,'rgba('+color+',0)')
+   return g
+  }
+  ctx.save()
+  ctx.transform(.866*.86,.5*.86,dx,dy,x0,y0)
+  ctx.fillStyle=fade('237,0,33',.55+.08*sin(t*5))
+  ctx.fillRect(-97,0,194,1)
+  const red=fade('255,21,53',.95),rim=fade('255,218,208',.9)
+  for(const x of [-101,94]){
+   ctx.fillStyle=red;ctx.fillRect(x-4,0,15,1)
+   ctx.fillStyle=rim;ctx.fillRect(x,0,7,1)
+  }
+  ctx.restore()
   ctx.save()
   ctx.transform(.866,.5,-.866,.5,0,0)
-  // Keep the marker centered on the entry lane and clear of the rear crew.
   ctx.translate(0,110)
   ctx.scale(.86,.76)
-  ctx.fillStyle='rgba(237,0,33,'+(.55+.08*sin(t*5))+')'
-  ctx.fillRect(-97,348,194,228)
-  for(const x of [-101,94]){
-   ctx.fillStyle='#ff1535';ctx.fillRect(x-4,348,15,228)
-   ctx.fillStyle='#ffdad0';ctx.fillRect(x,348,7,228)
-  }
   ctx.fillStyle='#ff2034';ctx.fillRect(-104,338,208,14)
   ctx.fillStyle='#ffecad'
   for(let x=-101;x<94;x+=18){
@@ -4532,6 +4544,7 @@ class Heat{
   }
   for(const x of [-60,0,60])for(let i=0;i<3;i++){
    const y=374+i*57
+   ctx.globalAlpha=1-i*.28
    ctx.beginPath();ctx.moveTo(x-23,y+17);ctx.lineTo(x,y);ctx.lineTo(x+23,y+17)
    ctx.lineWidth=16;ctx.strokeStyle='#ae082b';ctx.stroke()
    ctx.lineWidth=9;ctx.strokeStyle=2-Math.floor(t*5)%3===i?'#fff5b4':'#ff9979';ctx.stroke()
@@ -4739,7 +4752,7 @@ class Heat{
    }
    ctx.restore()
   }
-  if(this.incoming)this.drawApproach(ctx)
+  if(this.incoming)this.drawApproach(ctx,-originX,H-originY)
   if(this.preview&&!ready){
    const s=this.preview,[x,y]=xy(s.x,s.y)
    ctx.save();ctx.translate(x,y)
@@ -5433,12 +5446,12 @@ const siteButtons=Array.from({length:6},(_,i)=>{
  btn.className='siteBtn'
  btn.type='button'
  btn.setAttribute('aria-haspopup','dialog')
- btn.innerHTML='<span class="tile"><svg aria-hidden="true" viewBox="0 0 34 30" shape-rendering="crispEdges">'+
+ btn.innerHTML='<span class="tile"><svg aria-hidden="true" viewBox="0 0 36 31" shape-rendering="crispEdges">'+
   '<path fill="#10142a" d="M1 12h3l4-8h14l4 8h3v11H1zM4 23h6v4H4zm16 0h6v4h-6z"/>'+
   '<path fill="#ffb138" d="M3 14h3l4-8h10l4 8h3v7H3z"/>'+
   '<path fill="#286282" d="M8 14l3-6h8l3 6z"/><path fill="#fff5a9" d="M4 16h6v3H4zm16 0h6v3h-6zM11 8h5l-3 5H9z"/>'+
   '<path fill="#10142a" d="M11 17h8v3h-8z"/>'+
-  '<path fill="#10142a" d="M19 14h16v16H19z"/><path class="badge" d="M21 16h12v12H21z"/><path fill="#10142a" d="M26 18h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg><span><small>APPELER UN</small>RENFORT</span></span>'
+  '<path fill="#10142a" d="M16 11h20v20H16z"/><path class="badge" d="M18 13h16v16H18z"/><path fill="#10142a" d="M24 15h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></svg></span>'
  const highlight=on=>{
   if(g.map!=='heat')return
   const site=g.sites[i]
@@ -5562,8 +5575,8 @@ function heatHud(){
   const built=g.sites.filter(s=>s.level).length
   const s=g.preview
   const hint=s?(s.level?(s.level===3?s.unit.name+' · Niveau maximum':'Améliorer '+s.unit.name+' · '+s.level*65+' $'):''):
-   !built?'Appelle un premier renfort pour démarrer':
-   g.chaseTime<g.hintUntil?g.message:g.prep?(built===1&&g.money>=80?'Appelle un 2ᵉ renfort ou lance la vague':'Touche un véhicule pour l’améliorer'):'Tes équipages attaquent automatiquement'
+   !built?'Touche + pour ajouter un renfort':
+   g.chaseTime<g.hintUntil?g.message:g.prep?(built===1&&g.money>=80?'Ajoute un renfort ou lance la vague':'Touche un véhicule pour l’améliorer'):'Tes équipages attaquent automatiquement'
   const note=$('#heatNote')
   if(g.escape!==null){
    note.textContent=g.escape<1.95?'SOUS LE PONT !':g.escape<3.2?'HORS DE VUE…':'POLICE SEMÉE !'
