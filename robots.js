@@ -116,6 +116,16 @@ const Robots=['arcade','raid'].includes(screenId)&&(()=>{
   }
   return v.build({normals:true,pivot:[c,c,0]})
  }
+ // Coffre au trésor : bois prune cerclé d'or, couvercle bombé, serrure lumineuse sur la face.
+ function chest(){
+  const v=createVolume(33,25,27),c=16
+  v.fillBox(1,2,0,31,22,14,plum).fillBox(0,1,0,32,23,1,ink)
+  for(let z=15;z<=22;z++){const w=Math.round(Math.sqrt(Math.max(0,49-(z-15)**2))*1.4);v.fillBox(1,12-Math.min(10,w),z,31,12+Math.min(10,w),z,berry)}
+  for(const x of [3,15,16,28])v.fillBox(x,1,0,x+1,23,22,gold)
+  v.fillBox(1,1,13,31,23,15,gold)
+  v.fillBox(13,0,7,19,0,13,ink).fillBox(14,0,8,18,0,12,gold,0,true).fillBox(15,0,9,17,0,10,white,0,true)
+  return v.build({normals:true,pivot:[c,12,0]})
+ }
  function crate(){
   const v=createVolume(31,31,31),c=15
   v.fillBox(0,0,0,30,30,27,steel)
@@ -263,7 +273,7 @@ const Robots=['arcade','raid'].includes(screenId)&&(()=>{
  function weaponIcon(kind){
   const v=createVolume(25,25,23),c=12
   const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,c+y,z,c+X,c+Y,Z,col,0,e)
-  b(-6,-6,0,6,6,1,ink);b(-5,-5,1,5,5,1,{confetti:gold,petard:orange,zappeur:violet,scie:teal,glace:cyan}[kind],true)
+  b(-6,-6,0,6,6,1,ink);b(-5,-5,1,5,5,1,{confetti:gold,petard:orange,zappeur:violet,scie:teal,glace:cyan,disco:pink,bulles:sky,ricochet:green,trounoir:violet}[kind],true)
   if(kind==='confetti'){
    b(-3,-4,6,3,8,11,gold);b(-4,-10,5,4,-8,12,pink);b(-2,-8,7,2,-4,10,ink)
    v.fillCylinder(c,c+2,11,15,4,violet);for(const [x,y,col] of [[3,2,pink],[-3,2,mint],[0,5,gold],[0,-1,cyan]])b(x,y,13,x,y,15,col,true)
@@ -276,6 +286,15 @@ const Robots=['arcade','raid'].includes(screenId)&&(()=>{
   }else if(kind==='glace'){
    b(-3,-4,6,3,8,12,white);b(-4,-11,6,4,-8,13,pale);b(-3,-12,7,3,-12,12,cyan,true)
    for(const [x,y] of [[-2,0],[2,4]])b(x,y,13,x,y,17,cyan,true)
+  }else if(kind==='disco'){
+   b(-3,-2,6,3,8,10,violet);v.fillSphere(c,c-5,12,5,pale)
+   for(const [x,y,z,col] of [[-3,-7,12,pink],[3,-5,13,mint],[0,-9,11,gold],[2,-3,15,white]])b(x,y,z,x,y,z,col,true)
+  }else if(kind==='bulles'){
+   b(-3,-4,6,3,8,10,sky);v.fillSphere(c,c-9,10,4,cyan);v.fillSphere(c+3,c+3,14,3,cyan);b(-1,-11,11,0,-10,12,white,true)
+  }else if(kind==='trounoir'){
+   v.fillSphere(c,c-2,10,5,ink);for(let a=0;a<12;a++){const t=a*Math.PI/6;b(Math.round(Math.cos(t)*7),-2+Math.round(Math.sin(t)*7),10,Math.round(Math.cos(t)*7),-2+Math.round(Math.sin(t)*7),11,a%2?magenta:violet,true)}
+  }else if(kind==='ricochet'){
+   b(-2,-10,6,2,8,10,green);b(-3,-4,10,3,4,11,gold);for(const y of [-6,0,5])b(-1,y,11,1,y+1,13,mint,true);b(-2,-12,7,2,-11,9,white,true)
   }else{
    b(-3,-2,6,3,8,11,violet);b(-1,-11,8,1,-2,9,white,true)
    for(const y of [-9,-6,-3])b(-3,y,6,3,y+1,11,mint,true)
@@ -292,6 +311,254 @@ const Robots=['arcade','raid'].includes(screenId)&&(()=>{
   return v.build({normals:true,pivot:[c,c,0]})
  }
 
+
+ // ---------- Deuxième vague d'armes, de bonus et d'ennemis ----------
+ // Lance-disco : canon violet à boule à facettes posée sur le dessus (elle part au tir).
+ function disco(frame){
+  const v=createVolume(31,65,33),c=15
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-6,22,7,6,62,15,violet);b(-6,22,7,6,62,8,plum);b(-7,30,11,7,56,13,pink)
+  b(-4,4,8,4,22,14,ink);b(-5,2,7,5,4,15,gold)
+  if(!frame){
+   v.fillSphere(c,13,22,7,pale)
+   for(let i=0;i<16;i++){const a=i*Math.PI/8,x=Math.round(Math.cos(a)*7),y=Math.round(Math.sin(a)*7);b(x,13+y,21,x,13+y,23,[pink,mint,gold,white][i%4],true)}
+  }else b(-4,1,9,4,1,13,white,true)
+  b(-1,54,15,1,58,20,ink);v.set(c,56,20,mint,0,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Canon à bulles : réservoir transparent bleu ciel, embout rose en forme d'anneau.
+ function bulles(frame){
+  const v=createVolume(31,65,31),c=15
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-6,26,7,6,62,14,sky);b(-6,26,7,6,62,8,cobalt)
+  v.fillCylinder(c,40,14,22,6,cyan).fillCylinder(c,40,23,23,4,white)
+  for(const [x,y] of [[-2,38],[2,43],[0,40]])b(x,y,17,x,y,20,white,true)
+  b(-3,8,8,3,26,13,cobalt)
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;b(Math.round(Math.cos(a)*5),4,10+Math.round(Math.sin(a)*5),Math.round(Math.cos(a)*5),7,10+Math.round(Math.sin(a)*5),frame?white:pink,!!frame)}
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Laser ricochet : long canon vert à prismes, lentille qui s'allume au tir.
+ function ricochet(frame){
+  const v=createVolume(29,65,29),c=14
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-5,24,7,5,62,15,green);b(-5,24,7,5,62,8,teal);b(-6,30,15,6,50,16,gold)
+  for(const y of [32,40,48])b(-2,y,17,2,y+3,20,mint,true)
+  b(-2,2,9,2,24,13,ink);b(-3,6,8,3,8,14,gold);b(-3,0,9,3,1,13,frame?white:green,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Lance-trou-noir : arme de récompense des hordes. Anneaux violets autour d'un cœur noir.
+ function trounoir(frame){
+  const v=createVolume(33,65,33),c=16
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-7,24,7,7,62,16,ink);b(-7,24,7,7,62,8,plum);b(-8,28,16,8,58,17,violet)
+  for(const y of [8,16,24])v.fillCylinder(c,y,8,8,9,frame?white:violet,0,true)
+  for(let y=4;y<26;y++)v.fillBox(c-3,y,9,c+3,y,15,y%4?ink:berry)
+  v.fillSphere(c,2,12,4,ink);b(-1,0,11,1,0,13,frame?white:magenta,true)
+  b(-1,54,17,1,58,22,ink);v.set(c,56,22,magenta,0,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // ---------- Armes, lot 1 : armes en main et projectiles ----------
+ // Lance-tartes : plateau rose à ressort, une tarte posée dessus prête à partir.
+ function tarte(frame){
+  const v=createVolume(33,65,31),c=16
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-6,24,7,6,62,14,pink);b(-6,24,7,6,62,8,berry);b(-7,30,10,7,54,12,white)
+  for(let y=8;y<24;y+=3)b(-2,y,10,2,y+1,12,steel)
+  if(!frame){v.fillCylinder(c,10,13,15,9,amber).fillCylinder(c,10,16,18,8,white);for(const [x,y] of [[-3,8],[3,12],[0,6]])b(x,y,19,x,y,20,red,true)}
+  else b(-6,2,11,6,4,13,white,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ function pie(){
+  const v=createVolume(21,21,9),c=10
+  v.fillCylinder(c,c,0,3,9,amber).fillCylinder(c,c,1,3,8,orange).fillCylinder(c,c,4,6,8,white).fillCylinder(c,c,7,7,5,white)
+  for(const [x,y] of [[-3,-2],[3,2],[0,4],[2,-4]])v.fillBox(c+x,c+y,7,c+x,c+y,8,red,0,true)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Boule de bowling : canon court à rampe, la boule violette posée dans la gorge.
+ function bowling(frame){
+  const v=createVolume(37,65,37),c=18
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-9,20,7,9,62,12,navy);b(-10,20,12,-8,62,20,gold);b(8,20,12,10,62,20,gold)
+  if(!frame)v.fillSphere(c,20,20,9,violet).fillBox(c-2,12,24,c-1,12,25,ink).fillBox(c+2,12,24,c+3,12,25,ink).fillBox(c,12,20,c+1,12,21,ink)
+  else b(-8,18,12,8,20,13,white,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ function bowl(){
+  const v=createVolume(21,21,21),c=10
+  v.fillSphere(c,c,c,9.5,violet)
+  for(const [x,z] of [[-2,15],[2,15],[0,12]])v.fillBox(c+x,c-10,z,c+x+1,c-8,z+1,ink)
+  v.fillBox(c-6,c-6,4,c-5,c-5,5,magenta,0,true)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Pop-corn : seau rayé rouge et blanc fixé sur un canon, débordant de grains.
+ function popcorn(frame){
+  const v=createVolume(33,65,37),c=16
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-5,6,8,5,62,14,red);b(-5,6,8,5,62,9,berry)
+  for(let z=15;z<29;z++){const r=6+(z-15)*.3;for(let a=0;a<20;a++){const t=a*Math.PI/10;v.set(c+Math.cos(t)*r,40+Math.sin(t)*r,z,(a>>1)%2?red:white)}}
+  for(let i=0;i<26;i++){const t=i*2.4,r=(i%7)*1.2;v.fillSphere(c+Math.cos(t)*r,40+Math.sin(t)*r,30+(i%3),1.6,i%4?white:pale)}
+  b(-3,2,9,3,6,13,ink);b(-2,1,10,2,1,12,frame?white:gold,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Feux d'artifice : tube de lancement étoilé, la fusée rouge dépasse de la bouche.
+ function feux(frame){
+  const v=createVolume(31,65,31),c=15
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-6,6,8,6,62,19,cobalt);b(-6,6,8,6,62,9,navy)
+  for(const [x,y] of [[-6,20],[6,34],[-6,48],[6,14]])b(x,y,13,x,y+2,15,gold,true)
+  if(!frame){b(-2,-4,11,2,8,16,red);b(-1,-7,12,1,-5,15,white);b(-3,8,10,3,10,17,gold)}
+  else b(-5,4,10,5,5,17,white,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Canards-mines : distributeur jaune à bec orange, un canard prêt à tomber.
+ function canard(frame){
+  const v=createVolume(33,65,33),c=16
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-7,18,7,7,62,16,gold);b(-7,18,7,7,62,8,amber);b(-8,24,16,8,56,17,orange)
+  if(!frame){v.fillSphere(c,14,22,6,gold).fillSphere(c,9,28,4,gold);b(-1,4,27,1,6,28,orange);b(-3,8,30,-3,8,30,ink);b(3,8,30,3,8,30,ink)}
+  else b(-5,16,10,5,17,15,white,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Petits modèles posés au sol : seau de pop-corn et fusée.
+ function popbucket(){
+  const v=createVolume(17,17,21),c=8
+  for(let z=0;z<13;z++){const r=4+z*.25;for(let a=0;a<24;a++){const t=a*Math.PI/12;v.set(c+Math.cos(t)*r,c+Math.sin(t)*r,z,(a>>1)%2?red:white)}}
+  v.fillCylinder(c,c,0,1,4,red)
+  for(let i=0;i<14;i++){const t=i*2.4,r=(i%5)*1.1;v.fillSphere(c+Math.cos(t)*r,c+Math.sin(t)*r,14+(i%3),1.5,i%4?white:pale)}
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ function rocket(){
+  const v=createVolume(13,13,29),c=6
+  v.fillCylinder(c,c,4,20,3,red).fillCylinder(c,c,21,24,2,white).fillCylinder(c,c,25,26,1,gold,0,true)
+  for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4]])v.fillBox(c+Math.min(0,x),c+Math.min(0,y),2,c+Math.max(0,x),c+Math.max(0,y),8,cobalt)
+  v.fillCylinder(c,c,0,3,1,gold,0,true)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ function duck(){
+  const v=createVolume(19,23,19),c=9
+  v.fillSphere(c,13,6,7,gold).fillSphere(c,6,12,5,gold)
+  v.fillBox(c-2,0,11,c+2,2,12,orange).fillBox(c-3,4,14,c-3,4,14,ink).fillBox(c+3,4,14,c+3,4,14,ink)
+  v.fillBox(c-8,12,6,c-7,16,9,amber).fillBox(c+7,12,6,c+8,16,9,amber)
+  v.fillBox(c,17,2,c,17,2,red,0,true)
+  return v.build({normals:true,pivot:[c,13,0]})
+ }
+ // ---------- Armes, lot 2 ----------
+ // Base commune : poignée, corps et canon aux couleurs de l'arme ; `deco` ajoute le détail.
+ function gun(body,belly,muzzle,frame,deco){
+  const v=createVolume(33,65,33),c=16
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-2,46,0,2,54,7,plum);b(-2,40,4,2,41,7,ink)
+  b(-6,24,7,6,62,15,body);b(-6,24,7,6,62,8,belly)
+  deco(b,v,c)
+  b(-3,1,9,3,1,13,frame?white:muzzle,true)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ const tornade=f=>gun(sky,cobalt,white,f,(b,v,c)=>{for(let y=4;y<24;y+=2){const r=2+(24-y)*.18;v.fillCylinder(c,y,8,14,r,y%4?white:sky)}b(-7,30,15,7,40,17,white,true)})
+ const retrecit=f=>gun(teal,navy,mint,f,(b,v,c)=>{b(-2,6,10,2,24,12,ink);for(const y of [8,14,20])v.fillCylinder(c,y,9,13,4,mint,0,true);b(-7,34,15,7,38,19,mint,true)})
+ const gravite=f=>gun(violet,plum,magenta,f,(b,v,c)=>{b(-3,4,9,3,24,13,ink);v.fillSphere(c,40,19,5,ink);v.fillSphere(c,40,19,3,magenta,0,true);for(const y of [8,16])b(-5,y,8,5,y+1,14,violet,true)})
+ const sonique=f=>gun(pale,steel,sky,f,(b,v,c)=>{for(let y=1;y<24;y++){const r=2+(24-y)*.3;v.fillCylinder(c,y,11-Math.round(r),11+Math.round(r),r,y%5?pale:sky)}b(-6,44,15,6,46,20,gold)})
+ const glu=f=>gun(green,teal,green,f,(b,v,c)=>{b(-2,4,9,2,24,13,teal);v.fillCylinder(c,40,15,26,6,green).fillCylinder(c,40,27,27,4,white);for(const [x,z] of [[-3,20],[2,23]])b(x,36,z,x,36,z,white,true)})
+ // Lot 3.
+ const piratage=f=>gun(green,ink,green,f,(b,v,c)=>{b(-1,2,10,1,24,12,steel);b(-5,30,15,5,44,17,ink);for(const [x,y] of [[-3,32],[0,36],[3,40],[-2,42]])b(x,y,18,x,y,18,green,true);b(-2,-3,10,2,2,12,green,true)})
+ const flammes=f=>gun(orange,red,gold,f,(b,v,c)=>{b(-3,4,8,3,24,14,ink);v.fillCylinder(c,46,15,26,5,red).fillCylinder(c,46,27,28,3,steel);b(-4,2,7,4,4,15,steel);if(!f)b(-1,0,9,1,1,11,orange,true)})
+ const boomerang=f=>gun(teal,navy,green,f,(b,v,c)=>{b(-3,6,9,3,24,13,ink);if(!f){for(let i=0;i<10;i++){b(-10+i,8+i,15,-9+i,9+i,17,green,true);b(9-i,8+i,15,10-i,9+i,17,green,true)}}})
+ const meteores=f=>gun(navy,plum,orange,f,(b,v,c)=>{b(-4,4,8,4,24,15,ink);v.fillSphere(c,36,21,6,orange);v.fillSphere(c,36,21,4,gold,0,true);for(const y of [10,16])b(-5,y,8,5,y+1,15,red)})
+ // Lot 4.
+ const boulons=f=>gun(gold,amber,white,f,(b,v,c)=>{b(-3,4,9,3,24,13,ink);v.fillCylinder(c,40,15,24,6,steel);for(let i=0;i<6;i++)v.fillCylinder(c-3+(i%3)*3,37+(i>>1)%2*5,25,27,1.5,gold)})
+ const aimant=f=>gun(red,berry,white,f,(b,v,c)=>{for(let a=0;a<=10;a++){const t=Math.PI*a/10;b(Math.round(Math.cos(t)*7)-1,2+Math.round(Math.sin(t)*7),8,Math.round(Math.cos(t)*7)+1,4+Math.round(Math.sin(t)*7),14,red)}b(-8,0,8,-6,3,14,white,true);b(6,0,8,8,3,14,white,true)})
+ const grappe=f=>gun(orange,amber,gold,f,(b,v,c)=>{b(-7,6,8,7,24,18,orange);for(const [x,z] of [[-4,20],[0,22],[4,20]])v.fillSphere(c+x,6,z,3,ink);b(0,2,24,0,4,27,gold,true)})
+ const ballons=f=>gun(sky,cobalt,white,f,(b,v,c)=>{b(-2,4,9,2,24,13,cobalt);if(!f)v.fillSphere(c,8,19,6,cobalt).fillSphere(c,8,19,5,sky);b(-1,6,24,1,7,26,white,true)})
+ const ventouses=f=>gun(pink,berry,red,f,(b,v,c)=>{b(-12,26,12,12,28,14,plum);b(-1,4,11,1,30,12,steel);if(!f)v.fillCylinder(c,3,9,14,3,red);b(-12,26,14,-11,28,15,white,true);b(11,26,14,12,28,15,white,true)})
+ // Clé à molette géante : longue tige d'acier, mâchoire ouverte au bout.
+ function cle(frame){
+  const v=createVolume(31,65,31),c=15
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,y,z,c+X,Y,Z,col,0,e)
+  b(-3,44,0,3,62,8,red);b(-3,44,8,3,62,8,berry)
+  b(-2,10,3,2,44,7,pale);b(-2,10,7,2,44,7,white)
+  b(-8,0,1,-3,10,9,steel);b(3,0,1,8,10,9,steel);b(-3,6,1,3,10,9,steel)
+  b(-2,20,8,2,24,9,gold,!!frame)
+  return v.build({normals:true,pivot:[c,62,0]})
+ }
+ // Icône au sol commune aux armes du lot 2 : plaque colorée et petite réplique.
+ function icon(body,accent){
+  const v=createVolume(25,25,15),c=12
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,c+y,z,c+X,c+Y,Z,col,0,e)
+  b(-6,-6,0,6,6,1,ink);b(-5,-5,1,5,5,1,accent,true)
+  b(-3,-6,4,3,8,9,body);b(-1,-11,5,1,-6,8,ink);b(-1,-12,6,1,-12,7,accent,true);b(-1,6,2,1,8,6,plum)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Boule disco lancée : sphère à facettes, une couleur par facette selon l'image.
+ function discoball(frame){
+  const v=createVolume(19,19,19),c=9
+  v.fillSphere(c,c,c,8,pale)
+  for(let z=1;z<18;z+=3)for(let a=0;a<16;a++){const t=a*Math.PI/8+frame*.2,r=Math.sqrt(Math.max(0,64-(z-c)**2));v.set(c+Math.cos(t)*r,c+Math.sin(t)*r,z,[pink,mint,gold,white,cyan][(a+z+frame)%5],0,true)}
+  v.fillBox(c,c,17,c,c,18,ink)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Bonus : bulle-bouclier, triple tir, turbo, sablier, aimant, pluie de pièces.
+ function bonus(kind){
+  const v=createVolume(23,23,27),c=11
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,c+y,z,c+X,c+Y,Z,col,0,e)
+  if(kind==='bubble'){
+   v.fillSphere(c,c,13,10,cyan);v.fillSphere(c,c,13,8,sky)
+   b(-4,-10,16,-1,-10,19,white,true);b(-6,-9,12,-5,-9,14,white,true)
+  }else if(kind==='triple'){
+   for(const x of [-6,0,6]){b(x-1,-1,3,x+1,1,20,gold,true);b(x-2,-2,20,x+2,2,23,white,true)}
+   b(-8,-2,2,8,2,4,ink)
+  }else if(kind==='turbo'){
+   for(const z of [4,11,18]){for(let i=0;i<6;i++){b(-6+i,-2,z+i,-5+i,2,z+i,green,true);b(5-i,-2,z+i,6-i,2,z+i,green,true)}}
+  }else if(kind==='slow'){
+   b(-7,-7,1,7,7,3,gold);b(-7,-7,23,7,7,25,gold)
+   for(let z=4;z<23;z++){const r=Math.round(1+Math.abs(z-13)*.55);b(-r,-r,z,r,r,z,z<13?amber:pale,z<13)}
+   for(const [x,y] of [[-7,-7],[7,-7],[-7,7],[7,7]])b(x,y,3,x,y,23,plum)
+  }else if(kind==='magnet'){
+   for(let a=0;a<=12;a++){const t=Math.PI*a/12,x=Math.round(Math.cos(t)*7),z=Math.round(4+Math.sin(t)*7);b(x-2,-2,z+8,x+2,2,z+10,red)}
+   b(-9,-2,2,-5,2,12,red);b(5,-2,2,9,2,12,red);b(-9,-2,1,-5,2,3,white,true);b(5,-2,1,9,2,3,white,true)
+  }else{
+   for(const [x,y,z] of [[0,0,2],[0,0,6],[0,0,10],[-6,3,2],[6,-3,2],[5,4,6]])v.fillCylinder(c+x,c+y,z,z+3,4.5,gold).fillCylinder(c+x,c+y,z+3,z+3,2.5,amber,0,true)
+  }
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Sauteur : corps rond vert pomme monté sur un gros ressort, œil unique doré.
+ // Images : repos, ressort tassé (il va bondir), ressort détendu (en l'air).
+ function jumper(frame){
+  const v=createVolume(31,31,47),c=15
+  const h=frame===1?8:frame===2?20:13
+  for(let z=0;z<h;z++){const t=z/h*Math.PI*6;v.fillBox(c+Math.round(Math.cos(t)*5)-1,c+Math.round(Math.sin(t)*5)-1,z,c+Math.round(Math.cos(t)*5)+1,c+Math.round(Math.sin(t)*5)+1,z,z%4<2?pale:steel)}
+  v.fillCylinder(c,c,0,1,7,ink)
+  v.fillSphere(c,c,h+11,11,green)
+  for(let z=h+3;z<h+7;z++)v.fillCylinder(c,c,z,z,11.2,teal)
+  v.fillSphere(c,c-9,h+13,4,white);v.fillSphere(c,c-11,h+13,2,gold,0,true)
+  for(const s of [-1,1])v.fillBox(c+s*10,c-2,h+16,c+s*12,c+2,h+20,ink)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Tourelle : socle vissé au sol et tête qui tourne ; l'émetteur rouge est le point faible.
+ function turret(frame){
+  const v=createVolume(33,33,37),c=16
+  v.fillCylinder(c,c,0,4,13,ink).fillCylinder(c,c,1,3,12,steel)
+  for(let a=0;a<8;a++){const t=a*Math.PI/4;v.fillBox(c+Math.round(Math.cos(t)*10),c+Math.round(Math.sin(t)*10),4,c+Math.round(Math.cos(t)*10),c+Math.round(Math.sin(t)*10),5,gold)}
+  v.fillCylinder(c,c,5,18,6,navy)
+  v.fillSphere(c,c,24,9,plate);v.fillBox(c-9,c-1,20,c+9,c+1,22,gold)
+  v.fillBox(c-3,c-14,22,c+3,c-6,27,ink);v.fillBox(c-2,c-15,23,c+2,c-15,26,frame?white:red,0,true)
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
+ // Puce : mini-robot insecte, pattes fines et dos rose lumineux (fragile, rapide, en nuée).
+ function flea(frame){
+  const v=createVolume(19,19,13),c=9
+  v.fillSphere(c,c,6,5,magenta);v.fillBox(c-3,c-3,9,c+3,c+3,10,pink,0,true)
+  v.fillBox(c-1,c-7,6,c+1,c-5,7,ink);v.set(c,c-7,7,mint,0,true)
+  for(const s of [-1,1])for(const y of [-3,0,3]){const o=frame&&y?Math.sign(y):0;v.fillBox(c+s*5,c+y+o,1,c+s*7,c+y+o,4,ink)}
+  return v.build({normals:true,pivot:[c,c,0]})
+ }
  // ---------- Boss ----------
  // Le contremaître (étage 1) : ouvrier trapu à casque de chantier et marteau géant. Sa
  // lampe frontale et son voyant de poitrine sont ses points faibles. Images : marche A,
@@ -388,12 +655,26 @@ const Robots=['arcade','raid'].includes(screenId)&&(()=>{
   b(-3,-6,22,3,4,24,gold)
   return v.build({normals:true,pivot:[c,d,0]})
  }
- const makers={drone,walker,chrome:f=>walker(f,true),guardian,foreman,mortar,smelter,hornet,kamikaze,shield,saw,crate,barrel,blaster,confetti,petard,zappeur,scie,glace,bolt,
+ const makers={boulons,aimant,grappe,ballons,ventouses,
+  gboulons:()=>icon(gold,amber),gaimant:()=>icon(red,white),ggrappe:()=>icon(orange,gold),gballons:()=>icon(sky,cobalt),gventouses:()=>icon(pink,red),
+  piratage,cle,flammes,boomerang,meteores,
+  gpiratage:()=>icon(green,green),gcle:()=>icon(pale,gold),gflammes:()=>icon(orange,red),gboomerang:()=>icon(teal,green),gmeteores:()=>icon(navy,orange),
+  tornade,retrecit,gravite,sonique,glu,
+  gtornade:()=>icon(sky,white),gretrecit:()=>icon(teal,mint),ggravite:()=>icon(violet,magenta),gsonique:()=>icon(pale,sky),gglu:()=>icon(green,green),
+  tarte,pie,bowling,bowl,popcorn,feux,canard,duck,
+  gtarte:pie,gbowling:bowl,gpopcorn:popbucket,gfeux:rocket,gcanard:duck,
+  chest,disco,bulles,ricochet,trounoir,gtrounoir:()=>weaponIcon('trounoir'),discoball,jumper,turret,flea,
+  bubble:()=>bonus('bubble'),triple:()=>bonus('triple'),turbo:()=>bonus('turbo'),slow:()=>bonus('slow'),magnet:()=>bonus('magnet'),coins:()=>bonus('coins'),
+  gdisco:()=>weaponIcon('disco'),gbulles:()=>weaponIcon('bulles'),gricochet:()=>weaponIcon('ricochet'),
+  drone,walker,chrome:f=>walker(f,true),guardian,foreman,mortar,smelter,hornet,kamikaze,shield,saw,crate,barrel,blaster,confetti,petard,zappeur,scie,glace,bolt,
   heal:()=>pickup('heal'),card:()=>pickup('card'),surge:()=>pickup('surge'),
   gconfetti:()=>weaponIcon('confetti'),gpetard:()=>weaponIcon('petard'),gzappeur:()=>weaponIcon('zappeur'),
   gscie:()=>weaponIcon('scie'),gglace:()=>weaponIcon('glace')}
- const frames={drone:2,walker:3,chrome:3,guardian:3,foreman:3,mortar:3,smelter:3,hornet:2,kamikaze:2,shield:3,blaster:4,confetti:2,petard:2,zappeur:2,scie:2,glace:2}
- const size={drone:80,walker:96,chrome:96,guardian:128,foreman:124,mortar:128,smelter:124,hornet:128,crate:80,barrel:72,heal:64,card:64,surge:64,blaster:120,
+ const frames={boulons:2,aimant:2,grappe:2,ballons:2,ventouses:2,piratage:2,cle:2,flammes:2,boomerang:2,meteores:2,tornade:2,retrecit:2,gravite:2,sonique:2,glu:2,tarte:2,bowling:2,popcorn:2,feux:2,canard:2,trounoir:2,disco:2,bulles:2,ricochet:2,discoball:4,jumper:3,turret:2,flea:2,drone:2,walker:3,chrome:3,guardian:3,foreman:3,mortar:3,smelter:3,hornet:2,kamikaze:2,shield:3,blaster:4,confetti:2,petard:2,zappeur:2,scie:2,glace:2}
+ const size={boulons:120,aimant:120,grappe:120,ballons:120,ventouses:120,gboulons:64,gaimant:64,ggrappe:64,gballons:64,gventouses:64,piratage:120,cle:120,flammes:120,boomerang:120,meteores:120,gpiratage:64,gcle:64,gflammes:64,gboomerang:64,gmeteores:64,tornade:120,retrecit:120,gravite:120,sonique:120,glu:120,gtornade:64,gretrecit:64,ggravite:64,gsonique:64,gglu:64,tarte:120,bowling:120,popcorn:120,feux:120,canard:120,pie:48,bowl:44,duck:44,
+  gtarte:64,gbowling:64,gpopcorn:48,gfeux:56,gcanard:64,chest:96,trounoir:120,gtrounoir:64,disco:120,bulles:120,ricochet:120,discoball:48,jumper:96,turret:88,flea:44,
+  bubble:64,triple:64,turbo:64,slow:64,magnet:64,coins:64,gdisco:64,gbulles:64,gricochet:64,
+  drone:80,walker:96,chrome:96,guardian:128,foreman:124,mortar:128,smelter:124,hornet:128,crate:80,barrel:72,heal:64,card:64,surge:64,blaster:120,
   confetti:120,petard:120,zappeur:120,scie:120,glace:120,gconfetti:64,gpetard:64,gzappeur:64,gscie:64,gglace:64,bolt:32,
   kamikaze:64,shield:100,saw:56}
  const models=new Map(),cache=new Map(),stages=new Map()

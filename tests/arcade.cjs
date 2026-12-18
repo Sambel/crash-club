@@ -6,7 +6,11 @@ const path = require('node:path')
 const entry = pathToFileURL(path.resolve(__dirname, '../index.html')).href
 
 async function run() {
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await chromium.launch(
+    // CHROME_PATH : navigateur sans fenêtre à utiliser à la place de Chrome. Sur macOS, Chrome
+    // même caché recentre le vrai curseur quand le jeu capture la souris ; le « headless shell »
+    // de Playwright n'a aucun lien avec le système de fenêtres et laisse la souris tranquille.
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
   try {
     const errors = []
     const page = await browser.newPage({ viewport: { width: 1180, height: 720 } })

@@ -39,7 +39,9 @@ def raid_levels():
     Les portes doivent être encadrées par deux murs, et toute entité doit être accessible.
     """
     source = (ROOT / 'raid.js').read_text(encoding='utf-8')
-    walls = set('#=%&@|CQB')
+    # X (mur fissuré) encadre les portes comme un mur, mais une explosion l'ouvre : il ne
+    # coupe pas l'accès à ce qu'il cache.
+    walls = set('#=%&@|CQBX')
     levels = re.findall(r"\{name:'([^']+)',par:(\d+),map:\[(.*?)\]\}", source, re.S)
     require(len(levels) == 6, 'Robo Raid : six étages attendus')
     for name, par, block in levels:
@@ -67,7 +69,7 @@ def raid_levels():
                 x, y = todo.pop()
                 for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
                     ch = cells.get(n, '#')
-                    if n in seen or ch in walls or ch in 'bx' or (ch == 'K' and not through_key):
+                    if n in seen or (ch in walls and ch != 'X') or ch in 'bx' or (ch == 'K' and not through_key):
                         continue
                     seen.add(n)
                     todo.append(n)
@@ -78,7 +80,8 @@ def raid_levels():
         require(not any(cells[k] == 'E' for k in before), f'{name} : ascenseur atteignable sans carte')
         require(any(cells[k] == 'E' for k in after), f'{name} : ascenseur inaccessible')
         for k, ch in cells.items():
-            if ch in 'dwmGFTSHkuhcsvfrzog':
+            # Lettres et chiffres d'armes (lots suivants inclus), bonus, coffres et mini-boss.
+            if ch in 'dwmGFTSHkuhcsvfrzogjtqiey*p3nla$!?WJNU0124567891AILMORVYZ+-':
                 require(k in after, f'{name} : {ch} en {k} inaccessible')
             if ch in 'bx':
                 require(any(n in after for n in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1))),

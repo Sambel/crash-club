@@ -74,6 +74,9 @@ kbd{font:inherit;color:var(--sun);margin-right:.22em}
 @keyframes blink{50%{opacity:.35}}
 #card{font:italic .9em bar;color:#46c8ff;letter-spacing:.06em}
 #arm{font:italic 1.05em bar;letter-spacing:.05em;-webkit-text-stroke:.16em var(--navy);paint-order:stroke fill}
+/* Bonus actifs (bulle, triple tir, turbo…) avec leur temps restant. */
+#buffs{font:italic .95em bar;letter-spacing:.05em;color:#9fdcff;-webkit-text-stroke:.16em var(--navy);paint-order:stroke fill}
+#buffs:empty{display:none}
 #floor{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center;font-style:italic;letter-spacing:.055em;padding:6px 15px 8px;background:#151932e6;border-radius:7px;white-space:nowrap}
 #boss{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:clamp(200px,34vw,420px);text-align:center;font:italic .95em bar;letter-spacing:.08em;color:#ff8a1f}
 #boss .bar{margin-top:4px}#boss .bar i{background:#ff8a1f}
@@ -165,7 +168,7 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 <div id="help"><span><kbd>ZQSD</kbd>/<kbd>↑↓</kbd> Bouger</span><span><kbd>SOURIS</kbd>/<kbd>←→</kbd> Viser</span><span><kbd>CLIC</kbd>/<kbd>F</kbd> Tirer</span><span><kbd>ESPACE</kbd> Sauter</span><span><kbd>MAJ</kbd> Glisser</span></div>
 <div id="tip">Meilleur en paysage · Glisse à droite pour viser, en haut et en bas · Ramasse armes et boulons</div>
 <div id="best"></div></section>
-<div id="hud" hidden><div id="pilot"><canvas width="32" height="32" id="face" role="img" aria-label="Pilote"></canvas><div id="stats"><strong id="score">000000</strong><div class="bar" id="life"><i></i></div><div class="bar" id="heat"><i></i></div><span id="arm" hidden></span><span id="card" hidden>CARTE D’ACCÈS</span><span id="series"></span></div></div>
+<div id="hud" hidden><div id="pilot"><canvas width="32" height="32" id="face" role="img" aria-label="Pilote"></canvas><div id="stats"><strong id="score">000000</strong><div class="bar" id="life"><i></i></div><div class="bar" id="heat"><i></i></div><span id="arm" hidden></span><span id="buffs"></span><span id="card" hidden>CARTE D’ACCÈS</span><span id="series"></span></div></div>
 <button id="radar" aria-label="Agrandir le plan et mettre en pause"><canvas></canvas><span><kbd>M</kbd>PLAN +</span></button>
 <div id="floor"></div>
 <div id="boss" hidden>GARDIEN<div class="bar"><i></i></div></div>

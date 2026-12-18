@@ -56,6 +56,51 @@ const mortar = fixture('mortar.html', arena('T')), smelter = fixture('smelter.ht
 // sortir de la ligne de mire horizontale, seule sa hauteur le protège d'un tir à plat.
 const hornetLane = [['###', '#H#', '#.#', '#.#', '#.#', '#.#', '#.#', '#P#', '###']]
 const hornet = fixture('hornet.html', hornetLane), hornet2 = fixture('hornet2.html', hornetLane)
+// Deuxième vague : dash percutant, bonus, sols spéciaux, nouvelles armes, ennemis et hordes.
+const droneLane = fixture('dronelane.html', [['###', '#d#', '#.#', '#.#', '#.#', '#P#', '###']])
+const acid = fixture('acid.html', [['###', '#.#', '#~#', '#.#', '#P#', '###']])
+const bubbleAcid = fixture('bubbleacid.html', [['###', '#.#', '#~#', '#p#', '#P#', '###']])
+const pad = fixture('pad.html', [['###', '#.#', '#.#', '#.#', '#.#', '#~#', '#^#', '#P#', '###']])
+const belt = fixture('belt.html', [['#####', '#.>~#', '##P##', '#####']])
+const noBelt = fixture('nobelt.html', [['#####', '#..~#', '##P##', '#####']])
+const turrets = n => ['#######', '#.t.t.#', '#.....#', '#.....#', '#.....#', '#.....#', '###' + n + '###', '###P###', '#######']
+const triple = fixture('triple.html', [turrets('3')]), single = fixture('single.html', [turrets('.')])
+const bubbleGun = fixture('bubblegun.html', [['###', '#w#', '#.#', '#.#', '#e#', '#P#', '###']])
+const pierce = fixture('pierce.html', [['###', '#w#', '#w#', '#.#', '#.#', '#y#', '#P#', '###']])
+const jumperMap = fixture('jumper.html', [['#####', '#.j.#', '#...#', '#...#', '#...#', '#...#', '##P##', '#####']])
+const holeMap = fixture('hole.html', [['#######', '#.w.w.#', '#..w..#', '#.....#', '#.....#', '###*###', '###P###', '#######']])
+const hordeRoom = ['#########', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#...!...#', '#...i...#', '####P####', '#########']
+const hordeMap = fixture('horde.html', [hordeRoom])
+const secret = fixture('secret.html', [['###', '#?#', '#.#', '#X#', '#b#', '#.#', '#.#', '#P#', '###']])
+const miniW = fixture('miniw.html', arena('W', 's')), miniN = fixture('minin.html', arena('N'))
+// Armes, lot 1.
+const pieMap = fixture('pie.html', [['###', '#w#', '#.#', '#.#', '#.#', '#1#', '#P#', '###']])
+const bowlMap = fixture('bowl.html', [['###', '#w#', '#w#', '#w#', '#.#', '#.#', '#2#', '#P#', '###']])
+const cornMap = fixture('corn.html', [['###', '#w#', '#.#', '#.#', '#4#', '#P#', '###']])
+const rocketMap = fixture('rocket.html', [['#####', '#ddd#', '#...#', '#...#', '#...#', '##5##', '##P##', '#####']])
+// Une sentinelle seule en terrain ouvert : seule la gerbe (pas les étincelles, qui partent au loin) la détruit.
+const rocketOpen = fixture('rocketopen.html', [['#####', '#.w.#', '#...#', '#...#', '#...#', '##5##', '##P##', '#####']])
+const duckMap = fixture('duck.html', [['#####', '#.k.#', '#...#', '#...#', '#...#', '##6##', '##P##', '#####']])
+// Armes, lot 2.
+const tornadoMap = fixture('tornado.html', [['###', '#w#', '#w#', '#.#', '#.#', '#7#', '#P#', '###']])
+const shrinkMap = fixture('shrink.html', [['###', '#w#', '#.#', '#.#', '#8#', '#P#', '###']])
+const gravityMap = fixture('gravity.html', [['#####', '#w.w#', '#...#', '#...#', '##9##', '##P##', '#####']])
+const sonicMap = fixture('sonic.html', [['#####', '#.k.#', '#...#', '#...#', '#...#', '##0##', '##P##', '#####']])
+const glueMap = fixture('glue.html', [['#####', '#.k.#', '#...#', '#...#', '#...#', '##A##', '##P##', '#####']])
+// Armes, lot 3.
+const hackMap = fixture('hack.html', [['###', '#w#', '#w#', '#.#', '#.#', '#I#', '#P#', '###']])
+const wrenchMap = fixture('wrench.html', [['###', '#w#', '#.#', '#.#', '#M#', '#P#', '###']])
+const flameMap = fixture('flame.html', [['###', '#w#', '#.#', '#.#', '#L#', '#P#', '###']])
+const boomerMap = fixture('boomer.html', [['#######', '#w....#', '#.....#', '#.....#', '#.....#', '###O###', '###P###', '#######']])
+const meteorMap = fixture('meteor.html', [['#####', '#ddd#', '#...#', '#...#', '#...#', '##R##', '##P##', '#####']])
+// Armes, lot 4.
+const boltGunMap = fixture('boltgun.html', [['###', '#w#', '#.#', '#.#', '#V#', '#P#', '###']])
+const magnetMap = fixture('magnet.html', [['#######', '#w.w.w#', '#.....#', '#.....#', '#.....#', '###Y###', '###P###', '#######']])
+const clusterMap = fixture('cluster.html', [['#####', '#ddd#', '#...#', '#...#', '#...#', '##Z##', '##P##', '#####']])
+// Une sentinelle seule : la bombe porteuse ne suffit pas, il faut ses cinq petites bombes.
+const clusterOpen = fixture('clusteropen.html', [['#####', '#.w.#', '#...#', '#...#', '#...#', '##Z##', '##P##', '#####']])
+const wetMap = fixture('wet.html', [['###', '#w#', '#w#', '#.#', '#.#', '#z#', '#+#', '#P#', '###']])
+const cupMap = fixture('cup.html', [['###', '#w#', '#.#', '#.#', '#-#', '#P#', '###']])
 const emptyMap = [['#####', '#...#', '#...#', '##P##', '#####']]
 const empty = fixture('empty.html', emptyMap), empty2 = fixture('empty2.html', emptyMap)
 const mini = ['#######', '#Pc.KE#', '#######']
@@ -71,7 +116,11 @@ const heat = page => page.evaluate(() => parseFloat(document.querySelector('#hea
 const score = async page => Number(await page.textContent('#score'))
 
 async function run() {
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await chromium.launch(
+    // CHROME_PATH : navigateur sans fenêtre à utiliser à la place de Chrome. Sur macOS, Chrome
+    // même caché recentre le vrai curseur quand le jeu capture la souris ; le « headless shell »
+    // de Playwright n'a aucun lien avec le système de fenêtres et laisse la souris tranquille.
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
   const errors = []
   const watch = page => {
     page.setDefaultTimeout(15000)
@@ -97,6 +146,8 @@ async function run() {
     await page.keyboard.down('KeyF')
     await page.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 12000 })
     await page.keyboard.up('KeyF')
+    // Le dernier robot de l'étage déclenche un ralenti : bandes noires en haut et en bas.
+    assert.deepEqual((await frame(page)).slice(0, 3), [7, 5, 26], 'ralenti cinéma attendu sur la dernière destruction')
     assert.ok(await score(page) >= 200, 'la destruction doit rapporter au moins 200 points')
     await page.waitForSelector('#face[data-pose="sourire"]')
     // Butin : les boulons lâchés par le robot (à trois cases) filent d'eux-mêmes vers le joueur,
@@ -483,6 +534,301 @@ async function run() {
     await hornetPad.evaluate(() => { window.testPad.buttons[7].pressed = false })
     console.log('OK frelon')
     await hornetPad.close()
+
+    // ---------- Deuxième vague ----------
+    const fun = watch(await browser.newPage({ viewport: { width: 960, height: 540 } }))
+    const play = async url => {
+      await fun.goto(url)
+      const go = await fun.locator('#go').boundingBox()
+      await fun.mouse.click(go.x + go.width / 2, go.y + go.height / 2)
+      await fun.waitForSelector('#hud:not([hidden])')
+    }
+    const hp = () => fun.evaluate(() => parseFloat(document.querySelector('#life i').style.width))
+    const walk = async ms => { await fun.keyboard.down('KeyW'); await fun.waitForTimeout(ms); await fun.keyboard.up('KeyW') }
+    const cleared = t => fun.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: t })
+
+    // Dash percutant : sans tirer, foncer en glissade dans un drone le détruit (2 dégâts).
+    await play(droneLane)
+    await fun.keyboard.down('KeyW')
+    for (let i = 0; i < 6; i++) { await fun.keyboard.press('ShiftLeft'); await fun.waitForTimeout(450) }
+    await fun.keyboard.up('KeyW')
+    await cleared(3000)
+    console.log('OK dash percutant')
+
+    // Acide : marcher dedans brûle. Avec la bulle-bouclier ramassée juste avant, la brûlure est
+    // absorbée et la bulle perd un coup.
+    await play(acid)
+    await walk(900)
+    assert.ok(await hp() < 100, 'l’acide doit brûler le joueur qui marche dedans')
+    await play(bubbleAcid)
+    await walk(500)
+    await fun.waitForFunction(() => /BULLE ×[12]/.test(document.querySelector('#buffs').textContent), null, { timeout: 3000 })
+    assert.equal(await hp(), 100, 'la bulle doit absorber la brûlure')
+    // Tremplin : il projette le joueur par-dessus la flaque d'acide, sans brûlure.
+    await play(pad)
+    await walk(1400)
+    assert.equal(await hp(), 100, 'le tremplin doit faire passer au-dessus de l’acide')
+    console.log('OK acide, bulle-bouclier et tremplin')
+
+    // Tapis roulant : posé dessus sans toucher aux touches, le joueur est emporté vers l'acide.
+    // Sans tapis, le joueur arrêté au même endroit ne bouge plus.
+    for (const [url, burnt] of [[belt, true], [noBelt, false]]) {
+      await play(url)
+      await walk(330)
+      await fun.waitForTimeout(1500)
+      assert.equal(await hp() < 100, burnt, burnt ? 'le tapis doit emporter le joueur' : 'sans tapis, le joueur reste sur place')
+    }
+    console.log('OK tapis roulant')
+
+    // Triple tir : deux tourelles fixes encadrent la ligne de tir. Le tir droit ne touche ni l'une
+    // ni l'autre ; avec le triple tir, les bolts obliques les détruisent toutes les deux.
+    await play(single)
+    await walk(330)
+    await fun.keyboard.down('KeyF'); await fun.waitForTimeout(3500); await fun.keyboard.up('KeyF')
+    assert.match(await fun.textContent('#floor'), /2 ROBOTS/)
+    await play(triple)
+    await walk(330)
+    assert.match(await fun.textContent('#buffs'), /TRIPLE TIR/)
+    await fun.keyboard.down('KeyF')
+    await cleared(10000)
+    await fun.keyboard.up('KeyF')
+    console.log('OK tourelles et triple tir')
+
+    // Canon à bulles : une seule bulle enferme le marcheur, qui monte puis s'écrase (6 dégâts).
+    await play(bubbleGun)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /BULLES/)
+    await fun.keyboard.press('KeyF')
+    await cleared(5000)
+    console.log('OK canon à bulles')
+
+    // Laser ricochet : il traverse les robots ; celui de derrière tombe en même temps que celui
+    // de devant, alors que le blaster ne l'atteint qu'ensuite.
+    await play(pierce)
+    await walk(330)
+    await fun.evaluate(() => { window.seen = new Set(); const tick = () => { window.seen.add(document.querySelector('#floor').textContent.match(/\d+ ROBOTS?|NETTOYÉ/)?.[0]); requestAnimationFrame(tick) }; tick() })
+    await fun.keyboard.down('KeyF')
+    await cleared(6000)
+    await fun.keyboard.up('KeyF')
+    assert.ok(!(await fun.evaluate(() => window.seen.has('1 ROBOT'))), 'le rayon doit traverser les deux robots')
+    console.log('OK laser ricochet')
+
+    // Sauteur : il bondit vers le joueur et l'onde de son atterrissage blesse un joueur immobile.
+    await play(jumperMap)
+    await fun.waitForFunction(() => parseFloat(document.querySelector('#life i').style.width) < 100, null, { timeout: 9000 })
+    console.log('OK sauteur')
+
+    // Lance-trou-noir : un seul tir aspire les trois marcheurs puis implose.
+    await play(holeMap)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /TROU NOIR · 3/)
+    await fun.keyboard.press('KeyF')
+    await cleared(6000)
+    console.log('OK trou noir')
+
+    // Horde : la dalle d'alerte lance trois vagues. Les boules disco les éblouissent et les usent,
+    // puis le blaster achève les puces qui bondissent au visage ; la horde vaincue lâche le
+    // lance-trou-noir, qu'on ramasse.
+    await play(hordeMap)
+    await walk(500)
+    await fun.waitForFunction(() => /HORDE · VAGUE 1\/3/.test(document.querySelector('#call').textContent), null, { timeout: 4000 })
+    const won = fun.waitForFunction(() => /HORDE VAINCUE/.test(document.querySelector('#call').textContent), null, { timeout: 40000, polling: 'raf' })
+    let over = false
+    won.then(() => { over = true }, () => {})
+    for (let i = 0; i < 4 && !over; i++) { await fun.keyboard.press('KeyF'); await fun.waitForTimeout(1500) }
+    await fun.keyboard.down('KeyF')
+    await won
+    await fun.keyboard.up('KeyF')
+    await walk(700)
+    await fun.waitForFunction(() => /TROU NOIR/.test(document.querySelector('#arm').textContent), null, { timeout: 3000 })
+    console.log('OK horde et récompense')
+
+    // Secret : le baril saute, son explosion ouvre le mur fissuré, et le coffre caché derrière,
+    // ouvert au tir, lâche un trésor.
+    await play(secret)
+    const said = () => fun.evaluate(() => window.calls)
+    await fun.evaluate(() => { window.calls = []; new MutationObserver(() => window.calls.push(document.querySelector('#call').textContent)).observe(document.querySelector('#call'), { childList: true, characterData: true, subtree: true }) })
+    await fun.keyboard.down('KeyF')
+    await fun.waitForFunction(() => window.calls.includes('TRÉSOR !'), null, { timeout: 12000 })
+    await fun.keyboard.up('KeyF')
+    assert.ok((await said()).includes('PASSAGE SECRET !'), 'l’explosion doit ouvrir le mur fissuré')
+    console.log('OK mur fissuré et coffre')
+
+    // Mini-boss : la sentinelle blindée a sa barre en haut ; vaincue, la barre disparaît et un
+    // trésor tombe.
+    await play(miniW)
+    await walk(250)
+    await fun.waitForSelector('#boss:not([hidden])', { timeout: 6000 })
+    assert.match(await fun.textContent('#boss'), /SENTINELLE BLINDÉE/)
+    await fun.evaluate(() => { window.calls = []; new MutationObserver(() => window.calls.push(document.querySelector('#call').textContent)).observe(document.querySelector('#call'), { childList: true, characterData: true, subtree: true }) })
+    await fun.keyboard.down('KeyF')
+    await fun.waitForSelector('#boss', { state: 'hidden', timeout: 25000 })
+    await fun.keyboard.up('KeyF')
+    await fun.waitForFunction(() => window.calls.includes('TRÉSOR !'), null, { timeout: 3000 })
+    // La mère des puces pond : le nombre de robots monte au-dessus de un.
+    await play(miniN)
+    await fun.waitForFunction(() => /[2-9] ROBOTS/.test(document.querySelector('#floor').textContent), null, { timeout: 8000 })
+    console.log('OK mini-boss')
+
+    // Armes, lot 1. Chaque scène ramasse l'arme posée devant le départ.
+    const listen = () => fun.evaluate(() => { window.calls = []; new MutationObserver(() => window.calls.push(document.querySelector('#call').textContent)).observe(document.querySelector('#call'), { childList: true, characterData: true, subtree: true }) })
+    // Lance-tartes : la sentinelle aveuglée ne tire plus ; elle a pris 2 dégâts sans tomber.
+    await play(pieMap)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /LANCE-TARTES/)
+    await fun.keyboard.press('KeyF')
+    await fun.waitForTimeout(3800)
+    assert.equal(await hp(), 100, 'une sentinelle aveuglée ne doit pas tirer')
+    assert.match(await fun.textContent('#floor'), /1 ROBOT/)
+    // Boule de bowling : une seule boule renverse les trois sentinelles alignées : STRIKE !
+    await play(bowlMap)
+    await walk(330)
+    await listen()
+    await fun.keyboard.press('KeyF')
+    await cleared(4000)
+    assert.ok((await fun.evaluate(() => window.calls)).includes('STRIKE !'), 'trois robots d’un coup doivent annoncer STRIKE !')
+    // Pop-corn : la rafale de grains qui éclatent détruit la sentinelle.
+    // Rafale bornée à 2 s : les grains seuls doivent suffire, l'arme est encore en main ensuite
+    // (sinon le blaster, repris une fois les 60 grains vidés, ferait le travail).
+    await play(cornMap)
+    await walk(330)
+    await fun.keyboard.down('KeyF')
+    await fun.waitForTimeout(2000)
+    await fun.keyboard.up('KeyF')
+    await cleared(1500)
+    assert.match(await fun.textContent('#arm'), /POP-CORN/, 'le pop-corn doit avoir suffi sans vider ses grains')
+    // Feux d'artifice : une seule fusée, sa gerbe et ses étincelles détruisent les trois drones.
+    await play(rocketMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(3000)
+    // Canards-mines : le kamikaze qui fonce sur le joueur fait exploser le canard posé devant.
+    await play(duckMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(5000)
+    console.log('OK armes lot 1')
+
+    // Armes, lot 2.
+    // Tornade : un seul tourbillon aspire, fait tourner puis projette les deux sentinelles.
+    await play(tornadoMap)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /TORNADE/)
+    await fun.keyboard.press('KeyF')
+    await cleared(6000)
+    // Rétrécisseur : la sentinelle rétrécie s'écrase sous les pieds du joueur.
+    await play(shrinkMap)
+    await walk(330)
+    await listen()
+    await fun.keyboard.press('KeyF')
+    await walk(1800)
+    await cleared(2000)
+    assert.ok((await fun.evaluate(() => window.calls)).includes('ÉCRASÉ !'), 'le robot rétréci doit être écrasé')
+    // Fusil à gravité : un seul puits soulève les deux sentinelles, qui retombent détruites.
+    await play(gravityMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(4000)
+    // Tir direct sur une sentinelle (6 PV) en terrain ouvert : la gerbe seule doit la détruire.
+    await play(rocketOpen)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(1500)
+    // Canon sonique : les ondes repoussent et détruisent le kamikaze avant qu'il n'arrive.
+    await play(sonicMap)
+    await walk(330)
+    await fun.keyboard.down('KeyF')
+    await cleared(4000)
+    await fun.keyboard.up('KeyF')
+    assert.equal(await hp(), 100, 'le kamikaze ne doit pas atteindre le joueur')
+    // Pistolet à glu : le kamikaze englué rampe et n'arrive pas en 2,5 s.
+    await play(glueMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await fun.waitForTimeout(2500)
+    assert.equal(await hp(), 100, 'le kamikaze englué ne doit pas atteindre le joueur')
+    assert.match(await fun.textContent('#floor'), /1 ROBOT/)
+    console.log('OK armes lot 2')
+
+    // Armes, lot 3.
+    // Fléchettes pirates : la sentinelle de devant, piratée, foudroie celle de derrière, puis
+    // explose quand le piratage s'achève. Une seule fléchette.
+    await play(hackMap)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /FLÉCHETTES PIRATES/)
+    await fun.keyboard.press('KeyF')
+    await cleared(11000)
+    // Clé à molette : au corps à corps, deux coups assomment la sentinelle.
+    await play(wrenchMap)
+    await walk(330)
+    await fun.keyboard.down('KeyW'); await fun.keyboard.down('KeyF')
+    await cleared(6000)
+    await fun.keyboard.up('KeyF'); await fun.keyboard.up('KeyW')
+    // Lance-flammes : la sentinelle prend feu et brûle jusqu'à sa destruction.
+    await play(flameMap)
+    await walk(330)
+    await fun.keyboard.down('KeyF')
+    await cleared(6000)
+    await fun.keyboard.up('KeyF')
+    // Boomerang laser : lancé droit devant, il s'oriente vers la sentinelle de côté et la touche
+    // à l'aller et au retour (deux boomerangs).
+    await play(boomerMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await fun.waitForTimeout(1300)
+    await fun.keyboard.press('KeyF')
+    await cleared(5000)
+    // Pluie de météores : un seul appel écrase les trois drones.
+    await play(meteorMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(4000)
+    console.log('OK armes lot 3')
+
+    // Armes, lot 4.
+    // Canon à boulons : la rafale de boulons détruit la sentinelle.
+    await play(boltGunMap)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /CANON À BOULONS/)
+    await fun.keyboard.down('KeyF')
+    await cleared(6000)
+    await fun.keyboard.up('KeyF')
+    // Aimant broyeur : un seul aimant rassemble les trois sentinelles et les écrase ensemble.
+    await play(magnetMap)
+    await walk(330)
+    await listen()
+    await fun.keyboard.press('KeyF')
+    await cleared(4000)
+    assert.ok((await fun.evaluate(() => window.calls)).includes('BROYÉS ×3'), 'les trois robots doivent être broyés ensemble')
+    // Bombes à grappe : une seule bombe et ses éclats détruisent les trois drones.
+    await play(clusterMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(4000)
+    await play(clusterOpen)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(3000)
+    // Ballons d'eau : les deux sentinelles mouillées court-circuitent. Deux décharges du zappeur
+    // suffisent alors (4 dégâts chacune au lieu de 1 à sec).
+    await play(wetMap)
+    await walk(330)
+    assert.match(await fun.textContent('#arm'), /BALLONS/)
+    await fun.keyboard.press('KeyF')
+    await fun.waitForTimeout(700)
+    await walk(300)
+    assert.match(await fun.textContent('#arm'), /ZAPPEUR/)
+    await fun.keyboard.press('KeyF')
+    await fun.waitForTimeout(150)
+    await fun.keyboard.press('KeyF')
+    await cleared(1000)
+    // Arbalète à ventouses : la ventouse collée explose et détruit la sentinelle.
+    await play(cupMap)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await cleared(3000)
+    console.log('OK armes lot 4')
+    await fun.close()
 
     assert.deepEqual(errors, [])
   } finally {
