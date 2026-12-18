@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; img-src data:; font-src data:; media-src data: blob:; script-src 'sha256-8bU2kYVZE/PyANWMsYEFnpBQRkLP2sRTGmkLMh458pc=' 'sha256-Zs8cOYPuOguyng/YqcJu+gjA120tPr8BYCzVzK6ASyA=' 'sha256-VYdxnD0s+USx/jHpZLeuNvrm9QlVmRmSICun4RaP8/s=' 'sha256-3b+8qgBO6tjHaKvhoRefn7gklweyN89hjkaO6r1Zrjw=' 'sha256-zRWA6QkQwdECHgCftIZBaGFmLOF0ed2N/BZ5UksMaPk=' 'sha256-aPSkJiFsGHseSvRrOLjyuDdHxxiG3IdImYqaru+SaCE=' 'sha256-VI0Reqgs0x4IljBOGgwUMdBf2GHuC0wbY0+TdZROzo4=' 'sha256-ZSnc4Qxx5KXuccrjoY86R1nbTdNIjtYECsnzkb9GAK0=' 'sha256-Munx1YMdW1+F9AhK41xY9FyjVXVMyBgwclTB7pHCI+Y=' 'sha256-HOsEOmVJFSVFoknKzqLT6aaGizAo/i1IiN7RF6c36Rw=' 'sha256-KTnW0eTkJuW3/35Fkw2BFKFWPHs4wVp1MeylZXGYl9A=' 'sha256-WBQS3CDrq1JxQEgXJl8c/dyx/ZwVvbLEU7wkrJ8VBW8='; style-src 'sha256-qBFMga9Zxe/huMWuYCP88e6v91NzuCSBMTKCAAPhpYg='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; connect-src 'none'; img-src data:; font-src data:; media-src data: blob:; script-src 'sha256-8bU2kYVZE/PyANWMsYEFnpBQRkLP2sRTGmkLMh458pc=' 'sha256-Zs8cOYPuOguyng/YqcJu+gjA120tPr8BYCzVzK6ASyA=' 'sha256-VYdxnD0s+USx/jHpZLeuNvrm9QlVmRmSICun4RaP8/s=' 'sha256-3b+8qgBO6tjHaKvhoRefn7gklweyN89hjkaO6r1Zrjw=' 'sha256-zRWA6QkQwdECHgCftIZBaGFmLOF0ed2N/BZ5UksMaPk=' 'sha256-aPSkJiFsGHseSvRrOLjyuDdHxxiG3IdImYqaru+SaCE=' 'sha256-VI0Reqgs0x4IljBOGgwUMdBf2GHuC0wbY0+TdZROzo4=' 'sha256-ZSnc4Qxx5KXuccrjoY86R1nbTdNIjtYECsnzkb9GAK0=' 'sha256-Munx1YMdW1+F9AhK41xY9FyjVXVMyBgwclTB7pHCI+Y=' 'sha256-jjbkbgd86HHzcYnrA31qiZoDFYGYfgsEzmT7/a86d4o=' 'sha256-KTnW0eTkJuW3/35Fkw2BFKFWPHs4wVp1MeylZXGYl9A=' 'sha256-WBQS3CDrq1JxQEgXJl8c/dyx/ZwVvbLEU7wkrJ8VBW8='; style-src 'sha256-qBFMga9Zxe/huMWuYCP88e6v91NzuCSBMTKCAAPhpYg='">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Crash Club — HEAT, Salon GP et mode Crash</title>
 <meta name="description" content="Autoroute & Station-essence, Times Square, Miami ou Tokyo · GT Turbo, Superbike ou Mega Bus : esquive l'hélico et les barrages, et vise le rang SSS STYLISH !">
@@ -4334,6 +4334,7 @@ class Heat{
   this.gains=[];this.money=190;this.prep=true;this.enemies=[];this.shots=[];this.fires=[];this.fx=createFX()
   this.sites=[44,189,334].flatMap(y=>[-108,108].map(x=>({x,y,lane:x,row:y,level:0,cd:0})))
   this.message='Choisis un emplacement';this.hintUntil=0
+  this.frerotShown=false
  }
  note(text){this.message=text;this.hintUntil=this.chaseTime+2.2}
  speak(text,success=false){
@@ -4727,7 +4728,15 @@ class Heat{
   this.enemies=this.enemies.filter(c=>{
    if(c.y>23&&c.hp>0)return true
    const killed=c.hp<=0
-   if(killed){this.earn(c.boss?65:c.tank?26:15,c);this.score+=c.boss?300000:c.tank?55000:30000;this.kills++}
+   if(killed){
+    this.earn(c.boss?65:c.tank?26:15,c)
+    this.score+=c.boss?300000:c.tank?55000:30000
+    this.kills++
+    if(!this.frerotShown&&!this.sniper&&this.chaseTime>=(this.quietUntil||0)&&Math.random()<.005){
+     this.frerotShown=true
+     this.speak('aberrant frérot',true)
+    }
+   }
    else{this.speak('ÇA CHAUFFE !');this.life=max(0,this.life-(c.boss?65:c.tank?30:18));this.note('IMPACT ! Blindage '+this.life);this.shake=7}
    this.wreck(c)
    return false
