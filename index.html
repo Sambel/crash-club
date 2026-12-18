@@ -222,6 +222,20 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 @keyframes heatGlow{from{opacity:.42}to{opacity:1}}
 @media(max-width:540px){#heatIncoming{left:1.5%;bottom:5%;font-size:clamp(10px,3vw,13px);padding:.45em .35em;gap:.25em;letter-spacing:0;border-left-width:2px}}
 @media(prefers-reduced-motion:reduce){#heatIncoming:before{animation:none}}
+/* Small print-style balloons, anchored to the rear passenger. */
+#crewTalk,#heatBang{position:absolute;pointer-events:none;white-space:nowrap;z-index:2;font:italic clamp(16px,min(2.45vw,3.8vh),29px)/1 bar;letter-spacing:.025em;filter:drop-shadow(.08em .12em 0 #111124);text-shadow:none;animation:inkPop .22s ease-out;transform-origin:25% 100%}
+#crewTalk{translate:-28% -100%;rotate:-5deg;--paper:#fffce3;--rim:#101125;color:#121326}
+#crewTalk b{display:block;position:relative;padding:.22em .55em .28em;font:inherit;border:.12em solid var(--rim);border-radius:48% 39% 47% 35% / 52% 42% 52% 41%;background:radial-gradient(#ec593532 .045em,transparent .06em) 0 0/.17em .17em,var(--paper);box-shadow:inset 0 -.13em #f4cb69}
+#crewTalk:before,#crewTalk:after{content:"";position:absolute;left:23%;top:85%;width:.88em;height:.87em;background:var(--rim);clip-path:polygon(24% 0,100% 0,0 100%)}
+#crewTalk:after{width:.56em;height:.56em;left:calc(23% + .14em);top:81%;background:var(--paper)}
+#crewTalk.praise{--paper:#ffe037;rotate:5deg}
+#crewTalk.praise b{box-shadow:inset 0 -.13em #ff8734,0 0 0 .06em white}
+#crewTalk.praise b:before,#crewTalk.praise b:after{content:"✦";position:absolute;left:-.7em;top:-.26em;font:1.15em/1 system-ui;color:#5fffee;-webkit-text-stroke:.07em #101125}
+#crewTalk.praise b:after{left:auto;top:.28em;right:-.63em;font-size:1.02em;color:white}
+#heatBang{translate:-50% -50%;rotate:-12deg;color:#ffef66;paint-order:stroke fill;-webkit-text-stroke:.16em #191126;text-shadow:0 .08em #f6381c}
+#heatBang:before{content:"";position:absolute;z-index:-1;inset:-.56em -.7em;background:#fa363d;clip-path:polygon(0 41%,25% 38%,16% 2%,41% 26%,56% 0,61% 23%,92% 6%,79% 31%,100% 38%,87% 57%,97% 83%,69% 71%,70% 100%,50% 77%,31% 100%,29% 78%,6% 91%,19% 59%)}
+@keyframes inkPop{0%{scale:.3;opacity:0}60%{scale:1.14}100%{scale:1;opacity:1}}
+@media(prefers-reduced-motion:reduce){#crewTalk,#heatBang{animation:none}}
 #heatStats{position:absolute;bottom:3%;right:2.5%;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;gap:2px 6px;border:3px solid #13172f;border-radius:9px;box-shadow:0 4px #10142a,inset 0 2px #59ffd754;background:#111b32ef;padding:5px 12px;transform-origin:bottom right;white-space:nowrap}
 #heatStats span{font-size:clamp(20px,2.4vw,32px);line-height:1.15}
 #heatStats b{font:clamp(12px,1.55vw,20px) pixel;color:#7affe0}
@@ -406,6 +420,7 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 <div id="actions"><button id="go" class="primary"><span id="label">FONCER</span><svg viewBox="0 0 20 16"><path d="M0 0h6l6 8-6 8H0l6-8zm9 0h5l6 8-6 8H9l6-8z"/></svg></button><div id="tips"></div></div>
 <div id="rotate" hidden><button data-key="KeyU">↶</button><button data-key="KeyO">↷</button></div><div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
 <div id="heatHud" hidden>
+<div id="crewTalk" hidden role="status"><b></b></div><div id="heatBang" hidden aria-hidden="true"></div>
 <div id="heatIncoming" hidden role="status" lang="en"><span>⚠️</span>POLICE INCOMING</div>
 <button id="heatRoute" title="Pause et audio" aria-label="Progression vers le pont · Pause et audio" aria-keyshortcuts="Escape P">
  <span id="dest">GET TO THE BRIDGE</span>
@@ -1439,7 +1454,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
     return v;
   }
   // Rasterize horizontal sprite slices into one reusable, depth-tested pixel sprite.
-  function build(type, color, angle, hit, player,roll,dents,burnt,pitch) {
+  function build(type, color, angle, hit, player,roll,dents,burnt,pitch,passenger) {
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d'), img = ctx.createImageData(W,H);
@@ -1759,6 +1774,10 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
         if(crew){
           if(relay&&x<-7&&!roof)col=z===top-3?0x2adce1:side
           if(!roof&&ay===width&&x>=-2&&x<6)col=ink
+          if(passenger&&x>=-3&&x<=5&&y*passenger>=6&&!roof){
+            if(ay>6)continue
+            col=ink
+          }
           if(roof&&muscle&&ay>=2&&ay<=4)col=ink
           if(roof&&wagon&&(ay===width-1||x===-17||x===-8))col=ink
         }
@@ -1772,6 +1791,47 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
         if(pickup){
           for(let x=-L;x<-3;x++)for(let z=13;z<=15;z++)voxel(x,11*d,z,z===15?gleam:base)
           for(let z=14;z<=22;z++)voxel(-6,9*d,z,ink)
+        }
+      }
+      if(passenger){
+        // Build through the window opening, in the door's depth buffer.
+        const d=passenger,shoulder=pickup?25:wagon?23:21
+        const stripe=pickup?0xd593ff:wagon?0xff7734:0xffd12d
+        const jacket=pickup?0x61428a:wagon?0xaa3031:0x344163
+        const put=(x,y,z,col)=>voxel(x,d*y,z,col)
+        // Bent waist, contrasting jacket panels, forearm braced on the sill.
+        for(let z=belt+1;z<=shoulder+2;z++){
+          const lean=Math.min(1,(z-belt-1)/(shoulder-belt-2))
+          const cy=9+Math.round(8*lean)
+          for(let x=-5;x<=6;x++)for(let y=-4;y<=4;y++){
+            if(Math.abs(x)+Math.abs(y)>8)continue
+            let col=x<0||y<0?ink:jacket
+            if(y===4&&x>=1)col=tint(jacket,1.12,12)
+            if(x===4&&z<shoulder)col=stripe
+            if(z>=shoulder+1)col=x>2?stripe:0x29304a
+            put(x,cy+y,z,col)
+          }
+        }
+        for(let i=0;i<8;i++)for(let x=3;x<=7;x++)for(let y=0;y<4;y++)
+          put(x,12+y+i,belt+3+i,i===3?stripe:x===3?ink:jacket)
+        // Hood, folded fabric, eye opening, headband and trailing knot.
+        for(let h=0;h<=12;h++){
+          const w=h===12?4:h===0||h===11?5:6
+          for(let x=-w;x<=w;x++)for(let y=-w;y<=w;y++){
+            if(Math.abs(x)+Math.abs(y)>2*w-2)continue
+            let col=h===12?0x485572:x>2||y<-3?0x28314c:0x151930
+            if(h===12&&x<0&&y<2)col=0x5d6984
+            if(h>=3&&h<=7&&x<=-4&&Math.abs(y)<=5){
+              col=pickup?0x9b58df:h===7?0xc57148:0xffcf8f
+              if(h>=4&&h<=6&&Math.abs(y)>=1&&Math.abs(y)<=2)col=pickup?0xffecfc:ink
+            }
+            if(h===8||h===9)col=x<0?stripe:tint(stripe,.72)
+            put(x,18+y,shoulder+3+h,col)
+          }
+        }
+        for(let i=0;i<9;i++){
+          put(3+i,23,shoulder+11-Math.floor(i/3),stripe)
+          put(3+i,23,shoulder+10-Math.floor(i/3),tint(stripe,.65))
         }
       }
       if(pickup)for(let y=-10;y<=10;y++)voxel(-6,y,22,ink)
@@ -1838,11 +1898,11 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
     const pitch=Math.round((car.pitch||0)*16/Math.PI)%32
     const damage=car.hit?Math.min(3,1+Math.floor(car.damage)):0;
     if(car.dents&&!car.spriteId)car.spriteId=++nextId
-    const key=[pitch,car.spriteId,car.revision,car.burnt,car.type,car.color,frame,roll,damage,!!car.player].join('/');
+    const key=[pitch,car.spriteId,car.revision,car.burnt,car.type,car.color,frame,roll,damage,!!car.player,car.passenger].join('/');
     let sprite=cache.get(key);
     const a=frame*Math.PI/32, z=Math.round(car.z||0);
     if(!sprite){
-      sprite=build(car.type,car.color,a,damage,car.player,roll*Math.PI/8,car.dents,car.burnt,pitch*Math.PI/16);
+      sprite=build(car.type,car.color,a,damage,car.player,roll*Math.PI/8,car.dents,car.burnt,pitch*Math.PI/16,car.passenger);
       if(cache.size>=768) cache.delete(cache.keys().next().value);
       cache.set(key,sprite);
     }
@@ -3979,8 +4039,8 @@ window.Crew=(()=>{
  }
  // Position in the same isometric projection as the car, at the inboard window.
  function seat(s){
-  const d=s.x<0?1:-1,a=s.a??-PI/2,u=cos(a)-sin(a),v=cos(a)+sin(a)
-  return [round(.866*(u-17*d*v)),round(.5*(v+17*d*u))-(s.unit.kind==='pump'?26:23)]
+  const d=s.x<0?1:-1,a=round((s.a??-PI/2)*32/PI)*PI/32,u=cos(a)-sin(a),v=cos(a)+sin(a)
+  return [round(.866*(-4*u-18*d*v)),round(.5*(-4*v+18*d*u))-(s.unit.kind==='pump'?25:s.unit.kind==='fire'?23:21)]
  }
  function hand(f){
   return [12-15*sin(f*PI)+4*f,-9-8*sin(f*PI)+6*f]
@@ -3996,23 +4056,11 @@ window.Crew=(()=>{
   return [x+len*cos(s.angle),y+len*sin(s.angle)]
  }
  function passenger(c,s,t){
-  const {kind,color}=s.unit,fire=kind==='fire',pump=kind==='pump',d=s.x<0?1:-1
+  const {kind}=s.unit,fire=kind==='fire',pump=kind==='pump',d=s.x<0?1:-1
   const [x,y]=seat(s),kick=s.kick||0
   const a=s.angle??(d===1?.32:2.86)
-  const face=fire?d:cos(a)<0?-1:1
   c.save();c.translate(x,y)
-  // Sleeve and waist stay down inside the open window.
-  limb(c,-8*d,12,0,0,12,ink);limb(c,-8*d,11,0,0,7,color)
-  box(c,-8,-6,16,13,ink);box(c,-6,-5,12,10,pump?'#786092':'#414762')
-  box(c,-5,2,10,2,color);box(c,-10,-4,6,8,ink);box(c,-9,-3,4,4,color)
-  // Balaclava, eye slit, brows and a tied bandana.
-  c.save();c.scale(face,1);c.translate(round(-kick*2),0)
-  box(c,-8,-19,16,14,ink);box(c,-6,-21,12,18,ink)
-  box(c,-6,-19,12,5,'#414860');box(c,-4,-19,7,2,'#667087')
-  box(c,-3,-13,11,5,skin);box(c,0,-12,2,3,ink);box(c,5,-12,2,3,ink)
-  box(c,-8,-16,16,3,color);box(c,-12,-15,5,3,color);box(c,-15,-13,5,2,color)
-  if(pump){box(c,-3,-13,11,4,'#86348c');box(c,-2,-13,4,3,'#ffb3fb');box(c,4,-13,3,3,'#ffdbff')}
-  c.restore()
+  // The head and shoulders are part of the car sprite. The arms aim freely.
   if(fire){
    c.scale(d,1)
    const f=s.wind||0,follow=max(0,1-(s.unit.delay-s.cd)/.28)
@@ -4025,7 +4073,12 @@ window.Crew=(()=>{
    if(s.cd<.63)bottle(c,endX,endY,.25-.87*sin(f*PI)+.55*f,t)
    box(c,endX-3,endY-2,6,5,skin)
   }else{
-   c.rotate(a);if(cos(a)<0)c.scale(1,-1)
+   const dx=cos(a),dy=sin(a)
+   const elbow=[6*dx-5*dy,6*dy+5*dx+3]
+   for(const [w,col] of [[7,ink],[4,pump?'#8556b6':'#505e80']]){
+    limb(c,0,0,...elbow,w,col);limb(c,...elbow,14*dx,14*dy,w,col)
+   }
+   c.rotate(a);if(dx<0)c.scale(1,-1)
    c.translate(-3*kick,0)
    const len=pump?31:26
    box(c,-5,-3,24,7,ink);box(c,4,-2,13,2,metal)
@@ -4042,7 +4095,7 @@ window.Crew=(()=>{
   c.restore()
  }
  function paint(c,s,t){
-  drawCar(c,{type:s.unit.body,a:s.a??-PI/2,color:s.unit.paint,roll:0,noShadow:true})
+  drawCar(c,{type:s.unit.body,a:s.a??-PI/2,color:s.unit.paint,roll:0,noShadow:true,passenger:s.unit.kind==='arc'?0:s.x<0?1:-1})
   if(s.unit.kind==='arc'){
    c.save();c.translate(-7,-27);dish(c,s.angle??t,s.kick||0);c.restore()
   }else passenger(c,s,t)
@@ -4148,6 +4201,11 @@ class Heat{
   this.message='Choisis un emplacement';this.hintUntil=0
  }
  note(text){this.message=text;this.hintUntil=this.chaseTime+2.2}
+ speak(text,success=false){
+  if(!success&&(!this.gunner||this.chaseTime<(this.quietUntil||0)))return
+  this.speech={text,success,until:this.chaseTime+(success?1.55:1.75)}
+  this.quietUntil=this.chaseTime+3.6
+ }
  select(i){
   if(this.state!=='drive'||this.escape!==null)return
   if(i===4){
@@ -4157,6 +4215,7 @@ class Heat{
    this.prep=false;this.wave++;this.left=waves[this.wave-1].count;this.timer=0
    this.roofsLeft=this.wave===1?0:this.wave<4?1:2
    this.nextRoof=this.chaseTime+.65
+   this.speak(['ACCÉLÈRE !','DU GAZ !','ILS REVIENNENT !','TIENS BON !','FONCE AU PONT !'][this.wave-1])
    this.note(this.wave===5?'DERNIÈRE VAGUE !':'VAGUE '+this.wave+' / 5');this.tone(220,990,.38,.2)
    return
   }
@@ -4369,6 +4428,11 @@ class Heat{
   this.sound?.hit('fuel',2,c.x/110)
   this.shake=c.tank?10:6;this.flare=.14
   if(c.tank||this.chaseTime-this.lastKill<.6)this.slowmo=.28
+  if(c.hp<=0&&(c.tank||this.chaseTime-this.lastKill<.5)&&this.chaseTime>=(this.nextBang||0)){
+   const [x,y]=xy(c.x,c.y)
+   this.bang={x,y,until:this.chaseTime+.55,text:c.tank?'BOUM !':'BAM !'}
+   this.nextBang=this.chaseTime+3.2
+  }
   this.lastKill=this.chaseTime
  }
  effects(h){
@@ -4431,7 +4495,7 @@ class Heat{
    }
   }else if(s.phase==='intercept'&&s.t>=.48){
    s.phase='clear';s.t=0
-   this.stopped++;this.score+=25000;this.earn(25,s)
+   this.stopped++;this.score+=25000;this.earn(25,s);this.speak('GOOD JOB !',true)
    this.sound?.pickup('cash');this.tone(1250,95,.2,.26)
    this.note('SNIPER NEUTRALISÉ · +25 000 PTS')
   }else if((s.phase==='clear'&&s.t>.85)||(s.phase==='hit'&&s.t>.38)){
@@ -4493,7 +4557,7 @@ class Heat{
    if(c.y>23&&c.hp>0)return true
    const killed=c.hp<=0
    if(killed){this.earn(c.boss?65:c.tank?26:15,c);this.score+=c.boss?300000:c.tank?55000:30000;this.kills++}
-   else{this.life=max(0,this.life-(c.boss?65:c.tank?30:18));this.note('IMPACT ! Blindage '+this.life);this.shake=7}
+   else{this.speak('ÇA CHAUFFE !');this.life=max(0,this.life-(c.boss?65:c.tank?30:18));this.note('IMPACT ! Blindage '+this.life);this.shake=7}
    this.wreck(c)
    return false
   })
@@ -4758,6 +4822,12 @@ class Heat{
   // Keep the highest crew member below the cinematic bars.
   const convoyY=max(107+H*.055,H*.5-87-max(0,min(47,150-h*.18))/z)
   const oy=ready?H*(h<=530?.315:portrait?.35:.37):convoyY*(1-pan)+(H*.5-15)*pan
+  this.speakerX=(ox-(this.gunner?34:0))*w/W
+  this.speakerY=(oy-48)*h/H
+  if(this.bang){
+   this.bang.sx=(ox+this.bang.x+52)*w/W
+   this.bang.sy=(oy+this.bang.y+18)*h/H
+  }
   this.entryY=min((ox+94)/.866,2*(H-oy+88))
   for(const g of this.gains){
    g.sx=max(42,min(w-42,(g.x+ox)*z))
@@ -5615,6 +5685,27 @@ function moneyHud(){
   el.style.opacity=Math.min(1,(1.15-t)*4)
  })
 }
+const balloon=$('#crewTalk'),bang=$('#heatBang')
+function comicHud(){
+ const line=g.speech,hit=g.bang
+ const clear=g.prep||g.escape!==null||g.aiming
+ balloon.hidden=clear||!line||line.until<=g.chaseTime
+ if(!balloon.hidden){
+  if(balloon.line!==line){
+   balloon.line=line
+   balloon.classList.toggle('praise',line.success)
+   balloon.firstChild.textContent=line.text
+  }
+  balloon.style.left=g.speakerX+'px'
+  balloon.style.top=g.speakerY+'px'
+ }
+ bang.hidden=clear||!hit||hit.until<=g.chaseTime||!balloon.hidden
+ if(!bang.hidden){
+  if(bang.hit!==hit){bang.hit=hit;bang.textContent=hit.text}
+  bang.style.left=Math.max(55,Math.min(innerWidth-55,hit.sx))+'px'
+  bang.style.top=Math.min(innerHeight*.76,hit.sy)+'px'
+ }
+}
 function heatHud(){
  const ready=g.state==='ready',end=g.state==='done',driving=g.state==='drive'
  for(const id of ['speed','dial','rank','raceInfo','racePop','raceSOS','touch','rotate','towerCallout','rbWarn'])$('#'+id).hidden=true
@@ -5624,7 +5715,7 @@ function heatHud(){
  $('#heatHud').hidden=!driving
  $('#heatHud').classList.toggle('chasing',driving&&!g.prep)
  if(driving){
-  syncSites();routeHud()
+  syncSites();routeHud();comicHud()
   $('#heatIncoming').hidden=!g.incoming
   moneyHud()
   const built=g.sites.filter(s=>s.level).length
