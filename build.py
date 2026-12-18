@@ -53,6 +53,7 @@ pocket = pocket.replace('<aside>', '<aside><a href="#arcade">‹ ARCADE</a>').re
 s = head+'<body>'+template('club','<style>'+club.split('<script src=',1)[0])
 s += template('arcade',Path('arcade.html').read_text(encoding='utf-8'))+template('foot',Path('foot.html').read_text(encoding='utf-8'))
 s += template('sky',Path('sky.html').read_text(encoding='utf-8'))
+s += template('raid',Path('raid.html').read_text(encoding='utf-8'))
 s += template('pocket','<style>'+pocket)
 for f in ['press-start-2p', 'barlow-condensed']:
     name = f + '.woff2'
@@ -60,8 +61,8 @@ for f in ['press-start-2p', 'barlow-condensed']:
 s += script('router')+script('cars')+script('audio')
 for f in ['city','pursuit','damage','physics','fx','salon','crew','heat','heat-radio','play']:
     s += script(f,'club')
-s += ply_renderer()+script('aircraft')+script('lagoon')+script('glide')
-for f in ['arcade','foot','pocket','sky']:
+s += ply_renderer()+script('aircraft')+script('lagoon')+script('glide')+script('robots')
+for f in ['arcade','foot','pocket','sky','raid']:
     s += script(f,f)
 s += '</body></html>'
 # Keep unrelated files from the workspace out of the public release.

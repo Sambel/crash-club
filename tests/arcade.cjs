@@ -16,9 +16,9 @@ async function run() {
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()) })
     await page.goto(entry)
     await page.waitForSelector('#library .box')
-    assert.equal(await page.locator('#library .box').count(), 6)
+    assert.equal(await page.locator('#library .box').count(), 7)
 
-    for (const route of ['sky', 'foot', 'heat', 'miami', 'salon', 'pocket', 'tokyo', 'times', 'highway']) {
+    for (const route of ['sky', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway']) {
       if (route === 'sky') await page.click('#play')
       else await page.goto(entry + '#' + route)
       if (route === 'sky') {
@@ -35,6 +35,28 @@ async function run() {
         await page.click('#pause')
         await page.click('#resume')
         await page.click('#bar a')
+      } else if (route === 'raid') {
+        await page.click('#go')
+        await page.waitForSelector('#hud:not([hidden])', { state: 'attached' })
+        assert.match(await page.textContent('#floor'), /ÉTAGE 1/)
+        await page.keyboard.down('KeyW')
+        await page.waitForTimeout(300)
+        await page.keyboard.up('KeyW')
+        await page.keyboard.down('Space')
+        await page.waitForTimeout(400)
+        await page.keyboard.up('Space')
+        assert.notEqual(await page.textContent('#score'), null)
+        await page.keyboard.press('ShiftLeft')
+        // Échap libère le pointeur verrouillé et met la partie en pause.
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#report:not([hidden])')
+        assert.equal(await page.textContent('#report h2'), 'PAUSE')
+        await page.click('#again')
+        await page.waitForSelector('#report', { state: 'hidden' })
+        await page.waitForTimeout(400)
+        await page.keyboard.press('Escape')
+        await page.waitForSelector('#report:not([hidden])')
+        await page.click('#report a')
       } else if (route === 'pocket') {
         await page.click('#go')
         await page.waitForSelector('#hud:not([hidden])', { state: 'attached' })

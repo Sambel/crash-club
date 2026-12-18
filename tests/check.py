@@ -17,7 +17,7 @@ def require(condition, message):
 
 
 def verify(html):
-    for screen in ['arcade', 'sky', 'foot', 'club', 'pocket']:
+    for screen in ['arcade', 'sky', 'foot', 'club', 'pocket', 'raid']:
         require(html.count(f'<template id="tpl-{screen}">') == 1, screen)
     for marker in ('/*BANK*/{}', '<!-- BUILD_CSP -->', '<script src=', 'Derniere-Sortie.mp3'):
         require(marker not in html, f'Ressource non assemblée : {marker}')
@@ -31,10 +31,66 @@ def verify(html):
             require(f"'sha256-{digest}'" in policy[1], f'Empreinte {tag} incorrecte')
 
 
+def raid_levels():
+    """Chaque étage de Robo Raid doit être jouable de bout en bout.
+
+    Le joueur part de P, doit pouvoir ramasser la carte (posée, ou lâchée par le gardien)
+    sans franchir la porte à carte K, puis atteindre l'ascenseur E en passant par K.
+    Les portes doivent être encadrées par deux murs, et toute entité doit être accessible.
+    """
+    source = (ROOT / 'raid.js').read_text(encoding='utf-8')
+    walls = set('#=%&@|')
+    levels = re.findall(r"\{name:'([^']+)',par:(\d+),map:\[(.*?)\]\}", source, re.S)
+    require(len(levels) == 3, 'Robo Raid : trois étages attendus')
+    for name, par, block in levels:
+        rows = re.findall(r"'([^']*)'", block)
+        width = len(rows[0])
+        require(all(len(r) == width for r in rows), f'{name} : lignes de longueurs différentes')
+        require(all(c in walls for c in rows[0] + rows[-1]) and all(r[0] in walls and r[-1] in walls for r in rows),
+                f'{name} : la carte doit être fermée par des murs')
+        cells = {(x, y): ch for y, r in enumerate(rows) for x, ch in enumerate(r)}
+        require(sum(ch == 'P' for ch in cells.values()) == 1, f'{name} : un seul départ')
+        require(sum(ch == 'K' for ch in cells.values()) == 1, f'{name} : une seule porte à carte')
+        require('E' in cells.values(), f'{name} : ascenseur absent')
+        holder = 'c' if 'c' in cells.values() else 'G'
+        require(sum(ch == holder for ch in cells.values()) == 1, f'{name} : une seule carte')
+        for (x, y), ch in cells.items():
+            if ch in 'DK':
+                horizontal = cells[(x - 1, y)] in walls and cells[(x + 1, y)] in walls
+                vertical = cells[(x, y - 1)] in walls and cells[(x, y + 1)] in walls
+                require(horizontal or vertical, f'{name} : porte {x},{y} mal encadrée')
+
+        def reach(through_key):
+            start = next(k for k, ch in cells.items() if ch == 'P')
+            seen, todo = {start}, [start]
+            while todo:
+                x, y = todo.pop()
+                for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    ch = cells.get(n, '#')
+                    if n in seen or ch in walls or ch in 'bx' or (ch == 'K' and not through_key):
+                        continue
+                    seen.add(n)
+                    todo.append(n)
+            return seen
+
+        before, after = reach(False), reach(True)
+        require(any(cells[k] == holder for k in before), f'{name} : carte inaccessible avant la porte K')
+        require(not any(cells[k] == 'E' for k in before), f'{name} : ascenseur atteignable sans carte')
+        require(any(cells[k] == 'E' for k in after), f'{name} : ascenseur inaccessible')
+        for k, ch in cells.items():
+            if ch in 'dwmGhcsv':
+                require(k in after, f'{name} : {ch} en {k} inaccessible')
+            if ch in 'bx':
+                require(any(n in after for n in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1))),
+                        f'{name} : obstacle {k} isolé')
+
+
+raid_levels()
+
 with tempfile.TemporaryDirectory() as temp:
     target = Path(temp)
     for pattern in ('*.js', '*.woff2', '*LICENSE.txt', '*.mp3', 'build*.py',
-                    'shell.html', 'arcade.html', 'foot.html', 'sky.html', 'pocket.html'):
+                    'shell.html', 'arcade.html', 'foot.html', 'sky.html', 'pocket.html', 'raid.html'):
         for file in ROOT.glob(pattern):
             shutil.copyfile(file, target / file.name)
     for folder in ('vendor', 'sounds'):
@@ -48,4 +104,4 @@ with tempfile.TemporaryDirectory() as temp:
     verify((target / 'inline.html').read_text(encoding='utf-8'))
     pocket = (target / 'Pocket-GP.html').read_text(encoding='utf-8')
     require('<script src=' not in pocket and 'data:audio/mpeg;base64,' in pocket, 'Pocket GP incomplet')
-print('OK — assemblage reproductible, variantes hors ligne et empreintes CSP')
+print('OK — assemblage reproductible, variantes hors ligne, empreintes CSP et étages de Robo Raid')
