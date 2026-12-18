@@ -3,7 +3,7 @@
   "private": true,
   "description": "Tests facultatifs du jeu assemblé dans Chrome",
   "scripts": {
-    "test": "node tests/arcade.cjs"
+    "test": "node tests/arcade.cjs && node tests/raid.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

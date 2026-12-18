@@ -45,7 +45,7 @@ async function run() {
         await page.keyboard.down('Space')
         await page.waitForTimeout(400)
         await page.keyboard.up('Space')
-        assert.notEqual(await page.textContent('#score'), null)
+        assert.ok(await page.evaluate(() => parseFloat(document.querySelector('#heat i').style.width) > 0), 'le tir doit chauffer l’arme')
         await page.keyboard.press('ShiftLeft')
         // Échap libère le pointeur verrouillé et met la partie en pause.
         await page.keyboard.press('Escape')

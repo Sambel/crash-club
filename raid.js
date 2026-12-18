@@ -373,10 +373,14 @@ function drawSprites(dx,dy){
     if(!px)continue
     const glow=s.emi[i]
     buf[y*W+x]=white?0xfffcfcff:shade(px,glow?gk:kk)
-    if(near&&abs(y-ay)<=R&&e.dying<0&&!e.pick&&e.kind!=='crate'){
-     const d2=(x-ax)**2+(y-ay)**2
-     if(d2===0)aim={e,crit:!!glow,d2:0,exact:true}
-     else if(!aim.exact&&d2<=aim.d2)aim={e,crit:!!glow,d2,exact:false}
+    // Le sprite le plus proche sous le viseur gagne. Cibles : robots vivants et barils ;
+    // une caisse ou un robot en train d'exploser arrête le tir (cible nulle) ; les bonus
+    // flottants ne bloquent rien.
+    if(near&&abs(y-ay)<=R&&!e.pick){
+     const t=e.robot?(e.dying<0?e:null):e.kind==='barrel'?e:null
+     const d2=(x-ax)**2+(y-ay)**2,crit=!!glow&&!!t
+     if(d2===0)aim={e:t,crit,d2:0,exact:true}
+     else if(!aim.exact&&d2<=aim.d2)aim={e:t,crit,d2,exact:false}
     }
    }
   }
@@ -439,6 +443,7 @@ function overlay(){
 // ---------- Simulation ----------
 const keys=new Set(),stick={x:0,y:0,id:null,ox:0,oy:0},look={id:null,x:0}
 let fireHeld=false,turnDelta=0,padOld=[]
+const padIn={str:0,fwd:0,turn:0,fire:false,dash:false}
 function los(ax,ay,bx,by){
  const d=hypot(bx-ax,by-ay),n=ceil(d/.18)
  for(let i=1;i<n;i++){const t=i/n;if(solidAt(ax+(bx-ax)*t,ay+(by-ay)*t))return false}
@@ -508,7 +513,7 @@ function kill(e){
  burst(e.x,e.y,e.z+.4,big?90:30,palette(e),big?5:3.4,big?.09:.065,false,big?2.4:1.6)
  burst(e.x,e.y,e.z+.4,big?30:10,[abgr(P.gold),abgr(P.white),abgr(P.pink)],big?4:2.6,.05,true,.5)
  sfx.boom(big?1.4:.7);shake=max(shake,big?1:.45);flash=max(flash,big?.9:.25)
- ents.splice(ents.indexOf(e),1)
+ const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)
  if(big){
   bossOn=false;$('#boss').hidden=true
   ents.push({kind:'card',pick:true,x:e.x,y:e.y,z:0,spin:0})
@@ -517,16 +522,21 @@ function kill(e){
 }
 function explode(b){
  if(b.gone)return
- b.gone=true;ents.splice(ents.indexOf(b),1);blockers.delete(floor(b.y)*cols+floor(b.x))
+ const i=ents.indexOf(b);if(i<0)return
+ b.gone=true;ents.splice(i,1);blockers.delete(floor(b.y)*cols+floor(b.x))
  burst(b.x,b.y,.3,40,[abgr(P.red),abgr(P.orange),abgr(P.gold),abgr(P.ink)],4,.07,false,1.3)
  burst(b.x,b.y,.4,18,[abgr(P.white),abgr(P.gold)],3,.06,true,.45)
  sfx.boom(1);shake=max(shake,.8);flash=max(flash,.4)
  for(const e of [...ents]){
   const d=hypot(e.x-b.x,e.y-b.y)
-  if(d<1.9&&e!==b){if(e.kind==='barrel')setTimeout(()=>explode(e),120);else if(e.robot)damage(e,6,false,false)}
+  if(d<1.9&&e!==b){if(e.kind==='barrel')e.fuse??=.12;else if(e.robot)damage(e,6,false,false)}
  }
  const d=hypot(p.x-b.x,p.y-b.y)
  if(d<1.6)hurtPlayer(round(30*(1-d/1.8)),b.x,b.y)
+}
+// Drones sortant des bouches d'aération, sauf de celles à moins de 3 cases du joueur.
+function ventDrones(n){
+ for(const v of vents.filter(v=>hypot(v.x-p.x,v.y-p.y)>=3).slice(0,n))ents.push(Object.assign(robot('drone',v.x,v.y),{awake:true}))
 }
 function wake(e){
  if(!e.robot||e.awake)return
@@ -567,7 +577,7 @@ function updateRobot(e,dt){
   moveTo(e,goal,2.3,dt)
  }else if(e.kind==='guardian'){
   const angry=e.hp<e.max*.5,fury=e.hp<e.max*.25
-  if(angry&&e.phase===0){e.phase=1;tell('RENFORTS !',1.5);for(const v of vents.slice(0,2))ents.push(Object.assign(robot('drone',v.x,v.y),{awake:true}))}
+  if(angry&&e.phase===0){e.phase=1;tell('RENFORTS !',1.5);ventDrones(2)}
   if(e.state==='aim'){e.t-=dt;if(e.t<=0){
    const n=fury?7:5
    for(let i=0;i<n;i++)fire(e,4.2,10,P.orange,.12,(i-(n-1)/2)*.16)
@@ -647,15 +657,8 @@ function step(dt){
  if(keys.has('ArrowLeft'))turn--
  if(keys.has('ArrowRight'))turn++
  fwd-=stick.y;str+=stick.x
- const pad=[...(navigator.getGamepads?.()||[])].find(Boolean)
- let padFire=false,padDash=false
- if(pad){
-  const dz=v=>abs(v)<.18?0:v
-  str+=dz(pad.axes[0]);fwd-=dz(pad.axes[1]);turn+=dz(pad.axes[2]??0)*1.2
-  padFire=pad.buttons[7]?.pressed||pad.buttons[0]?.pressed;padDash=pad.buttons[6]?.pressed||pad.buttons[1]?.pressed
-  if(pad.buttons[9]?.pressed&&!padOld[9])pause()
-  padOld=pad.buttons.map(b=>b.pressed)
- }
+ str+=padIn.str;fwd+=padIn.fwd;turn+=padIn.turn
+ const padFire=padIn.fire,padDash=padIn.dash
  p.a+=turn*2.6*dt+turnDelta;turnDelta=0
  const len=hypot(fwd,str)
  if(len>1){fwd/=len;str/=len}
@@ -689,10 +692,13 @@ function step(dt){
     else{
      p.card=true;$('#card').hidden=false;tell('CARTE D’ACCÈS',1.4)
      if(vents.length&&L!==LEVELS[2]){alarm=true;sfx.alarm();setTimeout(()=>tell('ALARME ! FILE À L’ASCENSEUR',2),900)
-      for(const v of vents)ents.push(Object.assign(robot('drone',v.x,v.y),{awake:true}))}
+      ventDrones(vents.length)}
     }
    }
-  }else if(e.flash>0)e.flash-=dt
+  }else{
+   if(e.flash>0)e.flash-=dt
+   if(e.fuse!==undefined&&(e.fuse-=dt)<=0)explode(e)
+  }
  }
  for(const s of shots){
   s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt
@@ -749,7 +755,7 @@ function finish(kind){
   $('#report p').innerHTML=`Temps ${t} s (objectif ${L.par} s) · Précision ${round(acc*100)} % · Dégâts subis ${p.taken}<br>Bonus ${bonus} · Score <b>${num(score)}</b>`
   $('#again').textContent=last?'REJOUER':'ÉTAGE SUIVANT'
   $('#again').onclick=()=>last?begin(0):begin(level+1,true)
-  if(last)record()
+  record()
  }else{
   $('#report h2').textContent='HORS SERVICE'
   $('#stars').innerHTML=''
@@ -764,7 +770,11 @@ function record(){
   $('#best').textContent='RECORD · '+num(best)}
 }
 let pausedAt=0
+// Capture de la souris. Si le navigateur la refuse deux fois de suite (cadre qui l'interdit),
+// le clic redevient un tir direct et la visée se fait en glissant.
+let lockMisses=0
 function lockPointer(){if(!touch&&document.pointerLockElement!==view)view.requestPointerLock?.()?.catch?.(()=>{})}
+document.addEventListener('pointerlockerror',()=>lockMisses++)
 function pause(){
  if(state==='paused'){
   state='live';$('#report').hidden=$('#back').hidden=true;$('#hud').hidden=$('#pause').hidden=false
@@ -780,7 +790,7 @@ function pause(){
  $('#again').textContent='REPRENDRE';$('#again').onclick=pause
 }
 function toTitle(){
- state='title';load(0);score=0
+ record();state='title';load(0);score=0
  $('#report').hidden=$('#hud').hidden=$('#pause').hidden=true;$('#opening').hidden=$('#back').hidden=false
 }
 $('#menu').onclick=toTitle
@@ -807,7 +817,10 @@ addEventListener('blur',()=>{keys.clear();if(state==='live')pause()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='live')pause()})
 // Le navigateur libère le pointeur sur Échap sans transmettre la touche : on met en pause,
 // sinon le joueur ne pourrait plus atteindre les boutons.
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==view&&state==='live'&&!touch)pause()})
+document.addEventListener('pointerlockchange',()=>{
+ if(document.pointerLockElement===view)lockMisses=0
+ else if(state==='live'&&!touch)pause()
+})
 // Souris : viseur verrouillé quand le navigateur l'autorise, sinon glisser pour tourner.
 let drag=null
 view.addEventListener('pointerdown',e=>{
@@ -817,7 +830,7 @@ view.addEventListener('pointerdown',e=>{
   else if(look.id===null){look.id=e.pointerId;look.x=e.clientX}
   view.setPointerCapture(e.pointerId);return
  }
- lockPointer()
+ if(!touch&&document.pointerLockElement!==view&&lockMisses<2&&view.requestPointerLock){lockPointer();return}
  drag=e.clientX;fireHeld=true
 })
 view.addEventListener('pointermove',e=>{
@@ -832,18 +845,32 @@ view.addEventListener('pointermove',e=>{
 const release=e=>{
  if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;$('#stick').hidden=true;$('#stick i').style.translate=''}
  else if(e.pointerId===look.id)look.id=null
- else{fireHeld=false;drag=null}
+ else if(e.pointerType!=='touch'){fireHeld=false;drag=null}
 }
 view.addEventListener('pointerup',release);view.addEventListener('pointercancel',release)
 const holdBtn=(el,on,off)=>{el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);on()};el.onpointerup=el.onpointercancel=off}
 holdBtn($('#fire'),()=>{fireHeld=true},()=>{fireHeld=false})
 holdBtn($('#dash'),()=>keys.add('Dash'),()=>{})
 
+// Manette, lue à chaque image quel que soit l'état : Start met en pause ou reprend ;
+// A ou Start lance la partie depuis le titre et valide le bilan (étage suivant, réessayer).
+function readPad(){
+ const pad=[...(navigator.getGamepads?.()||[])].find(Boolean)
+ if(!pad){padIn.str=padIn.fwd=padIn.turn=0;padIn.fire=padIn.dash=false;padOld=[];return}
+ const dz=v=>abs(v)<.18?0:v,b=i=>!!pad.buttons[i]?.pressed,edge=i=>b(i)&&!padOld[i]
+ padIn.str=dz(pad.axes[0]??0);padIn.fwd=-dz(pad.axes[1]??0);padIn.turn=dz(pad.axes[2]??0)*1.2
+ padIn.fire=b(7)||b(0);padIn.dash=b(6)||b(1)
+ if(edge(9)&&(state==='live'||state==='paused'))pause()
+ else if(edge(0)||edge(9)){if(state==='title')begin(0);else if(state!=='live')$('#again').click()}
+ padOld=pad.buttons.map(x=>x.pressed)
+}
+
 // ---------- Boucle ----------
 load(0)
 let last=performance.now()
 function frame(now){
  const dt=min(.05,(now-last)/1000);last=now
+ readPad()
  if(state==='live'||state==='title')step(dt)
  render()
  requestAnimationFrame(frame)

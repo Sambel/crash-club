@@ -61,7 +61,7 @@ Sous Windows, remplacer `.venv/bin/python` par `.venv\Scripts\python.exe`. Aprè
 ## Tests
 
 - `python3 tests/check.py` reconstruit dans un dossier temporaire, compare le résultat à index.html et vérifie les modèles, les empreintes CSP et les sorties locales. Il contrôle aussi que chaque étage de Robo Raid peut être terminé.
-- Pour les tests de navigation, installer **Node.js 20+** et **Google Chrome**, puis exécuter `npm ci --ignore-scripts` et `npm test`. Le test ouvre le fichier local, lance les sept jeux, passe par les quatre cartes de crash, revient au menu et détecte les erreurs de console et requêtes HTTP inattendues.
+- Pour les tests de navigation, installer **Node.js 20+** et **Google Chrome**, puis exécuter `npm ci --ignore-scripts` et `npm test`. Le test ouvre le fichier local, lance les sept jeux, passe par les quatre cartes de crash, revient au menu et détecte les erreurs de console et requêtes HTTP inattendues. `tests/raid.cjs` vérifie ensuite le comportement de Robo Raid sur des étages d’essai : destruction d’un robot, caisse qui protège, baril, chaleur et surchauffe, enchaînement des étages et record, défaite, manette simulée et tactile à plusieurs doigts.
 - Pour les sensations de jeu, tester manuellement sur ordinateur et tactile. Vérifier le son après le premier geste, la pause et la reprise, les commandes en portrait et paysage et le retour à l’arcade. Une manette physique demande un essai dédié.
 
 Si une modification semble absente, vérifier le dossier courant, reconstruire et ouvrir le bon index. Si la console mentionne une empreinte invalide, reconstruire depuis les sources en UTF-8. Si le test navigateur ne trouve pas Chrome, vérifier son installation locale.
