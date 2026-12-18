@@ -4516,6 +4516,9 @@ class Heat{
   const t=this.chaseTime
   ctx.save()
   ctx.transform(.866,.5,-.866,.5,0,0)
+  // Keep the marker centered on the entry lane and clear of the rear crew.
+  ctx.translate(0,110)
+  ctx.scale(.86,.76)
   ctx.fillStyle='rgba(237,0,33,'+(.55+.08*sin(t*5))+')'
   ctx.fillRect(-97,348,194,228)
   for(const x of [-101,94]){
