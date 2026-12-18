@@ -416,6 +416,21 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
  #armCards canvas{width:90px}
  #armCards .effect{font-size:13px}
 }
+/* The streaming waveform needs a nonzero canvas even between pauses. */
+#modal[hidden]:has(.radioDock iframe){display:grid!important;visibility:hidden;pointer-events:none}
+#heatRadio{width:min(310px,80vw);font:16px/1.1 bar}
+#heatRadio>div:first-child{display:flex;gap:4px}
+#heatRadio button{flex:1 0 auto;height:36px;font:inherit;padding:0 6px}
+#heatRadio button[aria-pressed=true]{color:#11142c;background:#48f5d6}
+#heatRadio output{display:block;color:#ffdd55;margin:9px 0 4px;overflow-wrap:anywhere}
+.radioDock iframe{display:block;border:none;width:100%;height:100px;border-radius:6px}
+#modal:has(#heatRadio:not([hidden])) section{touch-action:pan-y;max-width:96vw;max-height:95dvh}
+#modal.paused:has(#heatRadio:not([hidden])) #credits{display:none}
+@media(max-height:540px){
+ #modal.paused:has(#heatRadio:not([hidden])) section{gap:9px;padding:10px;grid-template-columns:1fr 1fr}
+ #modal.paused:has(#heatRadio:not([hidden])) #summary{display:none}
+ #heatRadio{grid-area:1/2/4/3;width:min(295px,46vw);font-size:14px}
+}
 </style>
 <main><canvas></canvas><div id="shade"></div><div id="raceInfo" hidden></div><div id="racePop" hidden></div><button id="raceSOS" hidden></button><div id="payouts"></div><div id="brand"></div>
 <div id="speed" hidden></div>
@@ -457,7 +472,10 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 <dialog id="armory" aria-labelledby="armTitle">
 <div id="armTitle"></div><div id="armCash"></div><div id="armCards"></div>
 <button id="armClose">✕　Retour sans achat</button>
-</dialog><div id="modal" hidden><section class="panel"><h1></h1><div id="summary"></div><button id="resume" class="primary"></button><div id="record">RECORD · <span id="best"></span></div><div id="credits">Sons adaptés de <a href="https://soundbible.com/1757-Car-Brake-Crash.html" target="_blank">Car Brake Crash · Cam Martinez</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank">CC BY 3.0</a>) · Sons CC0 de Spring Spring, Brian MacIntosh et Till Behrend · Cri de NeoPhyTe (domaine public)</div></section></div></main>
+</dialog><div id="modal" hidden><section class="panel"><h1></h1><div id="summary"></div><div id="heatRadio" hidden>
+<div><button value="film">♫ BO de Heat</button><button value="club">Arcade</button><button value="local">Mon fichier</button></div>
+<input type="file" accept="audio/*" hidden><output></output><div class="radioDock"></div>
+</div><button id="resume" class="primary"></button><div id="record">RECORD · <span id="best"></span></div><div id="credits">Sons adaptés de <a href="https://soundbible.com/1757-Car-Brake-Crash.html" target="_blank">Car Brake Crash · Cam Martinez</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank">CC BY 3.0</a>) · Sons CC0 de Spring Spring, Brian MacIntosh et Till Behrend · Cri de NeoPhyTe (domaine public)</div></section></div></main>
 <script>
 // Fixed isometric scenery, baked once per distinct map architecture.
 window.MAPS = {
@@ -5176,6 +5194,154 @@ window.Heat=Heat
 })()
 
 </script><script>
+// HEAT radio. SoundCloud handles availability, playback and preview lengths.
+// Only the game's own score is bundled. Local audio never leaves the device.
+function heatRadio(onChange){
+ const panel=document.querySelector('#heatRadio'),status=panel.querySelector('output')
+ const file=panel.querySelector('input'),dock=panel.querySelector('.radioDock')
+ const buttons=panel.querySelectorAll('button')
+ const list=[
+  {id:301924132,name:'New Dawn Fades'},
+  {id:1974852723,name:'God Moving over the Face of the Waters (Heat Mix)'}
+ ]
+ let mode='film',session,stage=-1,running=false,active=false,player,api
+ let local,filename,canPreview=false
+ function audible(on){
+  if(active===on)return
+  active=on
+  onChange()
+ }
+ function describe(){
+  status.textContent=mode==='local'?filename:mode==='club'?'Crash Club · Dernière sortie':
+   player?.error?'SoundCloud indisponible · Musique du jeu':
+   'Moby · '+list[Math.max(0,stage)].name+(player?.preview?' · Extrait':'')
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.value===mode)))
+ }
+ function stop(){
+  local?.pause()
+  if(player){
+   clearTimeout(player.stall)
+   player.widget?.pause()
+  }
+  audible(false)
+ }
+ function dispose(){
+  stop()
+  player=null
+  dock.replaceChildren()
+ }
+ function loadAPI(){
+  if(window.SC?.Widget)return Promise.resolve(window.SC)
+  if(!api)api=new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src='https://w.soundcloud.com/player/api.js'
+   script.onload=()=>window.SC?.Widget?resolve(window.SC):reject()
+   script.onerror=reject
+   document.head.append(script)
+  })
+  return api
+ }
+ function play(){
+  if(!running)return
+  if(mode==='local'&&local){
+   audible(true)
+   local.play().catch(()=>{if(mode==='local'&&running)choose('club')})
+  }else if(mode==='film'&&player?.ready&&!player.ended&&!player.error){
+   player.widget.setVolume(53)
+   player.widget.play()
+  }
+ }
+ function tune(){
+  dispose()
+  const p=player={},song=list[stage]
+  const fail=()=>{
+   if(player!==p)return
+   p.error=true;api=null
+   stop();dock.replaceChildren();describe()
+  }
+  describe()
+  loadAPI().then(sc=>{
+   if(player!==p)return
+   const frame=document.createElement('iframe')
+   frame.allow='autoplay; encrypted-media'
+   frame.title='Moby · '+song.name
+   frame.src='https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/'+song.id+'&show_artwork=false&visual=false&sharing=false&color=%23ff6233'
+   dock.append(frame)
+   const w=p.widget=sc.Widget(frame),ev=sc.Widget.Events
+   w.bind(ev.READY,()=>{
+    if(player!==p)return
+    p.ready=true
+    w.getCurrentSound(song=>{
+     if(player!==p)return
+     if(song?.policy==='BLOCK'){fail();return}
+     p.preview=song?.policy==='SNIP'
+     describe()
+    })
+    play()
+   })
+   w.bind(ev.ERROR,fail)
+   // PLAY can fire before buffering or when the browser blocks playback.
+   // Keep the built-in music until the stream actually advances.
+   w.bind(ev.PLAY_PROGRESS,event=>{
+    if(player!==p||event.currentPosition<=0)return
+    if(!running&&canPreview)return
+    if(!running||p.ended||p.error){w.pause();return}
+    audible(true)
+    clearTimeout(p.stall)
+    p.stall=setTimeout(()=>{if(player===p)audible(false)},2600)
+   })
+   w.bind(ev.PAUSE,()=>{if(player===p)audible(false)})
+   w.bind(ev.FINISH,()=>{
+    if(player!==p)return
+    p.ended=true
+    audible(false)
+    status.textContent='Fin du morceau · Musique du jeu'
+   })
+  }).catch(fail)
+ }
+ function choose(value){
+  if(value===mode&&!(value==='film'&&(player?.error||player?.ended)))return
+  dispose();mode=value
+  if(mode==='film'&&stage>=0)tune()
+  else describe()
+ }
+ buttons.forEach(b=>b.onclick=()=>b.value==='local'?file.click():choose(b.value))
+ file.onchange=()=>{
+  const song=file.files[0]
+  if(!song)return
+  if(local){local.pause();URL.revokeObjectURL(local.src)}
+  filename=song.name
+  const audio=local=new Audio(URL.createObjectURL(song))
+  audio.loop=true;audio.volume=.58
+  audio.onplaying=()=>{if(audio===local&&mode==='local'&&running)audible(true);else audio.pause()}
+  audio.onerror=()=>{
+   if(local!==audio)return
+   choose('club')
+   status.textContent='Fichier illisible · Musique du jeu'
+  }
+  file.value='';choose('local');describe()
+ }
+ function sync(game,enabled,paused){
+  const live=game.map==='heat'&&game.state==='drive'
+  const cue=live?(game.wave===5?1:0):-1
+  if(canPreview&&(!enabled||document.hidden))stop()
+  canPreview=live&&enabled&&paused&&!document.hidden
+  const run=live&&enabled&&!paused&&!document.hidden
+  if(session===game&&stage===cue&&running===run)return
+  panel.hidden=!live
+  const changed=session!==game||cue!==stage
+  if(session!==game&&local)local.currentTime=0
+  session=game;stage=cue;running=run
+  if(changed&&mode==='film'){
+   if(live)tune()
+   else dispose()
+  }else if(run)play()
+  else stop()
+ }
+ return {sync,get active(){return active}}
+}
+
+</script><script>
 (()=>{
 const $=s=>document.querySelector(s), canvas=$('canvas'),ctx=canvas.getContext('2d')
 const mapCache={}
@@ -5233,6 +5399,8 @@ function savedVehicle(){
  return selectedMap==='heat'?'vault':'sport'
 }
 selectedVehicle=savedVehicle()
+const radio=heatRadio(()=>syncMobileMusic())
+function syncRadio(){radio.sync(g,musicOn&&!muted,paused)}
 const touchAudio=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
 let mobileTrack,trackSession,startingTrack=false,mediaFailed=false
 function ensureAudio(){
@@ -5253,7 +5421,7 @@ function mobileMusicActive(){
 // available for effects and as a fallback if the browser rejects the MP3.
 function syncMobileMusic(){
  if(!touchAudio||!samples.midnight)return
- const playing=!muted&&musicOn&&!paused&&!document.hidden&&mobileMusicActive()
+ const playing=!radio.active&&!muted&&musicOn&&!paused&&!document.hidden&&mobileMusicActive()
  if(!playing){
   if(mobileTrack&&!mobileTrack.paused)mobileTrack.pause()
   return
@@ -5285,6 +5453,7 @@ function resumeMobileAudio(){
 }
 document.addEventListener('touchend',resumeMobileAudio,{passive:true,capture:true})
 document.addEventListener('visibilitychange',()=>{
+ syncRadio()
  if(!touchAudio||!ac)return
  if(!document.hidden){resumeMobileAudio();return}
  // Animation frames can stop before the mixer gets a chance to fade out.
@@ -5484,7 +5653,7 @@ function reset(){payouts=[];$('#payouts').replaceChildren();rankFx.replaceChildr
 reset()
 function action(){
  runAction()
- syncMobileMusic()
+ syncRadio();syncMobileMusic()
 }
 function runAction(){
  ensureAudio()
@@ -5510,11 +5679,11 @@ function runAction(){
 }
 function pause(){
  if(g.state==='done')return
- paused=!paused;syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
+ paused=!paused;syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
 }
 $('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=$('#heatRoute').onclick=pause
 let musicOn=true
-$('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn));syncMobileMusic()}
+$('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn));syncRadio();syncMobileMusic()}
 let drag
 canvas.onpointerdown=e=>{
  if(g.map==='salon'||!g.airborne)return
@@ -5527,9 +5696,9 @@ canvas.onpointermove=e=>{
  g.player.tilt=drag.b+(drag.y-e.clientY)*.028
 }
 canvas.onlostpointercapture=()=>drag=null
-$('#sound').onclick=()=>{muted=!muted;$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted));syncMobileMusic()}
+$('#sound').onclick=()=>{muted=!muted;$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted));syncRadio();syncMobileMusic()}
 onkeydown=e=>{
- if(arm.open||e.target.closest?.('.siteBtn,#heatRoute,#modal aside button')&&['Space','Enter'].includes(e.code))return
+ if(arm.open||e.target.closest?.('.siteBtn,#heatRoute,#modal aside button,#heatRadio button')&&['Space','Enter'].includes(e.code))return
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape','KeyR','KeyP'].includes(e.code))e.preventDefault()
  if(e.repeat)return
  if(g.map==='heat'&&g.state==='drive'&&!paused&&e.code==='KeyD'){g.sendDrone();return}
@@ -5729,7 +5898,7 @@ function impact({x,y,z,power:p,kind}){
  }
 }
 const arm=$('#armory'),shop=Array.from(document.querySelectorAll('#heatShop button'))
-shop.forEach((b,i)=>b.onclick=()=>{if(!paused&&g.map==='heat')g.select(i+2)})
+shop.forEach((b,i)=>b.onclick=()=>{if(!paused&&g.map==='heat'){g.select(i+2);syncRadio()}})
 $('#armClose').onclick=()=>arm.close()
 arm.onclick=e=>{if(e.target===arm)arm.close()}
 function openArmory(site){
@@ -6044,9 +6213,10 @@ let last=performance.now()
 function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(.06,(now-last)/1000);last=now
+ syncRadio()
  if(mobileTrack&&!mobileTrack.paused&&!mobileMusicActive())mobileTrack.pause()
  const nativeMusic=mobileTrack&&!mobileTrack.paused&&!mediaFailed
- mix?.update(g,muted||paused||arm.open,musicOn&&!nativeMusic,muted||paused||document.hidden)
+ mix?.update(g,muted||paused||arm.open,musicOn&&!nativeMusic&&!radio.active,muted||paused||document.hidden)
  if(arm.open){animateArmory(now);return}
  if(paused)return
  if(g.map==='heat'){
