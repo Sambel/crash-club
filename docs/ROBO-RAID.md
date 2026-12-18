@@ -67,11 +67,11 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 | Fireworks | 8 | A whistling rocket that bursts into a shower of color (7 damage at the center, enough to destroy a sentry on a direct hit) and throws six sparks that each pop a little farther (2 damage). |
 | Duck mines | 6 | Drops a rubber duck that waddles forward, turns at walls, and quacks. A robot within 1.3 tiles sets it off (8 damage). Three at most: a fourth one detonates the oldest. |
 | Tornado | 4 | A twister crawls forward for 3 seconds, sucks in nearby robots and spins them (1 damage every half second), then flings them away (3 damage). Bosses are too heavy. |
-| Shrink ray | 8 | Shrinks the robot to a third of its size for 6 seconds. Walk over it to squash it (ÉCRASÉ!). A boss only takes 3 damage. |
+| Shrink ray | 8 | Shrinks the robot to a third of its size for 6 seconds. Walk over it to squash it (ÉCRASÉ!). Bosses and mini-bosses don't shrink and take 3 damage. |
 | Gravity gun | 6 | Opens an antigravity well where it hits. Every robot within 2 tiles floats up for 1.6 seconds, then slams down (8 damage). Bosses take 2. |
 | Sonic cannon | 10 | A 60° cone of sound, 4 tiles deep, blasts robots back (2 damage), stuns them, and destroys enemy shots it crosses. |
 | Glue gun | 14 | A sticky blob that glues the robot for 5 seconds: it crawls and fires half as often. A miss leaves a puddle that glues anything walking through it. |
-| Hacking darts | 5 | The robot switches sides for 8 seconds: it hunts the nearest enemy robot and zaps it (2 damage every 0.8 seconds), then overheats and blows up without hurting you. Your blaster can't hurt it in the meantime. Bosses resist (3 damage). |
+| Hacking darts | 5 | The robot switches sides for 8 seconds: it hunts the nearest enemy robot and zaps it (2 damage every 0.8 seconds), then overheats and blows up without hurting you, even if it was a kamikaze. Your blaster and explosions can't hurt it in the meantime. Bosses resist (3 damage). |
 | Giant wrench | 30 | A melee swing (1.4 tiles) that stuns and bowls robots over (5 damage, BONK!). It wears out after 30 swings. |
 | Flamethrower | 120 | A continuous jet of flame, 3 tiles long. Robots it touches burn for 2 seconds (1 damage every half second), and the jet keeps them burning. |
 | Laser boomerang | 6 | Homes in on the nearest robot ahead, cuts through it, then curves back to you and cuts again on the way back (3 damage per pass). |
@@ -79,7 +79,7 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 | Bolt cannon | 40 | A stream of golden bolts that ricochet twice off walls (2 damage). Robots they destroy drop two extra bolts. |
 | Crusher magnet | 4 | An electromagnet lands 3 tiles ahead and pulls in every robot within 5 tiles for 1.5 seconds. When it cuts out, robots crushed together take 3 damage plus 4 for each neighbor (BROYÉS ×3). |
 | Cluster bombs | 5 | Lobbed like a firecracker, it splits into five small bombs that bounce and blow up a little farther away. |
-| Water balloons | 12 | Bursts in a 1.5-tile splash. Wet robots short-circuit for 1 second, and any electric hit (zapper, laser boomerang, hacked robot) deals them double damage and arcs to every other wet robot nearby. |
+| Water balloons | 12 | Bursts in a 1.5-tile splash. Wet robots short-circuit for 1 second, and any electric hit (zapper, laser boomerang, hacked robot) deals them double damage. Each shot also sends one arc to every other wet robot in sight within 4 tiles. |
 | Suction-cup crossbow | 8 | The cup sticks to a robot or a wall, blinks for 1.2 seconds, then explodes (7 damage). |
 
 - **Power-ups.** Found on floors, in crates, and sometimes dropped by robots. The HUD lists the active ones with their remaining time.
@@ -94,7 +94,7 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 | Coin rain | For 10 seconds, kills and bolts are worth double. |
 
 - **Secrets and treasure.** Every floor hides a cracked wall with glowing gold seams. Any explosion nearby (barrel, firecracker, rocket, mine, meteor) brings it down (+150) and reveals a hidden room with a treasure chest. Shoot the chest open (6 hits): it releases a rare weapon (the black hole launcher one time in four), two power-ups, and a shower of bolts (+300).
-- **Mini-bosses.** Each floor has one, a giant golden version of a familiar robot, with its health bar at the top of the screen and treasure as the reward. The armored sentry (W) fires faster, harder gold shots. The jumper colossus (J) lands with a wider, stronger shockwave. The flea mother (N) keeps her distance and lays two fleas every 3 seconds, up to eight. The giant shield (U) is a shield robot on a bigger scale. A slide can't knock them over.
+- **Mini-bosses.** Each floor has one, a giant golden version of a familiar robot, with its health bar at the top of the screen and treasure as the reward. The armored sentry (W) fires faster, harder gold shots. The jumper colossus (J) lands with a wider, stronger shockwave. The flea mother (N) keeps her distance and lays two fleas every 3 seconds, up to eight. The giant shield (U) is a shield robot on a bigger scale. A slide can't knock them over and the shrink ray can't shrink them. When a mini-boss and the floor's boss are both awake, the health bar follows the boss and returns to the mini-boss once the boss falls.
 - **Hordes.** Stepping on a red-striped alert plate starts a horde: three waves, stronger on each floor, pour out of the vents (or appear 4 to 9 tiles away when the room has none). A counter announces each wave. Beat the last one to win the black hole launcher and a shower of bolts.
 - **Floor tiles.** A mint jump pad launches you forward and over obstacles, so you can fire from above or clear acid. Conveyor belts carry you east or west while you stand on them. Glowing green acid burns 6 health every 0.4 seconds when you walk in it. Jump over it or launch yourself across.
 

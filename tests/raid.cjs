@@ -93,6 +93,10 @@ const wrenchMap = fixture('wrench.html', [['###', '#w#', '#.#', '#.#', '#M#', '#
 const flameMap = fixture('flame.html', [['###', '#w#', '#.#', '#.#', '#L#', '#P#', '###']])
 const boomerMap = fixture('boomer.html', [['#######', '#w....#', '#.....#', '#.....#', '#.....#', '###O###', '###P###', '#######']])
 const meteorMap = fixture('meteor.html', [['#####', '#ddd#', '#...#', '#...#', '#...#', '##R##', '##P##', '#####']])
+// Correctifs de relecture.
+const barMap = fixture('bar.html', [['#########', '#...W...#', '#.......#', '#.......#', '#...F...#', '#.......#', '#.......#', '####P####', '#########']])
+const shrinkMini = fixture('shrinkmini.html', arena('W', '8'))
+const hackKamikaze = fixture('hackkamikaze.html', [['###', '#k#', '#.#', '#.#', '#.#', '#I#', '#P#', '###']])
 // Armes, lot 4.
 const boltGunMap = fixture('boltgun.html', [['###', '#w#', '#.#', '#.#', '#V#', '#P#', '###']])
 const magnetMap = fixture('magnet.html', [['#######', '#w.w.w#', '#.....#', '#.....#', '#.....#', '###Y###', '###P###', '#######']])
@@ -809,8 +813,8 @@ async function run() {
     await walk(330)
     await fun.keyboard.press('KeyF')
     await cleared(3000)
-    // Ballons d'eau : les deux sentinelles mouillées court-circuitent. Deux décharges du zappeur
-    // suffisent alors (4 dégâts chacune au lieu de 1 à sec).
+    // Ballons d'eau : les deux sentinelles mouillées court-circuitent. Trois décharges du zappeur
+    // suffisent alors (2 dégâts chacune au lieu de 1 à sec : à sec, il en faudrait six).
     await play(wetMap)
     await walk(330)
     assert.match(await fun.textContent('#arm'), /BALLONS/)
@@ -818,9 +822,10 @@ async function run() {
     await fun.waitForTimeout(700)
     await walk(300)
     assert.match(await fun.textContent('#arm'), /ZAPPEUR/)
-    await fun.keyboard.press('KeyF')
-    await fun.waitForTimeout(150)
-    await fun.keyboard.press('KeyF')
+    for (let k = 0; k < 3; k++) {
+      await fun.keyboard.press('KeyF')
+      await fun.waitForTimeout(150)
+    }
     await cleared(1000)
     // Arbalète à ventouses : la ventouse collée explose et détruit la sentinelle.
     await play(cupMap)
@@ -828,6 +833,29 @@ async function run() {
     await fun.keyboard.press('KeyF')
     await cleared(3000)
     console.log('OK armes lot 4')
+
+    // Correctifs de relecture.
+    // Mini-boss éveillé d'abord, puis le boss : le boss prend la barre de vie.
+    await play(barMap)
+    await fun.waitForTimeout(1200)
+    assert.match(await fun.textContent('#boss'), /CONTREMAÎTRE/, 'le boss doit prendre la barre au mini-boss')
+    // Le rétrécisseur ne fait pas d'un mini-boss une proie qu'on écrase d'un pas.
+    await play(shrinkMini)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await walk(1600)
+    await fun.waitForTimeout(400)
+    assert.match(await fun.textContent('#floor'), /ROBOT/, 'un mini-boss ne doit pas être écrasé')
+    // Kamikaze piraté : à la fin du piratage il saute sans blesser le joueur collé à lui.
+    await play(hackKamikaze)
+    await walk(330)
+    await fun.keyboard.press('KeyF')
+    await fun.waitForTimeout(300)
+    await walk(700)
+    await fun.waitForTimeout(9000)
+    assert.match(await fun.textContent('#floor'), /SECTEUR NETTOYÉ/)
+    assert.equal(await hp(), 100, 'un kamikaze piraté ne doit pas blesser le joueur')
+    console.log('OK correctifs de relecture')
     await fun.close()
 
     assert.deepEqual(errors, [])
