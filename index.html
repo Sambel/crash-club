@@ -211,6 +211,25 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 @media(min-width:521px) and (pointer:coarse){.salon.racing #touch{padding-right:135px}.salon.racing #actions{bottom:4%}.salon.racing #go{height:54px}}
 
 #heatHud{position:absolute;inset:0;pointer-events:none;text-shadow:2px 2px var(--ink)}
+#heatIncoming{position:absolute;left:2.5%;bottom:4%;font:clamp(18px,2.1vw,30px)/1 bar;isolation:isolate}
+#heatIncoming:before{content:"";position:absolute;z-index:-1;left:-2.5vw;bottom:-4dvh;width:min(60vw,590px);height:min(48dvh,370px);background:radial-gradient(ellipse at bottom left,#ff152ce6,#ff153c75 40%,transparent 71%);animation:heatGlow .65s ease-in-out infinite alternate}
+#heatIncoming .alert{display:flex;align-items:center;gap:.32em;padding:.22em .55em .24em .32em;transform:skew(-8deg);background:linear-gradient(100deg,#830e30,#db1837);border:2px solid #ff6a6b;border-left:5px solid #ffdf49;box-shadow:0 0 0 3px #21152b,0 5px #21152b,0 0 24px #ff153cb3;color:white;white-space:nowrap;letter-spacing:.02em}
+#heatIncoming .alert span{transform:skew(8deg);text-shadow:none}
+#heatIncoming b{font-weight:normal;color:#ffed9a}
+#heatIncoming .trail{display:flex;position:absolute;bottom:72%;left:100%;transform-origin:left center;transform:rotate(-30deg);filter:drop-shadow(1px 2px 0 #36132b)}
+#heatIncoming i{width:.68em;height:1em;background:#ff394a;clip-path:polygon(0 0,48% 0,100% 50%,48% 100%,0 100%,52% 50%);animation:heatArrow .96s ease-in-out infinite}
+#heatIncoming i:nth-child(2){animation-delay:.15s}
+#heatIncoming i:last-child{animation-delay:.3s}
+@keyframes heatGlow{from{opacity:.48}to{opacity:1}}
+@keyframes heatArrow{0%,65%,100%{background:#ff394a}30%{background:#fff8ba}}
+@media(max-width:700px){
+ #heatIncoming{font-size:clamp(12px,3.8vw,18px)}
+ #heatIncoming .alert{padding:.2em .32em;gap:.16em}
+ #heatIncoming b{display:block}
+ #heatIncoming .alert span{font-size:1.3em}
+ #heatIncoming .trail{bottom:59%}
+}
+@media(prefers-reduced-motion:reduce){#heatIncoming:before,#heatIncoming i{animation:none}}
 #heatStats{background:#12162cce;padding:9px 12px;border-left:4px solid #ff3968;position:absolute;top:3%;left:3%;font:clamp(10px,1.3vw,16px) pixel;line-height:1.75;color:#ffdd49}
 #heatStats i{display:block;width:100%;height:10px;border:2px solid #191932;background:linear-gradient(to right,#23f8bd var(--hp),#ed3652 var(--hp))}
 #heatShop{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;gap:7px;pointer-events:auto}
@@ -244,6 +263,7 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 :disabled .buy{background:#434667;color:white}
 #armClose{margin:19px auto 0;font:17px bar}
 #heatShop button:last-child{padding:0 19px}
+@media(max-width:540px){#heatShop{left:64%}#heatIncoming .trail{bottom:42%}}
 #heatNote{border:2px solid #13172f;border-radius:8px;max-width:95vw;white-space:normal;width:max-content;text-align:center}
 @media(max-height:500px){
  #armory{padding:4px}#armCash{margin:5px 0;font-size:16px}#armCards .vstage{height:57px}#armCards canvas{width:87px;height:80px;margin-top:-13px}#armCards button{gap:3px;padding:4px 8px}#armCards .vname{font-size:12px}#armCards .effect{font-size:15px}#armCards .vrow{font-size:11px}#armCards .buy{font-size:16px;padding:5px}#armClose{margin-top:9px;height:30px}
@@ -311,7 +331,12 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 <div id="picker" role="radiogroup" aria-label="Choix du véhicule"></div>
 <div id="actions"><button id="go" class="primary"><span id="label">FONCER</span><svg viewBox="0 0 20 16"><path d="M0 0h6l6 8-6 8H0l6-8zm9 0h5l6 8-6 8H9l6-8z"/></svg></button><div id="tips"></div></div>
 <div id="rotate" hidden><button data-key="KeyU">↶</button><button data-key="KeyO">↷</button></div><div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
-<div id="heatHud" hidden><div id="heatSites"></div><div id="heatStats"></div><div id="heatNote"></div><div id="heatShop">
+<div id="heatHud" hidden>
+<div id="heatIncoming" hidden role="status" lang="en">
+  <div class="alert"><span>⚠️</span><div>POLICE <b>INCOMING !</b></div></div>
+  <div class="trail" aria-hidden="true"><i></i><i></i><i></i></div>
+</div>
+<div id="heatSites"></div><div id="heatStats"></div><div id="heatNote"></div><div id="heatShop">
 <button>RENFORT<small>65 $</small></button><button>IEM<small>PRÊTE</small></button><button>VAGUE ▶</button></div></div>
 <dialog id="armory" aria-labelledby="armTitle">
 <div id="armTitle"></div><div id="armCash"></div><div id="armCards"></div>
@@ -3869,6 +3894,7 @@ class Heat{
   this.flare=this.slowmo=this.hitDelay=0;this.lastKill=-5
   this.bills=[];this.nextBill=0;this.bundle=3
   this.money=190;this.prep=true;this.enemies=[];this.shots=[];this.fx=createFX()
+  this.incomingUntil=0
   this.sites=[44,189,334].flatMap(y=>[-108,108].map(x=>({x,y,level:0,cd:0})))
   this.message='Choisis un emplacement';this.hintUntil=0
  }
@@ -3879,6 +3905,7 @@ class Heat{
    if(!this.prep)return
    if(!this.sites.some(s=>s.level)){this.note('Installe une tourelle avant de lancer la vague');return}
    this.prep=false;this.wave++;this.left=waves[this.wave-1].count;this.timer=0
+   this.incomingUntil=this.chaseTime+2.4
    this.note(this.wave===5?'DERNIÈRE VAGUE !':'VAGUE '+this.wave+' / 5');this.tone(220,990,.38,.2)
    return
   }
@@ -4813,6 +4840,7 @@ function heatHud(){
  $('#heatHud').hidden=!driving
  if(driving){
   syncSites()
+  $('#heatIncoming').hidden=!g.prep&&g.chaseTime>=g.incomingUntil
   $('#heatStats').innerHTML='VAGUE '+Math.min(5,g.wave+(g.prep?1:0))+'/5 · '+g.money+' $<i></i>BLINDAGE '+Math.ceil(g.life/g.maxLife*100)+' %<br>SCORE '+cash(g.score)
   $('#heatStats').style.setProperty('--hp',g.life/g.maxLife*100+'%')
   const built=g.sites.filter(s=>s.level).length
