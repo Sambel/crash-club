@@ -81,4 +81,6 @@ Read `update`, `wake`, `vapour`, and `createAmbience` in [glide.js](../glide.js)
 
 A first-person shooter can keep the chunky pixel shapes, flat lighting, humor, and responsive objects. [Ply2D](https://github.com/danielwh2/ply2d) can generate multiple views of a prop. The scene renderer still needs to handle perspective, scaling with distance, and occlusion behind walls.
 
+In [Robo Raid](ROBO-RAID.md), glowing eyes and visors mark weak spots. Aim at one and watch the crosshair turn gold. Step sideways behind a crate and watch it block the shot. [raid.js](../raid.js) uses the visible pixels from the same rendering pass to decide what you hit.
+
 Start with one room, one handheld object, and one moving target. Watch how the foreground reveals the room as you move. Give each material a distinct reaction to a hit. For a chaotic scene, send a sign flying and let the pieces scatter. For exploration, draw the player toward a passage with light and sound. Try the [sample FPS brief](PROMPTS.md#a-first-person-shooter).

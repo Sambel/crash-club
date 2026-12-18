@@ -38,7 +38,7 @@ body:has(#lobby){background:radial-gradient(ellipse at 68% 28%,#302856,transpare
 .shelf h2{margin:0;gap:12px;letter-spacing:.06em;font:clamp(12px,1.3cqw,18px) pix}
 .shelf h2:before{content:'';height:1.04em;width:1.25em;background:linear-gradient(90deg,#ff4c74 27%,transparent 27% 37%,#ffb239 37% 64%,transparent 64% 74%,#4fe4d6 74%);transform:skew(-17deg)}
 .shelf:after{content:'';flex:1;height:3px;background:#373757}
-#library{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.6cqw,30px)}
+#library{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(12px,1.6cqw,30px)}
 .box{position:relative;flex-direction:column;isolation:isolate;background:#252743;border:2px solid #464968;border-radius:12px;box-shadow:0 5px #090a1e;transition:transform .15s,border-color .15s}
 .cover{width:100%;position:relative;aspect-ratio:1.93;overflow:hidden;border-radius:10px 10px 0 0}
 .cover canvas{object-fit:cover}
@@ -62,6 +62,7 @@ body:has(#lobby){background:radial-gradient(ellipse at 68% 28%,#302856,transpare
 #bill .kicker{display:none}.kicker b{font-size:8px;padding:6px}
 #play{font-size:12px;height:41px;padding:0 1.22em}
 #library{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 14px}
+.box:last-child:nth-child(odd){grid-column:1/-1}.box:last-child:nth-child(odd) .cover{aspect-ratio:4}
 .spine{font-size:20px}.shelf{margin-bottom:16px}
 }
 @media(max-height:510px) and (orientation:landscape){

@@ -3,7 +3,7 @@
 @AGENTS.md
 @docs/DIRECTION-ARTISTIQUE.md
 
-Start with [Sprite Stacking](https://sprite-stacking.dev/), the original visual reference. The repository includes the [Ply2D](https://github.com/danielwh2/ply2d) modules used for aircraft and a custom renderer for cars. The [six gameplay screenshots](README.md#game-gallery) and [design prompts](docs/PROMPTS.md) explain the creative choices.
+Start with [Sprite Stacking](https://sprite-stacking.dev/), the original visual reference. The repository includes the [Ply2D](https://github.com/danielwh2/ply2d) modules used for aircraft and robots and a custom renderer for cars. The [gameplay screenshots](README.md#game-gallery) and [design prompts](docs/PROMPTS.md) explain the creative choices.
 
 When designing a game, start with the feeling the player should have. A collision in Crash Club should set off a Hollywood stunt. A turn in Sky Bandits should make the player want to keep flying. Even when two games share a boost button, the camera and sound can respond differently.
 

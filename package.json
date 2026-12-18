@@ -3,7 +3,7 @@
   "private": true,
   "description": "Optional Chrome tests for the Pixel Club arcade bundle",
   "scripts": {
-    "test": "node tests/arcade.cjs"
+    "test": "node tests/arcade.cjs && node tests/raid.cjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

@@ -1,6 +1,6 @@
 # Pixel Club
 
-Six pixel art arcade games in a single HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
+Seven pixel art arcade games in a single HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
 
 **[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
@@ -8,7 +8,7 @@ Six pixel art arcade games in a single HTML file. Launch a car into rush-hour tr
 
 ## Game gallery
 
-Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all six.
+Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all seven.
 
 | [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
 | :---: | :---: |
@@ -17,8 +17,8 @@ Click a title to play. The games are in French. The [English controls guide](#ga
 | ![A drone protects the getaway van on a neon-lit street](docs/images/heat-drone.jpg) | ![Two players contest the ball near the penalty area in a packed stadium](docs/images/super-strike.png) |
 | **[Salon GP](https://sambel.github.io/crash-club/#salon)** | **[Pocket GP](https://sambel.github.io/crash-club/#pocket)** |
 | ![A toy car knocks a rival off course on a tight bend](docs/images/salon-gp.png) | ![Miniature cars enter an orange loop next to a giant gamepad](docs/images/pocket-gp.png) |
-
-[See the arcade menu](docs/arcade.png)
+| **[Robo Raid](https://sambel.github.io/crash-club/#raid)** | **[Arcade menu](https://sambel.github.io/crash-club/)** |
+| ![A first-person view of the neon robot factory in Robo Raid](docs/images/robo-raid.png) | ![The Pixel Club menu with all seven games](docs/arcade.png) |
 
 ## Quick start
 
@@ -48,6 +48,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← → and cycle maps with M. Press Space to launch and again to detonate. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
 | [Salon GP](https://sambel.github.io/crash-club/#salon) | Hold ↑ to accelerate, use ↓ while turning to drift, and press Space to bump a rival. Stay on screen to survive. | [salon.js](salon.js), [play.js](play.js) |
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Race for three laps. Drive with the arrows, drift with Space, and press Shift for an emergency boost when prompted. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
+| [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or Space to fire, and slide with Shift. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
 **Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway)
 
@@ -65,4 +66,5 @@ Crash Club aims for a Hollywood stunt. Sky Bandits captures the freedom of flyin
 
 - [Architecture, tests, audio, and deployment](docs/DEVELOPPEMENT.md)
 - [Ply2D on GitHub](https://github.com/danielwh2/ply2d) · [Bundled version and examples](vendor/ply2d/README.md)
+- [Robo Raid controls, maps, and rendering](docs/ROBO-RAID.md)
 - [Credits and asset licenses](CREDITS.md)

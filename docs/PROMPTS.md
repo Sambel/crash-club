@@ -186,12 +186,12 @@ When the ball hits the net, let the crowd take over.
 
 ## A first-person shooter
 
-**An original concept to adapt.** This is a pitch for a future cartridge. The gallery shows the six games you can play today.
+**An original concept to adapt.** This workshop pitch is an example. For a playable FPS set in a neon factory, see [Robo Raid](ROBO-RAID.md).
 
 ```text
 Design an original FPS in the visual style of Pixel Club. I want to feel
 tiny in a toy workshop after closing time. Read CLAUDE.md, look at the
-six screenshots, and inspect cars.js, aircraft.js, city.js, and lagoon.js.
+game gallery, and inspect cars.js, aircraft.js, city.js, and lagoon.js.
 Tell me which assets you can reuse and which need new first-person artwork.
 
 In the first room, let me walk around a toolbox, see a little robot
