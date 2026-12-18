@@ -41,7 +41,7 @@ def raid_levels():
     source = (ROOT / 'raid.js').read_text(encoding='utf-8')
     walls = set('#=%&@|CQB')
     levels = re.findall(r"\{name:'([^']+)',par:(\d+),map:\[(.*?)\]\}", source, re.S)
-    require(len(levels) == 4, 'Robo Raid : quatre étages attendus')
+    require(len(levels) == 6, 'Robo Raid : six étages attendus')
     for name, par, block in levels:
         rows = re.findall(r"'([^']*)'", block)
         width = len(rows[0])
@@ -52,7 +52,7 @@ def raid_levels():
         require(sum(ch == 'P' for ch in cells.values()) == 1, f'{name} : un seul départ')
         require(sum(ch == 'K' for ch in cells.values()) == 1, f'{name} : une seule porte à carte')
         require('E' in cells.values(), f'{name} : ascenseur absent')
-        holder = 'c' if 'c' in cells.values() else 'G'
+        holder = 'c' if 'c' in cells.values() else next((b for b in 'FTSHG' if b in cells.values()), 'c')
         require(sum(ch == holder for ch in cells.values()) == 1, f'{name} : une seule carte')
         for (x, y), ch in cells.items():
             if ch in 'DK':
@@ -78,7 +78,7 @@ def raid_levels():
         require(not any(cells[k] == 'E' for k in before), f'{name} : ascenseur atteignable sans carte')
         require(any(cells[k] == 'E' for k in after), f'{name} : ascenseur inaccessible')
         for k, ch in cells.items():
-            if ch in 'dwmGkuhcsvfrzog':
+            if ch in 'dwmGFTSHkuhcsvfrzog':
                 require(k in after, f'{name} : {ch} en {k} inaccessible')
             if ch in 'bx':
                 require(any(n in after for n in ((k[0] + 1, k[1]), (k[0] - 1, k[1]), (k[0], k[1] + 1), (k[0], k[1] - 1))),

@@ -291,12 +291,109 @@ const Robots=['arcade','raid'].includes(screenId)&&(()=>{
   for(const [x,y] of [[5,0],[-5,0],[0,5],[0,-5]])v.fillBox(c+x,c+y,2,c+x,c+y,7,amber)
   return v.build({normals:true,pivot:[c,c,0]})
  }
- const makers={drone,walker,chrome:f=>walker(f,true),guardian,kamikaze,shield,saw,crate,barrel,blaster,confetti,petard,zappeur,scie,glace,bolt,
+
+ // ---------- Boss ----------
+ // Le contremaître (étage 1) : ouvrier trapu à casque de chantier et marteau géant. Sa
+ // lampe frontale et son voyant de poitrine sont ses points faibles. Images : marche A,
+ // marche B, marteau levé (il va frapper le sol).
+ function foreman(frame){
+  const v=createVolume(49,45,61),c=24,d=22
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,d+y,z,c+X,d+Y,Z,col,0,e)
+  const step=frame===1?4:frame===2?0:-4
+  for(const s of [-1,1]){
+   const o=frame===2?0:s*step
+   b(s*7-4,o-4,0,s*7+4,o+5,6,ink);b(s*7-4,o-6,0,s*7+4,o-5,3,gold)
+   b(s*7-3,o-3,6,s*7+3,o+3,18,steel)
+  }
+  // Ventre orange à bandes de danger, voyant de poitrine lumineux.
+  b(-13,-9,18,13,9,40,orange);b(-12,-10,20,12,-10,38,amber)
+  for(let x=-12;x<12;x+=6)b(x,-11,20,x+2,-11,24,ink)
+  b(-4,-11,29,4,-11,35,ink);b(-3,-12,30,3,-12,34,mint,true)
+  // Tête sous le casque : visière sombre, casque doré à lampe frontale.
+  b(-7,-7,40,7,7,47,navy);b(-6,-8,42,6,-8,45,ink);b(-5,-8,43,5,-8,44,pink,true)
+  for(let z=0;z<7;z++)v.fillCylinder(c,d,47+z,47+z,10-z*1.2,gold)
+  b(-11,-11,47,11,11,48,amber)
+  b(-2,-11,49,2,-9,52,ink);b(-1,-12,50,1,-12,51,white,true)
+  // Bras gauche en pince, bras droit au marteau (levé pour frapper en image 2).
+  b(-18,-5,24,-13,5,38,steel);b(-19,-9,20,-14,-3,25,ink)
+  if(frame===2){
+   b(13,-5,34,18,5,52,steel);b(14,-3,52,17,3,58,ink)
+   b(9,-8,54,22,8,60,red);b(9,-9,56,22,-9,58,gold)
+  }else{
+   b(13,-5,24,18,5,38,steel);b(14,-14,22,17,-5,25,ink)
+   b(9,-22,14,22,-14,26,red);b(9,-23,18,22,-23,22,gold)
+  }
+  return v.build({normals:true,pivot:[c,d,0]})
+ }
+ // Le mortier (la cour) : char trapu à chenilles turquoise, gros tube pointé vers le ciel.
+ // La bouche du tube et l'œil de visée sont ses points faibles. Images : chenilles A, B, tir.
+ function mortar(frame){
+  const v=createVolume(57,57,49),c=28,d=28
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,d+y,z,c+X,d+Y,Z,col,0,e)
+  for(const s of [-1,1]){
+   b(s*16-6,-20,0,s*16+6,20,10,ink);b(s*16-5,-19,2,s*16+5,19,9,teal)
+   for(let y=-20+(frame%2)*3;y<20;y+=6)b(s*16-6,y,0,s*16+6,y+1,1,plate)
+  }
+  b(-13,-16,10,13,16,16,navy);b(-11,-13,16,11,13,26,teal);b(-12,-14,18,12,-14,24,gold)
+  for(let x=-10;x<10;x+=5)b(x,-15,18,x+2,-15,24,ink)
+  // Œil de visée rose sur la caisse, tube incliné vers l'avant et le haut.
+  b(-9,-15,20,-5,-15,24,pink,true)
+  for(let i=0;i<16;i++){const y=-4-i*.9,z=24+i;v.fillCylinder(c,d+Math.round(y),z,z+1,5.4,i>13?ink:i%5===0?gold:steel)}
+  v.fillCylinder(c,d-19,40,41,3.6,frame===2?white:orange,0,true)
+  // Caisses de munitions sur le dos.
+  b(-10,6,26,-2,13,32,amber);b(2,6,26,10,13,32,amber);b(-10,6,32,10,13,33,ink)
+  return v.build({normals:true,pivot:[c,d,0]})
+ }
+ // Le fondeur (la fonderie) : fourneau ventru à deux buses, cheminée fumante. Sa fenêtre de
+ // fusion et le haut de sa cheminée brillent : ce sont ses points faibles.
+ function smelter(frame){
+  const v=createVolume(53,49,61),c=26,d=24
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,d+y,z,c+X,d+Y,Z,col,0,e)
+  const bob=frame===1?1:0
+  for(const s of [-1,1]){b(s*9-5,-6,0,s*9+5,8,8,ink);b(s*9-4,-7,2,s*9+4,-7,6,gold)}
+  for(let z=0;z<26;z++){const r=13+Math.sin(z/26*Math.PI)*5;v.fillCylinder(c,d,8+z+bob,8+z+bob,r,z%8===0?ink:z<4?navy:plum)}
+  // Fenêtre de métal en fusion, à l'avant.
+  b(-7,-18,14+bob,7,-15,26+bob,ink);b(-6,-19,15+bob,6,-19,25+bob,frame===2?white:orange,true)
+  b(-4,-19,17+bob,4,-19,23+bob,gold,true)
+  // Buses latérales, plus chaudes au tir.
+  for(const s of [-1,1]){
+   b(s*16,-6,22+bob,s*22,6,28+bob,steel);b(s*17,-16,23+bob,s*21,-6,27+bob,ink)
+   b(s*17,-17,23+bob,s*21,-17,27+bob,frame===2?white:red,true)
+  }
+  // Dôme et cheminée.
+  for(let z=0;z<6;z++)v.fillCylinder(c,d,34+z+bob,34+z+bob,14-z*2,steel)
+  v.fillCylinder(c,d+4,40+bob,56+bob,4,ink);v.fillCylinder(c,d+4,56+bob,58+bob,4.5,orange,0,true)
+  return v.build({normals:true,pivot:[c,d,0]})
+ }
+ // Le frelon (le toit) : drone de combat rayé jaune et noir à quatre rotors. Il vole haut :
+ // son grand œil rose et son dard lumineux sont ses points faibles.
+ function hornet(frame){
+  const v=createVolume(61,49,33),c=30,d=24
+  const b=(x,y,z,X,Y,Z,col,e=false)=>v.fillBox(c+x,d+y,z,c+X,d+Y,Z,col,0,e)
+  // Corps en fuseau couché le long de Y, rayé tous les quatre voxels.
+  for(let y=-12;y<=14;y++){
+   const r=8-Math.abs(y-1)*.32,R=Math.ceil(r)
+   for(let z=-R;z<=R;z++)for(let x=-R;x<=R;x++)if(x*x+z*z<=r*r)v.set(c+x,d+y,14+z,Math.floor((y+12)/4)%2?ink:gold)
+  }
+  b(-6,-16,10,6,-12,18,navy);v.fillSphere(c,d-15,14,4,pink,0,true);b(-1,-20,13,1,-19,15,white,0,true)
+  // Dard sous la queue.
+  b(-1,14,6,1,20,8,steel);b(0,21,6,0,22,7,frame?white:mint,true)
+  // Bras et rotors : les pales tournent d'une image à l'autre.
+  for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+   b(sx>0?6:-19,sy*9-1,16,sx>0?19:-6,sy*9+1,17,steel)
+   const rx=c+sx*21,ry=d+sy*9
+   v.fillCylinder(rx,ry,15,18,2.5,ink)
+   for(let i=-8;i<=8;i++)v.set(rx+(frame?i:i*.7),ry+(frame?0:i*.7),19,plate)
+  }
+  b(-3,-6,22,3,4,24,gold)
+  return v.build({normals:true,pivot:[c,d,0]})
+ }
+ const makers={drone,walker,chrome:f=>walker(f,true),guardian,foreman,mortar,smelter,hornet,kamikaze,shield,saw,crate,barrel,blaster,confetti,petard,zappeur,scie,glace,bolt,
   heal:()=>pickup('heal'),card:()=>pickup('card'),surge:()=>pickup('surge'),
   gconfetti:()=>weaponIcon('confetti'),gpetard:()=>weaponIcon('petard'),gzappeur:()=>weaponIcon('zappeur'),
   gscie:()=>weaponIcon('scie'),gglace:()=>weaponIcon('glace')}
- const frames={drone:2,walker:3,chrome:3,guardian:3,kamikaze:2,shield:3,blaster:4,confetti:2,petard:2,zappeur:2,scie:2,glace:2}
- const size={drone:80,walker:96,chrome:96,guardian:128,crate:80,barrel:72,heal:64,card:64,surge:64,blaster:120,
+ const frames={drone:2,walker:3,chrome:3,guardian:3,foreman:3,mortar:3,smelter:3,hornet:2,kamikaze:2,shield:3,blaster:4,confetti:2,petard:2,zappeur:2,scie:2,glace:2}
+ const size={drone:80,walker:96,chrome:96,guardian:128,foreman:124,mortar:128,smelter:124,hornet:128,crate:80,barrel:72,heal:64,card:64,surge:64,blaster:120,
   confetti:120,petard:120,zappeur:120,scie:120,glace:120,gconfetti:64,gpetard:64,gzappeur:64,gscie:64,gglace:64,bolt:32,
   kamikaze:64,shield:100,saw:56}
  const models=new Map(),cache=new Map(),stages=new Map()

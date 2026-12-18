@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [Developer guide](DEVELOPPEMENT.md) · [Sprites and Ply2D](../vendor/ply2d/README.md)
 
-Robo Raid is a pixel art first-person shooter. Infiltrate a neon-lit robot factory and fight your way to the elevator on each of four floors, including an open-air yard at sunset. The game uses raycasting to draw the corridors. Ply2D renders the original voxel models for robots, pickups, and your weapon, just as it does for the planes in Sky Bandits. Launch the game with the [#raid](https://sambel.github.io/crash-club/#raid) fragment.
+Robo Raid is a pixel art first-person shooter. Infiltrate a neon-lit robot factory and fight your way to the elevator on each of six floors, including an open-air yard at sunset and a rooftop at night. Five floors end with a boss. The game uses raycasting to draw the corridors. Ply2D renders the original voxel models for robots, pickups, and your weapon, just as it does for the planes in Sky Bandits. Launch the game with the [#raid](https://sambel.github.io/crash-club/#raid) fragment.
 
 ## Controls
 
@@ -25,8 +25,8 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 
 ## Rules
 
-- **Floors.** The keycard opens the red-striped door. Reach the gold elevator to finish the floor. On the last floor, the guardian carries the keycard.
-- **The yard.** Floor 2 takes place outdoors between stacks of shipping containers and brick warehouses. The sky replaces the ceiling, with a striped setting sun, clouds, stars, and the factory skyline. A warm haze swallows the distance, and grass grows over the asphalt. The freight elevator waits behind the keycard door.
+- **Floors.** The keycard opens the red-striped door. Reach the gold elevator to finish the floor. On boss floors, the boss carries the keycard and drops it when destroyed. Damage you take rises by 10% per floor, up to 50% more on the last one.
+- **The yard.** Floor 2 takes place outdoors between stacks of shipping containers and brick warehouses. The sky replaces the ceiling, with a striped setting sun, clouds, stars, and the factory skyline. A warm haze swallows the distance, and grass grows over the asphalt. The freight elevator waits behind the keycard door. Floor 5 returns outdoors on the roof at night, under a pale moon, with a lit-up city on the horizon.
 - **Weak spots.** Hits on glowing robot parts such as eyes, visors, sensors, and gun muzzles deal triple damage. The crosshair turns gold over a weak spot. A shot hits the visible sprite at the center of the screen, with a tolerance of 3 pixels (7 on touchscreens). A crate in front of a robot shields it.
 - **Plasma shots.** A cyan ball leaves the muzzle and bursts on impact. The game locks in the aimed pixel as you fire, so you can turn toward the next robot while the shot travels. The cannon kicks up and settles without moving your aim. A hit knocks a drone back farther than a sentry. The guardian barely moves.
 - **Jumping.** A jump lifts your view above crates so you can shoot over them. Landing kicks up dust and jolts the camera.
@@ -34,7 +34,17 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 - **Cannon heat.** Each shot heats up the weapon. In the gold zone between 60% and 92% heat, shots deal double damage. At 100%, the cannon overheats and locks up for about 1.3 seconds. Its cells change from cyan to gold to red.
 - **Sliding.** A quick burst of speed makes you briefly invulnerable. A near miss from an enemy shot during a slide earns 25 dodge points.
 - **Robots.** Drones circle you and fire rapidly. The kamikaze rushes you and blows up 0.4 seconds after reaching you, hurting everything around it. The shield robot blocks any direct shot from the front (BLOQUÉ) and turns slowly. Circle around it to hit its glowing core, or use explosions and saws. A sentry stops, lights up its cannon, then fires a slow shot you can dodge. The chrome sentry on floor 2 absorbs hits (PING) unless you strike a glowing part. The guardian on floor 3 fires a fan of shots, calls in drones at half health, and speeds up when close to destruction.
-- **Alarm.** On floors 1 and 2, picking up the keycard triggers an alarm. Drones emerge from vents at least three tiles away from you.
+- **Bosses.** A boss has its health bar at the top of the screen and never staggers. Each one has a pattern to learn.
+
+| Floor | Boss | Attack | How to win |
+| --- | --- | --- | --- |
+| 1 · L’Atelier | The Foreman | Raises his hammer and slams the floor. A shockwave of sparks races along the ground. Below half health, he slams twice. | Jump over the wave. Aim for his headlamp and chest light. |
+| 2 · La Cour | The Mortar | Lobs shells. A red ring marks each landing spot 1.2 seconds ahead. At half health, he drops two kamikazes. | Keep moving out of the rings. Hit the glowing muzzle and sight. |
+| 3 · La Fonderie | The Smelter | Sweeps the room with a stream of molten metal, wider and denser when furious. | Take cover or slide through the stream. Hit the furnace window. |
+| 5 · Le Toit | The Hornet | Flies high, circles you, and fires three-shot bursts. At half health, it calls a swarm of drones. | Look up to aim. Its eye and stinger are weak spots. |
+| 6 · Le Cœur | The Guardian | Fires fans of shots and calls drones at half health. | Use cover and hit its sensors. |
+
+- **Alarm.** On the server floor, picking up the keycard triggers an alarm. Drones emerge from vents at least three tiles away from you.
 - **Special weapons.** Find them lying on floors, inside crates, or dropped by destroyed robots. Use them until the last round, then you go back to the blaster. They never heat up, fire even while the blaster is overheated, and deal half damage to chrome without needing a weak spot.
 
 | Weapon | Ammo | Effect |
@@ -58,7 +68,7 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 | --- | --- |
 | [raid.html](../raid.html) | Template for the title screen, HUD, touch controls, pause menu, and results screen. |
 | [raid.js](../raid.js) | Game engine covering textures, floors (`LEVELS`), raycasting, sprites, AI, weapons, sound, and input. |
-| [robots.js](../robots.js) | Voxel models (`drone`, `walker`, `guardian`, `kamikaze`, `shield`, pickups, bolt, crate, barrel, blaster, and special weapons held and on the ground), sprite cache, and menu cover art. |
+| [robots.js](../robots.js) | Voxel models (`drone`, `walker`, `kamikaze`, `shield`, bosses `foreman`, `mortar`, `smelter`, `hornet`, and `guardian`, pickups, bolt, crate, barrel, blaster, and special weapons held and on the ground), sprite cache, and menu cover art. |
 
 ### Sound
 
@@ -84,7 +94,8 @@ A map is a list of equal-length strings enclosed by walls.
 | `D` `K` | Regular door, keycard door. Always place each between two walls. |
 | `E` | Elevator floor marking the exit |
 | `P` | Starting position facing the first open tile in order of east, south, west, then north |
-| `d` `w` `m` `G` | Drone, sentry, chrome sentry, guardian |
+| `d` `w` `m` | Drone, sentry, chrome sentry |
+| `F` `T` `S` `H` `G` | Bosses: foreman, mortar, smelter, hornet, guardian. A boss floor has no `c`: the boss carries the keycard. |
 | `k` `u` | Kamikaze, shield robot |
 | `h` `c` `s` | Health, keycard, overcharge |
 | `b` `x` `v` | Explosive barrel, breakable crate, alarm vent |
@@ -104,4 +115,4 @@ python3 tests/check.py
 npm test
 ```
 
-`tests/arcade.cjs` launches Robo Raid from the menu, jumps, moves forward, fires, slides, pauses, resumes, and returns to the arcade while checking for console errors. `tests/raid.cjs` then plays test floors and judges only what the player sees: the floor plan and portrait, kills and bolt pickup, a crate that shields then breaks, each special weapon, the kamikaze, the shield robot, barrel chains, heat, four-floor progression with the sky shown only in the yard, high score, defeat, jumping, vertical aim with the mouse and gamepad, a simulated gamepad, four-finger touch with the SAUT button, and aim assist. The jump and aim tests compare the frames actually drawn on screen. To check game feel, play at least one floor with a keyboard and mouse, then again on a touchscreen in landscape.
+`tests/arcade.cjs` launches Robo Raid from the menu, jumps, moves forward, fires, slides, pauses, resumes, and returns to the arcade while checking for console errors. `tests/raid.cjs` then plays test floors and judges only what the player sees: the floor plan and portrait, kills and bolt pickup, a crate that shields then breaks, each special weapon, the kamikaze, the shield robot, barrel chains, heat, six-floor progression with the dusk sky only in the yard and the night sky only on the roof, high score, defeat, jumping, vertical aim with the mouse and gamepad, a simulated gamepad, four-finger touch with the SAUT button, and aim assist. Boss tests check that the foreman's shockwave hits a grounded player but not one who jumps in time, that a destroyed boss drops the keycard, that the mortar and smelter hurt a player who stands still, and that the hornet flies above a level shot while gamepad aim assist raises the crosshair to it. The jump and aim tests compare the frames actually drawn on screen. To check game feel, play at least one floor with a keyboard and mouse, then again on a touchscreen in landscape.

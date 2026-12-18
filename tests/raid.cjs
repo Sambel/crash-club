@@ -9,7 +9,7 @@ const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 
 const built = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8')
-const names = ['L’ATELIER', 'LA COUR', 'LA FONDERIE', 'LE CŒUR']
+const names = ['L’ATELIER', 'LA COUR', 'LA FONDERIE', 'LES SERVEURS', 'LE TOIT', 'LE CŒUR']
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'robo-raid-'))
 
 // Copie d'index.html dont les premiers étages sont remplacés. La politique CSP de la copie est
@@ -45,12 +45,23 @@ const saws = fixture('saws.html', [['###', '#w#', '#w#', '#.#', '#.#', '#o#', '#
 const frost = fixture('frost.html', [['#######', '#..G..#', '#.....#', '#.....#', '#.....#', '###g###', '###P###', '#######']])
 // Robot à sept cases devant, décalé d'une case : hors du viseur sans aide à la visée.
 const offset = fixture('offset.html', [['#####', '#..w#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '##P##', '#####']])
+// Arène de boss : le boss est à cinq cases devant le départ ; « s » (surcharge) juste devant.
+const arena = (boss, pick = '.') => [['#########', '#.......#', '#...' + boss + '...#', '#.......#', '#.......#', '#.......#', '#...' + pick + '...#', '####P####', '#########']]
+// Le contremaître part à sept cases : il marche jusqu'à 5,5 cases, puis lève son marteau sur place.
+const far = [['#########', '#...F...#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '####P####', '#########']]
+const foreman = fixture('foreman.html', far), foreman2 = fixture('foreman2.html', far)
+const foremanKill = fixture('foremankill.html', arena('F', 's'))
+const mortar = fixture('mortar.html', arena('T')), smelter = fixture('smelter.html', arena('S'))
+// Frelon coincé au bout d'un couloir d'une case, droit devant à six cases : il ne peut pas
+// sortir de la ligne de mire horizontale, seule sa hauteur le protège d'un tir à plat.
+const hornetLane = [['###', '#H#', '#.#', '#.#', '#.#', '#.#', '#.#', '#P#', '###']]
+const hornet = fixture('hornet.html', hornetLane), hornet2 = fixture('hornet2.html', hornetLane)
 const emptyMap = [['#####', '#...#', '#...#', '##P##', '#####']]
 const empty = fixture('empty.html', emptyMap), empty2 = fixture('empty2.html', emptyMap)
 const mini = ['#######', '#Pc.KE#', '#######']
 // La cour (étage 2) est en plein air : un couloir large laisse voir le ciel au-dessus du mur du fond.
 const yard = ['#########', '#.......#', '#.......#', '#Pc...KE#', '#########']
-const chain = fixture('chain.html', [mini, yard, mini, mini])
+const chain = fixture('chain.html', [mini, yard, mini, mini, yard, mini])
 const death = fixture('death.html', [['###########', '#.w.w.w.w.#', '#.........#', '#.d.m.d.m.#', '#.........#', '#####P#####', '###########'], mini, mini])
 
 // Image affichée par le jeu (tampon du canevas) et part de pixels qui diffèrent entre deux images.
@@ -238,23 +249,26 @@ async function run() {
     assert.ok(await heat(page) < hot, 'la jauge doit redescendre après la surchauffe')
     console.log('OK chaleur')
 
-    // Quatre étages enchaînés : bilans, étoiles, fin de partie et record enregistré. Le haut de
-    // l'écran montre le plafond à l'intérieur et le ciel du crépuscule dans la cour.
+    // Six étages enchaînés : bilans, étoiles, fin de partie et record enregistré. Le haut de
+    // l'écran montre le plafond à l'intérieur, le ciel du crépuscule dans la cour (étage 2) et
+    // le ciel de nuit sur le toit (étage 5).
     const topPixel = () => page.evaluate(() => { const v = document.querySelector('#view'); const d = v.getContext('2d').getImageData(v.width >> 1, 0, 1, 1).data; return (d[0] << 16 | d[1] << 8 | d[2]).toString(16) })
-    const sky = ['5a3c94', '2b2a6b', 'fff6dc']
+    const dusk = ['5a3c94', '2b2a6b', 'fff6dc'], night = ['101030', 'fff6dc']
     await page.goto(chain)
     await page.evaluate(() => localStorage.removeItem('raidRecord'))
     await page.click('#go')
-    for (let n = 1; n <= 4; n++) {
+    for (let n = 1; n <= 6; n++) {
       assert.match(await page.textContent('#floor'), new RegExp('ÉTAGE ' + n))
       await page.waitForTimeout(150)
-      assert.equal(sky.includes(await topPixel()), n === 2, `étage ${n} : ciel attendu seulement dans la cour (${await topPixel()})`)
+      const top = await topPixel()
+      assert.equal(dusk.includes(top), n === 2, `étage ${n} : crépuscule attendu seulement dans la cour (${top})`)
+      assert.equal(night.includes(top), n === 5, `étage ${n} : nuit attendue seulement sur le toit (${top})`)
       await page.keyboard.down('KeyW')
       await page.waitForSelector('#report:not([hidden])')
       await page.keyboard.up('KeyW')
       assert.equal((await page.textContent('#stars')).length, 3)
       assert.equal(Number(await page.evaluate(() => localStorage.raidRecord)), await score(page), 'record gardé à chaque étage')
-      if (n < 4) {
+      if (n < 6) {
         assert.equal(await page.textContent('#report h2'), `ÉTAGE ${n} TERMINÉ`)
         await page.click('#again')
       }
@@ -389,6 +403,86 @@ async function run() {
     await cdp2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [hold] })
     console.log('OK aide à la visée')
     await phone.close()
+
+    // Boss. Le contremaître frappe le sol : un joueur posé encaisse l'onde de choc...
+    const bossPage = watch(await browser.newPage({ viewport: { width: 960, height: 540 } }))
+    const start = async url => {
+      await bossPage.goto(url)
+      const go = await bossPage.locator('#go').boundingBox()
+      await bossPage.mouse.click(go.x + go.width / 2, go.y + go.height / 2)
+    }
+    const bossLife = () => bossPage.evaluate(() => parseFloat(document.querySelector('#life i').style.width))
+    const slam = () => bossPage.waitForFunction(() => document.querySelector('#call').textContent === 'SAUTE !', null, { timeout: 8000, polling: 'raf' })
+    await start(foreman)
+    await bossPage.waitForSelector('#boss:not([hidden])')
+    assert.match(await bossPage.textContent('#boss'), /CONTREMAÎTRE/)
+    await slam()
+    await bossPage.waitForTimeout(1500)
+    assert.ok(await bossLife() < 100, 'l’onde de choc doit toucher un joueur au sol')
+    // ... mais passe sous un joueur qui saute au bon moment. L'onde part à 5,5 cases et court à
+    // 4,6 cases par seconde depuis 0,4 case : elle arrive vers 1,1 s ; le saut, lancé à 0,8 s,
+    // garde le joueur au-dessus du sol de 0,85 à 1,3 s.
+    await start(foreman2)
+    await slam()
+    await bossPage.waitForTimeout(800)
+    await bossPage.keyboard.press('Space')
+    await bossPage.waitForTimeout(750)
+    assert.equal(await bossLife(), 100, 'sauter doit éviter l’onde de choc')
+    console.log('OK contremaître')
+
+    // Le plan désigne le boss ; détruit, il lâche la carte d'accès.
+    await start(foremanKill)
+    await bossPage.keyboard.press('m')
+    assert.match(await bossPage.textContent('#plan b'), /BATS LE CONTREMAÎTRE/)
+    await bossPage.keyboard.press('m')
+    await bossPage.keyboard.down('KeyW')
+    await bossPage.waitForTimeout(250)
+    await bossPage.keyboard.up('KeyW')
+    await bossPage.keyboard.down('KeyF')
+    await bossPage.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 10000 })
+    await bossPage.keyboard.up('KeyF')
+    await bossPage.waitForSelector('#boss', { state: 'hidden' })
+    // La carte tombe là où il a explosé, droit devant : on avance la ramasser.
+    await bossPage.keyboard.down('KeyW')
+    await bossPage.waitForSelector('#card:not([hidden])', { timeout: 6000 })
+    await bossPage.keyboard.up('KeyW')
+    console.log('OK boss vaincu et carte')
+
+    // Le mortier et le fondeur blessent un joueur immobile en quelques secondes.
+    for (const [url, name] of [[mortar, /MORTIER/], [smelter, /FONDEUR/]]) {
+      await start(url)
+      await bossPage.waitForSelector('#boss:not([hidden])')
+      assert.match(await bossPage.textContent('#boss'), name)
+      await bossPage.waitForFunction(() => parseFloat(document.querySelector('#life i').style.width) < 100, null, { timeout: 9000 })
+    }
+    console.log('OK mortier et fondeur')
+
+    // Le frelon vole au-dessus de la ligne de mire : tirer droit devant ne le touche jamais.
+    const bossWidth = page => page.evaluate(() => parseFloat(document.querySelector('#boss i').style.width))
+    await start(hornet)
+    await bossPage.waitForSelector('#boss:not([hidden])')
+    await bossPage.keyboard.down('KeyF')
+    await bossPage.waitForTimeout(2500)
+    await bossPage.keyboard.up('KeyF')
+    assert.equal(await bossWidth(bossPage), 100, 'le frelon vole trop haut pour un tir à l’horizontale')
+    await bossPage.close()
+    // À la manette, le joueur lève la vue au stick droit, puis l'aide à la visée ajuste le viseur
+    // sur lui pendant le tir : il encaisse.
+    const hornetPad = watch(await browser.newPage({ viewport: { width: 960, height: 540 } }))
+    await hornetPad.addInitScript(() => {
+      window.testPad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }
+      navigator.getGamepads = () => [window.testPad]
+    })
+    await hornetPad.goto(hornet2)
+    await hornetPad.evaluate(() => { window.testPad.buttons[0].pressed = true })
+    await hornetPad.waitForSelector('#hud:not([hidden])')
+    await hornetPad.evaluate(() => { window.testPad.buttons[0].pressed = false; window.testPad.axes[3] = -.6 })
+    await hornetPad.waitForTimeout(300)
+    await hornetPad.evaluate(() => { window.testPad.axes[3] = 0; window.testPad.buttons[7].pressed = true })
+    await hornetPad.waitForFunction(() => parseFloat(document.querySelector('#boss i').style.width) < 100, null, { timeout: 9000 })
+    await hornetPad.evaluate(() => { window.testPad.buttons[7].pressed = false })
+    console.log('OK frelon')
+    await hornetPad.close()
 
     assert.deepEqual(errors, [])
   } finally {
