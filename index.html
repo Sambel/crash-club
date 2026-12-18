@@ -356,6 +356,10 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 #droneCall span:after{content:'';background:#ffdc47;position:absolute;bottom:0;left:0;height:4px;width:var(--remain)}
 #droneCall canvas{position:static;width:48px;height:28px}
 #droneCall kbd{font-size:14px}
+#droneCall.guiding{pointer-events:none;background:#fff0a3}
+#droneCall.guiding kbd{display:none}
+#droneCall strong{font:inherit}
+#heatHud.piloting #heatSites,#heatHud.piloting #heatShop{visibility:hidden}
 @media(max-width:760px),(max-height:520px){
  #heatRoute{width:188px;padding:4px 7px}
  #dest{font-size:8px}
@@ -379,6 +383,13 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
  #heatStats{padding:0 5px;bottom:2%}
 }
 @media(max-width:620px),(pointer:coarse){#droneCall kbd{display:none}#droneCall{font-size:16px;gap:5px}}
+@media(orientation:landscape){
+ #droneCall.guiding{top:3%;bottom:auto;left:55%}
+}
+@media(orientation:landscape) and (max-width:680px){
+ #droneCall.guiding canvas{display:none}
+ #droneCall.guiding{font-size:14px}
+}
 #armCards:has(button:nth-child(4)){display:grid;grid-template-columns:repeat(4,min(22.7vw,211px))}
 #armCards button:not(:only-child){width:100%;padding:10px 7px;gap:6px}
 #armCards .vstage{height:105px}
@@ -440,7 +451,7 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
   </svg>
  </span>
 </button>
-<button id="droneCall" hidden aria-keyshortcuts="D"><span>SNIPER <b>3 s</b></span><canvas width="72" height="42" aria-hidden="true"></canvas>ENVOYER LE DRONE <kbd>D</kbd></button>
+<button id="droneCall" hidden aria-keyshortcuts="D"><span>SNIPER <b>3 s</b></span><canvas width="72" height="42" aria-hidden="true"></canvas><strong>DRONE</strong> <kbd>D</kbd></button>
 <div id="heatSites"></div><div id="heatStats"><span></span><b aria-label="Budget"></b><small aria-label="Score"></small></div><div id="heatEarn" aria-hidden="true"></div><div id="heatNote"></div><div id="heatShop">
 <button>ESCORTE<small>65 $</small></button><button>IEM<small>PRÊTE</small></button><button>VAGUE ▶</button></div></div>
 <dialog id="armory" aria-labelledby="armTitle">
@@ -3367,7 +3378,7 @@ function soundtrack(ac){
  echo.connect(low).connect(send).connect(bus)
  for(const [name,b64] of Object.entries(samples)){
    const raw=Uint8Array.from(atob(b64),x=>x.charCodeAt(0))
-   ac.decodeAudioData(raw.buffer).then(b=>bank[name]=b)
+   ac.decodeAudioData(raw.buffer,b=>{bank[name]=b},()=>{})?.catch(()=>{})
  }
  function play(name,level,pitch,pan=0,delay=0){
    if(!bank[name])return
@@ -3460,6 +3471,43 @@ function soundtrack(ac){
    src.start(t+.055,delta<.32?.084:0)
    if(amount>=50)voice(t+.31,2093,.39,.18,'sine',2093)
  }
+ // Layered rotor pass and a short, percussive burst with reflected shots.
+ function flyby(){
+  const t=ac.currentTime
+  const p=ac.createStereoPanner()
+  p.pan.setValueAtTime(-.8,t);p.pan.linearRampToValueAtTime(.32,t+.42);p.connect(bus)
+  for(const f of [73,148,291,438]){
+   const o=ac.createOscillator(),v=ac.createGain()
+   o.type='triangle';o.frequency.setValueAtTime(f,t)
+   o.frequency.exponentialRampToValueAtTime(f*2.7,t+.17)
+   o.frequency.exponentialRampToValueAtTime(f*.89,t+.68)
+   for(let j=0;j<=32;j++)v.gain.linearRampToValueAtTime((j%2?.09:.022)*Math.sin(j*Math.PI/32),t+j*.022)
+   o.connect(v).connect(p);o.start(t);o.stop(t+.71)
+  }
+ }
+ let report
+ function droneShot(round){
+  if(!report){
+   const rate=ac.sampleRate
+   report=ac.createBuffer(1,Math.ceil(rate*.32),rate)
+   const a=report.getChannelData(0)
+   let low=0,phase=0
+   for(let i=0;i<a.length;i++){
+    const t=i/rate,n=Math.random()*2-1
+    low+=.17*(n-low);phase+=Math.PI*2*(65+211*Math.exp(-t*82))/rate
+    a[i]=(n-low)*Math.exp(-t*124)*.83+low*Math.exp(-t*19)*1.7+
+      .75*Math.sin(phase)*Math.exp(-t*31)+.17*Math.sin(2*Math.PI*1810*t)*Math.exp(-t*93)
+   }
+  }
+  const t=ac.currentTime
+  for(const delay of [0,.117]){
+   const src=ac.createBufferSource(),gain=ac.createGain(),p=ac.createStereoPanner()
+   src.buffer=report;src.playbackRate.value=(delay?.81:1)+.035*(round%3)
+   gain.gain.value=delay?.17:.89;p.pan.value=delay?-.43:round%2?.29:.09
+   src.connect(gain).connect(p).connect(bus);src.start(t+delay)
+  }
+  if(round===1||round===5)voice(t+.065,2800,.19,.085,'triangle',860)
+ }
  function pickup(kind){
    const t=ac.currentTime
    if(kind==='cash'){
@@ -3475,8 +3523,8 @@ function soundtrack(ac){
    lastPanic=ac.currentTime
    play('yell',.32,.68+Math.random()*.49,pan)
  }
- function update(game,off,musicOn){
-   score(game,ac.currentTime,musicOn&&!off)
+ function update(game,off,musicOn,musicOff=off){
+   score(game,ac.currentTime,musicOn&&!musicOff)
    const t=ac.currentTime,driving=game.state==='drive'&&!off,s=game.speed
    const heli=game.heli,fall=heli.phase==='fall'
    rotor.gain.setTargetAtTime(!off&&heli.phase!=='wreck'&&(driving||game.state==='crash')?.09:0,t,.08)
@@ -3523,7 +3571,7 @@ function soundtrack(ac){
      crashSound(ac,kind,p,bus)
    }
  }
- return {update,hit,panic,pickup,cashRegister}
+ return {update,hit,panic,pickup,cashRegister,flyby,droneShot}
 }
 
 </script><script>
@@ -4214,17 +4262,27 @@ window.HEAT_VEHICLES={...VEHICLES,vault}
 window.drawHeatDrone=function(ctx,t){
  const box=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(round(x),round(y),round(w),round(h))}
  for(const d of [-1,1])for(const side of [-1,1]){
-  const x=side*18-d*4,y=d*8-4
-  ctx.strokeStyle=ink;ctx.lineWidth=6
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,y);ctx.stroke()
-  box(x-5,y-3,10,9,ink);box(x-3,y-2,6,5,cyan)
-  const w=9+3*cos(t*54+d*side)
-  box(x-w-1,y-6,2*w+2,5,ink);box(x-w,y-5,2*w,2,'#ceffff')
+  const x=side*20-d*3,y=d*9-4
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,y)
+  ctx.strokeStyle=ink;ctx.lineWidth=7;ctx.stroke()
+  ctx.strokeStyle='#647595';ctx.lineWidth=3;ctx.stroke()
+  box(x-5,y-3,10,10,ink);box(x-3,y-2,6,6,'#465679')
+  box(x-3,y+1,6,2,d<0?'#ff643c':cyan)
+  ctx.beginPath();ctx.ellipse(x,y-5,12,3,0,0,PI*2)
+  ctx.fillStyle='#98edff60';ctx.fill()
+  const w=4+8*Math.abs(cos(t*42+d*side))
+  box(x-w-1,y-6,2*w+2,3,ink);box(x-w,y-5,2*w,1,'#ceffff')
+  box(x-2,y-7,4,3,gold)
  }
- box(-13,-8,26,17,ink);box(-10,-11,20,10,ink)
- box(-10,-6,20,10,'#3891b5');box(-8,-9,16,8,'#efffff')
- box(-7,-2,14,5,ink);box(-5,-1,10,2,cyan)
- box(-6,5,12,8,ink);box(-3,6,6,5,cyan);box(-1,7,2,2,'white')
+ box(-14,-8,28,17,ink);box(-10,-13,20,24,ink)
+ box(-11,-7,22,10,'#52668e');box(-8,-11,16,6,'#ccf4ef')
+ box(-9,-5,18,4,'#98aacc');box(-4,-11,8,7,'#3e516b')
+ box(-13,-3,26,6,ink);box(-9,-2,18,3,cyan);box(-5,-2,7,2,'white')
+ for(const d of [-1,1]){
+  box(d*10-3,4,6,10,ink);box(d*10-2,4,4,6,gold)
+  box(d*10-2,7,4,2,'#ac4f2e')
+ }
+ box(-6,4,12,11,ink);box(-4,6,8,7,'#126788');box(-3,6,6,5,cyan);box(-2,6,3,3,'white')
 }
 
 class Heat{
@@ -4509,11 +4567,36 @@ class Heat{
   this.gains.push(gain)
  }
  get aiming(){return this.sniper?.phase==='aim'}
+ get guiding(){return this.aiming&&!!this.sniper.drone}
+ get droneTime(){return this.aiming?max(0,4.5-this.sniper.t):0}
  sendDrone(){
-  if(!this.aiming||this.state!=='drive')return
-  this.sniper.phase='intercept';this.sniper.t=0
-  this.note('DRONE EN APPROCHE')
-  this.tone(150,1450,.42,.18)
+  if(!this.aiming||this.guiding||this.state!=='drive')return
+  const s=this.sniper
+  s.drone={x:-140,y:145,fly:0,bank:0}
+  s.t=min(s.t,2.2)
+  this.preview=null
+  this.sound?.flyby?.()
+  this.tone(185,680,.24,.14)
+ }
+ guideDrone(px,py){
+  if(!this.guiding||!this.view)return
+  const {ox,oy,zx,zy}=this.view
+  const d=this.sniper.drone
+  d.tx=px/zx-ox;d.ty=py/zy-oy
+ }
+ flyDrone(s,dt){
+  const d=s.drone
+  d.fly+=dt
+  const [x,y]=xy(s.x,s.y),ty=y-s.z-16
+  const u=(d.tx??-80)-d.x,v=(d.ty??64)-d.y
+  const f=min(1,dt*18,dt*830/max(1,hypot(u,v)))
+  d.x+=u*f;d.y+=v*f;d.bank+=(max(-.36,min(.36,u*.006))-d.bank)*min(1,dt*12)
+  // The reticle uses a finger-sized radius on small screens.
+  if(d.tx===undefined||hypot(d.x-x,d.y-ty)>this.lockRadius||hypot(d.tx-x,d.ty-ty)>this.lockRadius+12)return
+  s.phase='intercept';s.t=0;s.round=0
+  d.x0=d.x;d.y0=d.y
+  this.note('CIBLE VERROUILLÉE !')
+  this.tone(880,1550,.115,.15)
  }
  watchRoofs(dt){
   const s=this.sniper
@@ -4530,15 +4613,24 @@ class Heat{
   }
   s.t+=dt;s.y+=this.roadSpeed*dt
   if(s.phase==='aim'){
+   if(s.drone)this.flyDrone(s,dt)
+   if(s.phase!=='aim')return
    if(Math.floor(s.t*3)!==Math.floor((s.t-dt)*3))this.tone(680+270*s.t,720+270*s.t,.08,.14)
-   if(s.t>=3){
+   if(s.t>=4.5){
     s.phase='hit';s.t=0
     this.life=max(0,this.life-10);this.shake=6;this.flare=.16
     this.burst(0,0,false,22)
     this.tone(0,0,.24,.8,true);this.tone(280,40,.35,.36)
     this.note('TIR DE SNIPER · −10 PV')
    }
-  }else if(s.phase==='intercept'&&s.t>=.48){
+  }else if(s.phase==='intercept'){
+   if(s.round<6&&s.t>=.2+s.round*.087){
+    this.sound?.droneShot?.(s.round)
+    this.shake=max(this.shake,1.9);s.round++
+   }
+   if(s.t<.74)return
+   this.slowmo=max(this.slowmo,.19);this.flare=max(this.flare,.12);this.shake=max(5,this.shake)
+   this.sound?.hit('crash',.78,.28)
    s.phase='clear';s.t=0
    this.stopped++;this.score+=25000;this.earn(25,s);this.speak('GOOD JOB !',true)
    this.tone(1250,95,.2,.26)
@@ -4570,7 +4662,8 @@ class Heat{
   const crossing=this.escape!==null
   this.speed=crossing?720:this.prep?235:810+this.wave*60
   // Slow the camera pan during the sight lock to keep the roof in frame.
-  this.roadSpeed=this.state==='ready'?95:crossing?175:this.sniper?54:this.speed*.32
+  const roofSpeed=this.aiming&&(this.guiding||this.sniper.t>2.8)?18:54
+  this.roadSpeed=this.state==='ready'?95:crossing?175:this.sniper?roofSpeed:this.speed*.32
   this.distance=(this.distance+dt*this.roadSpeed)%1818
   if(this.state!=='drive')return
   this.chaseTime+=dt;this.shake*=Math.exp(-dt*12)
@@ -4756,7 +4849,7 @@ class Heat{
   ctx.restore()
   const mx=x-9+48*cos(angle),my=y-18+48*sin(angle)
   if(lock){
-   const radius=18+15*(3-t)
+   const radius=18+10*this.droneTime
    line(mx,my,0,-14,'#ff113b66',6);line(mx,my,0,-14,'#ff243c',2)
    ctx.beginPath();ctx.arc(0,-14,radius,0,PI*2)
    ctx.strokeStyle='#ff1539';ctx.lineWidth=3;ctx.stroke()
@@ -4765,15 +4858,55 @@ class Heat{
     line((radius-7)*cos(a),-14+(radius-7)*sin(a),(radius+5)*cos(a),-14+(radius+5)*sin(a),'#fff4bf',3)
    }
    box(-3,-17,6,6,'#ff1539')
+   if(s.drone){
+    const d=s.drone,r=this.lockRadius
+    const a=Math.atan2(y-16-d.y,x-d.x)
+    ctx.save();ctx.translate(x,y-16)
+    ctx.lineWidth=4;ctx.strokeStyle=cyan
+    for(let i=0;i<4;i++){
+     const v=i*PI/2+t*1.6
+     ctx.beginPath();ctx.arc(0,0,r,v,v+1.05);ctx.stroke()
+    }
+    ctx.restore()
+    const size=.87+.44*max(0,1-d.fly*3)
+    for(let j=40;j<hypot(x-d.x,y-16-d.y)-r;j+=14)
+     box(d.x+cos(a)*j-2,d.y+sin(a)*j-2,4,4,cyan)
+    ctx.save();ctx.translate(d.x,d.y+2*sin(17*t));ctx.rotate(d.bank)
+    ctx.scale(size,size);drawHeatDrone(ctx,this.chaseTime);ctx.restore()
+   }
   }else if(hit){
    if(t<.16)beam(mx,my,0,-14,'#ff4126')
   }else{
-   const f=clear?1:min(1,t/.42),out=clear?max(0,(t-.45)/.4):0
-   const dx=round(min(x+78,144)*f+70*out),dy=round(-18+(y-59)*f-54*sin(f*PI)-120*out)
-   if((!clear&&f>.74)||(clear&&t<.14))beam(dx,dy+8,x,y-18,cyan)
+   const d=s.drone,f=clear?1:1-(1-min(1,t/.23))**3,out=clear?min(1,t/.64):0
+   const age=clear?.74+t:t
+   const dx=d.x0+(x-113-d.x0)*f+235*out*out
+   const dy=d.y0+(y-91-d.y0)*f-29*sin(PI*f)-175*out
+   const a=Math.atan2(y-18-dy,x-dx)
    ctx.save();ctx.translate(dx,dy);ctx.globalAlpha=1-out
+   ctx.rotate(-.27*(1-f)+out*.38)
    drawHeatDrone(ctx,this.chaseTime)
    ctx.restore()
+   for(let j=0;j<6;j++){
+    const dt=age-.2-j*.087
+    if(dt<0||dt>.26)continue
+    const side=j%2?1:-1
+    const sx=dx+side*10+cos(a)*6,sy=dy+12+sin(a)*6
+    const tx=x+side*(13-j*2),ty=y-18+sin(j*3.7)*10
+    const u=tx-sx,v=ty-sy,head=min(1,dt/.07),tail=min(1,max(0,dt/.07-.54))
+    if(dt<.062){
+     const n=1-dt/.062
+     box(sx-13*n,sy-3,26*n,6,'#ff7128');box(sx-3,sy-12*n,6,24*n,gold)
+     box(sx-4,sy-4,8,8,'#fff')
+    }
+    if(tail<1)beam(sx+u*tail,sy+v*tail,sx+u*head,sy+v*head,'#ffae22')
+    if(dt>.065){
+     const p=(dt-.065)/.195
+     for(let i=0;i<7;i++){
+      const b=j+i*2.4,r=p*(23+i*5)
+      line(tx+r*cos(b),ty+r*sin(b)+p*p*12,tx+r*.61*cos(b),ty+r*.61*sin(b)+p*p*12,i%2?gold:'#fff5cc',3*(1-p))
+     }
+    }
+   }
   }
  }
  drawBridge(ctx,box,line,text,draw){
@@ -4867,6 +5000,8 @@ class Heat{
   // Keep the highest crew member below the cinematic bars.
   const convoyY=max(107+H*.055,H*.5-87-max(0,min(47,150-h*.18))/z)
   const oy=ready?H*(h<=530?.315:portrait?.35:.37):convoyY*(1-pan)+(H*.5-15)*pan
+  this.view={ox,oy,zx:w/W,zy:h/H}
+  this.lockRadius=max(34,26*W/w)
   this.speakerX=(ox-(this.gunner?34:0))*w/W
   this.speakerY=(oy-48)*h/H
   if(this.bang){
@@ -5098,7 +5233,65 @@ function savedVehicle(){
  return selectedMap==='heat'?'vault':'sport'
 }
 selectedVehicle=savedVehicle()
-function ensureAudio(){if(!ac){ac=new AudioContext();mix=soundtrack(ac)}ac.resume()}
+const touchAudio=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+let mobileTrack,trackSession,startingTrack=false,mediaFailed=false
+function ensureAudio(){
+ if(!ac){
+  if(touchAudio&&navigator.audioSession){
+   try{navigator.audioSession.type='playback'}catch{}
+  }
+  ac=new AudioContext()
+  mix=soundtrack(ac)
+ }
+ if(ac.state!=='running')ac.resume()?.catch(()=>{})
+}
+// Road maps enter drive one physics step after the launch gesture.
+function mobileMusicActive(){
+ return g.state==='drive'||g.state==='crash'||(tap&&g.state==='ready')
+}
+// Start native media synchronously in the touch/click handler. Keep Web Audio
+// available for effects and as a fallback if the browser rejects the MP3.
+function syncMobileMusic(){
+ if(!touchAudio||!samples.midnight)return
+ const playing=!muted&&musicOn&&!paused&&!document.hidden&&mobileMusicActive()
+ if(!playing){
+  if(mobileTrack&&!mobileTrack.paused)mobileTrack.pause()
+  return
+ }
+ if(trackSession!==g){
+  mediaFailed=false;trackSession=g
+  if(mobileTrack)mobileTrack.currentTime=0
+ }
+ if(mediaFailed||startingTrack)return
+ if(!mobileTrack){
+  mobileTrack=new Audio()
+  mobileTrack.loop=true
+  mobileTrack.setAttribute('playsinline','')
+  mobileTrack.src='data:audio/mpeg;base64,'+samples.midnight
+  mobileTrack.onerror=()=>{mediaFailed=true}
+ }
+ if(!mobileTrack.paused)return
+ mobileTrack.volume=.58
+ startingTrack=true
+ const attempt=mobileTrack.play()
+ Promise.resolve(attempt).catch(e=>{
+  if(e.name!=='AbortError')mediaFailed=true
+ }).finally(()=>{startingTrack=false})
+}
+function resumeMobileAudio(){
+ if(!touchAudio||!ac||document.hidden)return
+ ensureAudio()
+ syncMobileMusic()
+}
+document.addEventListener('touchend',resumeMobileAudio,{passive:true,capture:true})
+document.addEventListener('visibilitychange',()=>{
+ if(!touchAudio||!ac)return
+ if(!document.hidden){resumeMobileAudio();return}
+ // Animation frames can stop before the mixer gets a chance to fade out.
+ mobileTrack?.pause()
+ ac.suspend().then(()=>{if(!document.hidden)ensureAudio()}).catch(()=>{})
+})
+window.addEventListener('pageshow',resumeMobileAudio)
 function burstFx(container,color,count=18){
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
  const ring=document.createElement('i');ring.className='shockRing';ring.style.setProperty('--color',color)
@@ -5290,6 +5483,10 @@ function drawAwards(dt,w,h,W,H){
 function reset(){payouts=[];$('#payouts').replaceChildren();rankFx.replaceChildren();lastRank=-1;loadMap(selectedMap);fx=createFX();g=newGame();particles=[];shake=0;cx=cy=zoom=null;previous='';paused=tap=false;keys.clear();$('#modal').hidden=true;$('#modal').classList.remove('paused');$('#best').textContent=cash(best);selectVehicle(selectedVehicle,false);selectMap(selectedMap,false)}
 reset()
 function action(){
+ runAction()
+ syncMobileMusic()
+}
+function runAction(){
  ensureAudio()
  if(g.state==='done'){reset();return}
  if(paused){pause();return}
@@ -5313,11 +5510,11 @@ function action(){
 }
 function pause(){
  if(g.state==='done')return
- paused=!paused;$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
+ paused=!paused;syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
 }
 $('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=$('#heatRoute').onclick=pause
 let musicOn=true
-$('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn))}
+$('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn));syncMobileMusic()}
 let drag
 canvas.onpointerdown=e=>{
  if(g.map==='salon'||!g.airborne)return
@@ -5330,7 +5527,7 @@ canvas.onpointermove=e=>{
  g.player.tilt=drag.b+(drag.y-e.clientY)*.028
 }
 canvas.onlostpointercapture=()=>drag=null
-$('#sound').onclick=()=>{muted=!muted;$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted))}
+$('#sound').onclick=()=>{muted=!muted;$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted));syncMobileMusic()}
 onkeydown=e=>{
  if(arm.open||e.target.closest?.('.siteBtn,#heatRoute,#modal aside button')&&['Space','Enter'].includes(e.code))return
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape','KeyR','KeyP'].includes(e.code))e.preventDefault()
@@ -5587,7 +5784,7 @@ function animateArmory(now){
 // the way to its outer pixels, including raised arms and the satellite dish.
 let crewPointer,pressedCrew
 function updateCrewHover(){
- if(!crewPointer||g.map!=='heat'||paused||arm.open)return
+ if(!crewPointer||g.map!=='heat'||paused||arm.open||g.guiding)return
  const hit=g.crewAt(crewPointer.x,crewPointer.y)
  g.preview=hit
  const cursor=hit?'pointer':''
@@ -5604,7 +5801,7 @@ canvas.addEventListener('pointerleave',()=>{
 })
 canvas.addEventListener('pointerdown',e=>{
  pressedCrew=null
- if(g.map!=='heat'||paused||arm.open||e.button!==0)return
+ if(g.map!=='heat'||paused||arm.open||g.guiding||e.button!==0)return
  pressedCrew=g.crewAt(e.offsetX,e.offsetY,e.pointerType!=='mouse')
 })
 canvas.addEventListener('click',()=>{
@@ -5655,7 +5852,19 @@ function syncSites(){
  })
 }
 const droneCall=$('#droneCall'),droneIcon=droneCall.querySelector('canvas').getContext('2d')
-droneCall.onclick=()=>{if(!paused&&g.map==='heat'&&!arm.open)g.sendDrone()}
+function launchDrone(){
+ if(!paused&&g.map==='heat'&&!arm.open)g.sendDrone()
+}
+droneCall.onpointerenter=e=>{if(e.pointerType==='mouse')launchDrone()}
+droneCall.onpointerdown=droneCall.onclick=launchDrone
+function pilotDrone(e){
+ if(!g.guiding||paused||arm.open||droneCall.contains(e.target)&&e.type==='pointerdown')return
+ if(e.target.closest?.('#heatRoute,#modal'))return
+ const bounds=canvas.getBoundingClientRect()
+ g.guideDrone(e.clientX-bounds.left,e.clientY-bounds.top)
+}
+window.addEventListener('pointermove',pilotDrone,true)
+window.addEventListener('pointerdown',pilotDrone,true)
 function routeHud(){
  const crossing=g.escape!==null
  const done=crossing?5:g.wave-(g.prep?0:1)
@@ -5670,10 +5879,15 @@ function routeHud(){
   })
   $('#dest').textContent=crossing?'PONT ATTEINT !':'GET TO THE BRIDGE'
  }
+ $('#heatHud').classList.toggle('piloting',g.guiding)
  droneCall.hidden=!g.aiming
  if(g.aiming){
-  const time=Math.ceil((3-g.sniper.t)*10)/10
-  droneCall.style.setProperty('--remain',time*100/3+'%')
+  const time=Math.ceil(g.droneTime*10)/10
+  droneCall.classList.toggle('guiding',g.guiding)
+  const label=g.guiding?(touchAudio?'GLISSE SUR LE SNIPER':'VISE LE SNIPER'):'PILOTER LE DRONE'
+  const prompt=droneCall.querySelector('strong')
+  if(prompt.textContent!==label)prompt.textContent=label
+  droneCall.style.setProperty('--remain',time*100/4.5+'%')
   droneCall.querySelector('b').textContent=time.toFixed(1)+' s'
   droneIcon.setTransform(1,0,0,1,36,23);droneIcon.clearRect(-36,-23,72,42)
   drawHeatDrone(droneIcon,g.chaseTime)
@@ -5830,11 +6044,21 @@ let last=performance.now()
 function frame(now){
  requestAnimationFrame(frame)
  const dt=Math.min(.06,(now-last)/1000);last=now
- mix?.update(g,muted||paused||arm.open,musicOn)
+ if(mobileTrack&&!mobileTrack.paused&&!mobileMusicActive())mobileTrack.pause()
+ const nativeMusic=mobileTrack&&!mobileTrack.paused&&!mediaFailed
+ mix?.update(g,muted||paused||arm.open,musicOn&&!nativeMusic,muted||paused||document.hidden)
  if(arm.open){animateArmory(now);return}
  if(paused)return
  if(g.map==='heat'){
   if(g.state==='ready')drawPicker(now)
+  if(g.guiding){
+   const dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
+   const dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'))
+   if(dx||dy){
+    const d=g.sniper.drone
+    d.tx=(d.tx??d.x)+dx*dt*330;d.ty=(d.ty??d.y)+dy*dt*330
+   }
+  }
   g.step(dt);updateCrewHover();g.draw(ctx,map,dt,now);heatHud()
   return
  }
