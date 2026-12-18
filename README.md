@@ -42,7 +42,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 
 | Game | How to play | Key files |
 | --- | --- | --- |
-| [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrow keys. Hold Space to boost. Shift lets you glide in Free Flight or fire in Mission. Press R to barrel roll. | [sky.js](sky.js), [glide.js](glide.js), [lagoon.js](lagoon.js), [aircraft.js](aircraft.js) |
+| [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrows. Hold Space to boost and press R to roll. Shift glides in Free Flight or fires in Mission. In Free Flight, press E to land on water and E near a buoy to explore on foot. | [sky.js](sky.js), [glide.js](glide.js), [shore.js](shore.js), [cumulus.js](cumulus.js), [aircraft.js](aircraft.js) |
 | [Super Strike](https://sambel.github.io/crash-club/#foot) | Six-a-side football. Move with the arrows and sprint with Shift. X passes or switches players, V lobs, and C charges a shot or tackles. | [foot.js](foot.js), [foot.html](foot.html) |
 | [HEAT](https://sambel.github.io/crash-club/#heat) | Place reinforcements on the + markers, start the wave, and protect the convoy until it reaches the bridge. Press D to call the drone, then aim at the sniper. | [heat.js](heat.js), [crew.js](crew.js), [heat-radio.js](heat-radio.js) |
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← → and cycle maps with M. Press Space to launch and again to detonate. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
@@ -51,6 +51,12 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 | [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or F to fire, press Space to jump, and slide with Shift. Press M or tap the minimap to pause and see your objective. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
 **Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway)
+
+### Your first stop in Sky Bandits
+
+Choose **Vol libre**. Hold ↑ to climb through the clouds to 500 m. Press **E** (Y on a gamepad, **AMERRIR** on touch) to descend to the water. Use ↑ to taxi, ↓ to slow down, and ← → to turn. A red buoy marks a nearby island. Press **E** again or tap **ACCOSTER** to go ashore.
+
+Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The three shells on each beach play a melody. Take your time. When the jetty is out of view, follow the little plane at the edge of the screen. Return to the jetty and press **E** or tap **EMBARQUER**. Hold Space, RT, or **DÉCOLLER** to take off.
 
 ## Make a game in the same style
 

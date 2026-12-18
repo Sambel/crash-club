@@ -7,7 +7,7 @@ function createFlight(c,project,theta){
  const ease=(a,b,f)=>a+(b-a)*(1-Math.exp(-f))
  const white='#fffde4',foam='#b8ffff',deep='#145887'
  const sky=[],spray=[]
- let cells=[],cx,cz,drops=0,light=0,wind=0,flock
+ let cells=[],cx,cz,drops=0,wind=0,flock
  function region(p){
   let x=floor(p.x/460),z=floor(p.z/460)
   if(x===cx&&z===cz)return
@@ -30,54 +30,86 @@ function createFlight(c,project,theta){
   }
   cells.sort((a,b)=>(a.x-b.x)*sin(theta)-(a.z-b.z)*cos(theta))
  }
+ // Distance to the navigable edge of a reef, allowing for the wing tips.
+ const clearance=(a,x,z)=>hypot(a.x-x,a.z-z)-(107*a.size+25)
+ function nearest(p){
+  let dist=Infinity,closest=null
+  for(const a of cells)if(a.kind==='land'){
+   const d=clearance(a,p.x,p.z)
+   if(d<dist){dist=d;closest=a}
+  }
+  p.islandDistance=dist
+  p.nearIsland=dist<155?closest:null
+ }
+ function action(p){
+  if(p.mode==='air'){
+   p.mode='landing';p.spin=0;p.boosting=false;p.throttleLock=true
+  }else if(p.mode==='landing'){
+   p.mode='air';p.alt=max(32,p.y)
+  }else if(p.mode==='water'){
+   if(p.nearIsland){
+    p.berth=p.nearIsland;p.mode='mooring'
+   }else takeoff(p)
+  }
+ }
+ function takeoff(p){
+  p.mode='takeoff';p.runway=0;p.alt=47
+ }
+ function taxi(p,u,dt,t){
+  const mooring=p.mode==='mooring'
+  if(mooring){
+   const a=p.berth,heading=Math.atan2(a.x-p.x,a.z-p.z)
+   const delta=heading-p.yaw
+   p.yaw+=Math.atan2(sin(delta),cos(delta))*(1-Math.exp(-dt*5))
+   p.speed=ease(p.speed,clamp(clearance(a,p.x,p.z)*1.8,14,86),dt*4)
+   p.drift=heading
+  }else{
+   p.dx=ease(p.dx,u.x,dt*6)
+   p.yaw+=dt*1.65*p.dx
+   p.drift=ease(p.drift,p.yaw,dt*4)
+   p.speed=ease(p.speed,u.y>0?u.y*47:0,dt*(u.y<0?5:1.55))
+  }
+  p.vx=p.speed*sin(p.drift);p.vz=p.speed*cos(p.drift)
+  p.x+=dt*p.vx;p.z+=dt*p.vz
+  for(const a of cells)if(a.kind==='land'){
+   const d=clearance(a,p.x,p.z)
+   if(d>=0)continue
+   const dir=Math.atan2(p.x-a.x,p.z-a.z)
+   p.x-=sin(dir)*d;p.z-=cos(dir)*d
+   p.speed*=.9
+  }
+  nearest(p)
+  p.y=ease(p.y,12.5+sin(t*2.7)*.98+sin(t*4.8)*.35,dt*10)
+  p.pitch=ease(p.pitch,.044*sin(t*2.4)+.028,dt*5)
+  p.bank=ease(p.bank,.055*sin(t*2)+p.dx*.065,dt*5)
+  p.skim=clamp(p.speed/23,0,1)
+  if(mooring&&(clearance(p.berth,p.x,p.z)<10||p.moorTime>3)){
+   p.mode='docked';p.speed=p.skim=0
+   sky.length=spray.length=0
+  }
+  p.moorTime=mooring?p.moorTime+dt:0
+ }
  function start(p){
-  Object.assign(p,{speed:67,y:13,alt:13,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0})
+  Object.assign(p,{mode:'air',propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0})
   sky.length=spray.length=0;drops=wind=0;flock=null
-  region(p)
+  region(p);nearest(p)
  }
  function update(p,u,dt,t){
   region(p)
-  // Bank first. The nose rotates into the turn, then momentum follows it.
-  p.dx=ease(p.dx,u.x,dt*7.7)
-  p.dy=ease(p.dy,u.y,dt*6.8)
-  const speed=p.speed/86
-  p.turn=ease(p.turn,p.dx*1.76/(.72+.28*speed),dt*8)
-  p.bank=ease(p.bank,p.dx*1.02+.027*sin(t*2.7),dt*9.5)
-  p.yaw+=p.turn*dt
-  p.drift=ease(p.drift,p.yaw,dt*(u.turbo?4.6:6.7))
-  const sn=sin(p.drift),cs=cos(p.drift)
-  p.boosting=!!u.turbo
-  const thrust=u.turbo?155:u.coast?39:76
-  p.speed=ease(p.speed,max(29,thrust-22*p.dy-11*abs(p.dx)),dt*(u.turbo?2.45:1.75))
-  p.vx=p.speed*sn;p.vz=p.speed*cs
-  p.x+=dt*p.vx;p.z+=dt*p.vz
-  p.alt=clamp(p.alt+dt*p.dy*(65+speed*14),8,189)
-  // A soft updraft clears the canopy, even if a dive is held.
-  let floorY=8,aheadY=8
-  for(const a of cells)if(a.kind==='land'){
-   const d=hypot(a.x-p.x,a.z-p.z)/a.size
-   if(d<305){
-    const high=(a.id%3===0?55:a.id%3===1?116:139)*a.size
-    const n=clamp((151-d)/94,0,1)
-    floorY=max(floorY,high*n*n*(3-2*n))
-    const ahead=hypot(a.x-p.x-p.vx*.57,a.z-p.z-p.vz*.57)/a.size
-    const f=clamp((178-ahead)/116,0,1)
-    aheadY=max(aheadY,high*f*f*(3-2*f))
-   }
-  }
-  const altitude=max(p.alt,aheadY,floorY)
-  const before=p.y
-  p.y=max(floorY,ease(p.y,altitude,dt*(altitude>p.y?5:3.6)))
-  const pitch=clamp((p.y-before)/dt/87,-1,1)
-  p.pitch=ease(p.pitch,pitch*.47+.019*sin(t*3.1),dt*7)
-  p.skim=clamp((40-p.y)/28,0,1)
-  p.lookX=ease(p.lookX,sn*83,dt*2.8)
-  p.lookZ=ease(p.lookZ,cs*83,dt*2.8)
-  p.zoom=ease(p.zoom,1.08-(p.speed-65)*.00165-(p.y-8)*.00183,dt*2.1)
+  if(!u.turbo)p.throttleLock=false
+  if(p.mode==='water'&&u.turbo&&!p.throttleLock)takeoff(p)
+  if(p.mode==='water'||p.mode==='mooring')taxi(p,u,dt,t)
+  else fly(p,u,dt,t)
+  const afloat=p.mode==='water'||p.mode==='mooring'
+  const sn=sin(p.drift),cs=cos(p.drift),speed=p.speed/86
+  const lead=afloat?min(58,p.speed*1.5):83
+  const a=afloat&&p.nearIsland
+  p.lookX=ease(p.lookX,a?(a.x-p.x)*.31:sn*lead,dt*2.8)
+  p.lookZ=ease(p.lookZ,a?(a.z-p.z)*.31:cs*lead,dt*2.8)
+  p.zoom=ease(p.zoom,afloat?1.24:max(.62,1.08-(p.speed-65)*.00145-(p.y-16)*.00089),dt*2.1)
   wind+=dt*p.speed
-  light=(.5-.5*cos(t*.047))**1.65
-  drops-=dt
-  if(drops<=0){
+  drops=max(-.01,drops-dt)
+  if(drops<=0&&p.speed>3){
    drops+=.035
    const roll=p.bank+(p.spin?p.roll*2*PI*(1-p.spin/.58):0)
    const tip=43*cos(roll),x=p.x,z=p.z,y=p.y
@@ -95,6 +127,56 @@ function createFlight(c,project,theta){
    const o=spray[i]
    o.x+=o.vx*dt;o.z+=o.vz*dt;o.y+=o.vy*dt;o.vy-=164*dt
    if(o.y<0)spray.splice(i,1)
+  }
+ }
+ function fly(p,u,dt,t){
+  const landing=p.mode==='landing',launch=p.mode==='takeoff'
+  const speed=p.speed/86
+  p.dx=ease(p.dx,landing?u.x*.48:u.x,dt*7.7)
+  p.dy=ease(p.dy,landing?-1:launch?.5:u.y,dt*6.8)
+  p.turn=ease(p.turn,p.dx*1.76/(.72+.28*speed),dt*8)
+  p.bank=ease(p.bank,p.dx*(launch?.28:1.02)+.027*sin(t*2.7),dt*9.5)
+  p.yaw+=p.turn*dt
+  p.drift=ease(p.drift,p.yaw,dt*(u.turbo?4.6:6.7))
+  const sn=sin(p.drift),cs=cos(p.drift)
+  p.boosting=!landing&&!!u.turbo
+  const thrust=u.turbo?155:u.coast?39:76
+  const cruise=max(29,thrust-22*p.dy-11*abs(p.dx))
+  const approach=p.y>68?102:p.islandDistance<25?72:34
+  p.speed=ease(p.speed,landing?approach:launch?103:cruise,dt*(landing?2.8:u.turbo?2.45:1.75))
+  p.vx=p.speed*sn;p.vz=p.speed*cs
+  p.x+=dt*p.vx;p.z+=dt*p.vz
+  nearest(p)
+  if(launch){
+   p.runway+=dt
+   p.alt=12.5+min(1,p.runway**2)*42
+   if(p.runway>=1){p.mode='air';p.alt=55}
+  }else if(landing)p.alt=max(12.5,min(p.y,p.alt)-dt*(p.y>95?132:51))
+  else p.alt=clamp(p.alt+dt*p.dy*(76+speed*18),16,512)
+  // Follow the canopy. An approach over land continues until both floats clear the reef.
+  let floorY=landing||launch?12.5:16,aheadY=floorY
+  for(const a of cells)if(a.kind==='land'){
+   const d=hypot(a.x-p.x,a.z-p.z)/a.size
+   if(d<305){
+    const high=(a.id%3===0?55:a.id%3===1?116:139)*a.size
+    const n=clamp((151-d)/94,0,1)
+    floorY=max(floorY,high*n*n*(3-2*n))
+    const ahead=hypot(a.x-p.x-p.vx*.57,a.z-p.z-p.vz*.57)/a.size
+    const f=clamp((178-ahead)/116,0,1)
+    aheadY=max(aheadY,high*f*f*(3-2*f))
+   }
+  }
+  const altitude=max(p.alt,aheadY,floorY),before=p.y
+  p.y=max(floorY,ease(p.y,altitude,dt*(altitude>p.y?5:3.6)))
+  const pitch=clamp((p.y-before)/dt/87,-1,1)
+  p.pitch=ease(p.pitch,pitch*.47+.019*sin(t*3.1),dt*7)
+  p.skim=clamp((43-p.y)/27,0,1)
+  if(landing&&p.y<15&&p.islandDistance>=0){
+   p.mode='water';p.pitch=.095;p.turn=0;p.dx=p.dy=0;p.moorTime=0
+   for(let i=0;i<56;i++){
+    const side=(i%2?1:-1),v=side*(15+Math.random()*45)
+    spray.push({x:p.x+14*cs*side,z:p.z-14*sn*side,y:2,vx:cs*v-sn*12,vz:-sn*v-cs*12,vy:16+Math.random()*42,t})
+   }
   }
  }
  function wake(t,k){
@@ -128,12 +210,18 @@ function createFlight(c,project,theta){
    let last=null
    for(const o of sky){
     const age=t-o.t
-    if(age>1.16)continue
+    const high=clamp((o.y-160)/215,0,1),life=1.16+1.48*high
+    if(age>life||o.y<16){last=null;continue}
     const d=dir*o.tip
     const [x,y]=project(o.x+o.cs*d,o.y+7-dir*o.side*39+age*3,o.z-o.sn*d)
     if(last){
-     c.globalAlpha=clamp((1-age/1.16)**1.4*(o.roll?1:.17+.32*abs(o.side)+.27*(o.power-.6)),0,1)
-     line(c,x,y,...last,white,k*(o.roll?3:1.45))
+     const trail=clamp((1-age/life)**1.4*(o.roll?1:.17+.74*high+.32*abs(o.side)+.27*(o.power-.6)),0,1)
+     if(high>.1){
+      c.globalAlpha=trail*.23*high
+      line(c,x,y,...last,'#acccff',k*(5+age*7))
+     }
+     c.globalAlpha=trail
+     line(c,x,y,...last,white,k*(o.roll?3:1.45+high*(1.6+age)))
     }
     last=[x,y]
    }
@@ -220,29 +308,10 @@ function createFlight(c,project,theta){
   }
   c.globalAlpha=1
  }
- function clouds(p,t,k,w,h,ox,oy){
-  const amount=clamp((p.y-76)/105,0,1)
-  if(!amount)return
-  // Cumulus drift at their own speed and pass underneath the high wing.
-  const stepX=620*k,stepY=465*k
-  const u=(ox+t*5*k)%stepX,v=(oy-t*2*k)%stepY
-  for(let x=u-stepX;x<w+stepX;x+=stepX)for(let y=v-stepY;y<h+stepY;y+=stepY){
-   if(x<-154*k||x>w+154*k||y<-120*k||y>h+110*k)continue
-   c.save();c.translate(x,y);c.scale(k,k)
-   c.globalAlpha=amount*.16
-   oval(c,25,76,108,27,'#233c92')
-   for(let j=0;j<3;j++){
-    c.globalAlpha=amount*(.51+j*.16)
-    const col=['#c5dafa','#fff4dc','#fffdf4'][j]
-    for(let i=0;i<12;i++){
-     const a=i/11*2-1,r=20+27*(1-a*a)+sin(i*74)*7
-     oval(c,a*95,6*sin(i*71)-j*8,r-j*3,r*.61-j*2,col)
-    }
-   }
-   c.restore()
-  }
- }
+ const clouds=createCumulus(c,project)
+ const dusk=t=>(.5-.5*cos(t*.047))**1.65
  function world(p,t,k,w,h,ox,oy){
+  const light=dusk(t)
   c.save();c.scale(k,k)
   sea(c,w/k,h/k,ox/k,oy/k,t)
   c.restore()
@@ -287,11 +356,22 @@ function createFlight(c,project,theta){
    }
    c.globalAlpha=1;land(c,o.id,x,y,s,t)
   }
+  if(p.mode==='water'&&p.nearIsland){
+   const a=p.nearIsland,dir=Math.atan2(p.x-a.x,p.z-a.z),r=98*a.size
+   const [x,y]=project(a.x+r*sin(dir),0,a.z+r*cos(dir))
+   c.save();c.translate(x,y+sin(t*3)*1.4*k);c.scale(k,k)
+   oval(c,0,2,12,2,foam);oval(c,0,0,7,3,'#9f2543')
+   box(c,-5,-5,10,5,'#ff4538');box(c,-5,-4,10,2,white)
+   line(c,0,-5,0,-25,deep,2)
+   path(c,'#ff4034',0,-25,14,-22+sin(t*6)*2,0,-16)
+   star(c,0,-25,2+1.5*cos(t*4));c.restore()
+  }
   birds(p,t,k)
-  clouds(p,t,k,w,h,ox,oy)
+  clouds.below(p,t,k,w,h,ox,oy)
   vapour(p,t,k)
  }
  function glow(p,t,w,h){
+  const light=dusk(t)
   // Light through scattered clouds, warm glaze towards dusk.
   const g=c.createLinearGradient(0,h,w,0)
   g.addColorStop(0,'#1d237b3b');g.addColorStop(.42,'#4e4fff00')
@@ -313,7 +393,7 @@ function createFlight(c,project,theta){
    c.globalAlpha=1
   }
  }
- return {start,update,world,glow}
+ return {start,update,action,world,glow,above:clouds.above}
 }
 
 // Wind and spray share a noise source, with separate envelopes. A soft
@@ -327,10 +407,11 @@ function createAmbience(ac,master,noise){
   gain.gain.value=0;n.connect(filter).connect(gain).connect(master)
   return gain.gain
  }
- const air=band(540),surf=band(4700),wash=band(1350)
- const music=ac.createGain(),delay=ac.createDelay(),echo=ac.createGain(),feedback=ac.createGain()
- music.connect(master);delay.delayTime.value=.56;echo.gain.value=.29;feedback.gain.value=.42
- music.connect(delay).connect(echo).connect(master)
+ const air=band(540),surf=band(4700),wash=band(1350),breeze=band(235)
+ const pulse=.374,music=ac.createGain(),mix=ac.createGain(),delay=ac.createDelay(),echo=ac.createGain(),feedback=ac.createGain()
+ mix.gain.value=0;mix.connect(master)
+ music.connect(mix);delay.delayTime.value=pulse*1.5;echo.gain.value=.29;feedback.gain.value=.42
+ music.connect(delay).connect(echo).connect(mix)
  delay.connect(feedback).connect(delay)
  function chime(midi,at,level,length,soft){
   const freq=440*2**((midi-69)/12)
@@ -344,21 +425,71 @@ function createAmbience(ac,master,noise){
    o.start(at);o.stop(at+length)
   }
  }
+ // Each float touches the water separately. A short low slap opens into spray.
+ function splash(now){
+  for(const [offset,hz,level,tail] of [[0,360,.51,.46],[.065,710,.26,.56],[.12,3400,.14,1.34]]){
+   const f=ac.createBiquadFilter(),v=ac.createGain(),at=now+offset
+   f.type='lowpass';f.frequency.setValueAtTime(hz,at)
+   f.frequency.exponentialRampToValueAtTime(hz*.31,at+tail)
+   v.gain.setValueAtTime(0,at)
+   v.gain.linearRampToValueAtTime(level,at+tail*.08)
+   v.gain.exponentialRampToValueAtTime(.0001,at+tail)
+   const spray=ac.createBufferSource()
+   spray.buffer=noise;spray.loop=true
+   spray.connect(f).connect(v).connect(master)
+   spray.start(at);spray.stop(at+tail)
+  }
+ }
+ function gull(at,hz,duration){
+  const o=ac.createOscillator(),v=ac.createGain()
+  o.type='triangle'
+  o.frequency.setValueAtTime(hz*.72,at)
+  for(const [f,k] of [[.18,1],[.31,.96],[.44,1.01],[.81,.68],[1,.54]]){
+   o.frequency.exponentialRampToValueAtTime(hz*k,at+duration*f)
+  }
+  v.gain.setValueAtTime(0,at)
+  v.gain.linearRampToValueAtTime(.027,at+duration*.22)
+  v.gain.exponentialRampToValueAtTime(.0001,at+duration)
+  o.connect(v).connect(master);o.start(at);o.stop(at+duration)
+ }
  const chords=[[38,57,61,64,69,76],[45,56,59,61,68,73],[42,57,61,64,69,71],[40,56,59,62,66,71],[35,54,57,62,66,73],[38,54,57,61,69,76],[45,56,61,64,71,73],[40,57,59,64,68,71]]
- let beat=0,next=ac.currentTime+.05
+ let beat=0,next=ac.currentTime+.05,nextMix=0,nextGull=3,previous,above=false
  function update(p,t,enabled){
   const now=ac.currentTime
-  air.setTargetAtTime(.045+.14*(p.speed/165)**2+.07*Math.abs(p.dx),now,.09)
-  surf.setTargetAtTime(.085*p.skim*p.speed/105*(1+.18*Math.sin(t*7)),now,.13)
-  wash.setTargetAtTime(.06*p.skim,now,.18)
-  music.gain.setTargetAtTime(enabled?1:0,now,.07)
+  if(p.mode==='water'&&previous==='landing')splash(now)
+  previous=p.mode
+  if(now<nextMix)return
+  nextMix=now+.04
+  const shore=p.mode==='shore',floating=p.mode==='water'||p.mode==='mooring'
+  const high=Math.min(1,Math.max(0,(p.y-155)/220))
+  const swell=(.5+.5*Math.sin(t*1.22+.52*Math.sin(t*.61)))**2
+  const coast=shore?1:floating?.68:0
+  const skim=shore?0:p.skim
+  air.setTargetAtTime(coast?.018:.045+.14*(p.speed/165)**2+.07*Math.abs(p.dx),now,.12)
+  breeze.setTargetAtTime(.15*high*(.82+.18*Math.sin(t*.91))+.07*coast,now,.45)
+  surf.setTargetAtTime(.085*skim*p.speed/105*(1+.18*Math.sin(t*7))+.043*coast*swell,now,.13)
+  wash.setTargetAtTime(coast?coast*(.053+.114*swell):.06*skim,now,.22)
+  mix.gain.setTargetAtTime(enabled?1-coast*.24:0,now,.07)
+  if(t>nextGull&&(shore||p.nearIsland&&p.y<45)){
+   const hz=860+Math.random()*165
+   gull(now,hz,.54)
+   if(Math.random()<.54)gull(now+.64,hz*.92,.39)
+   nextGull=t+13+Math.random()*16
+  }
+  // Two altitude thresholds prevent repeated accents at the cloud boundary.
+  if(p.y<192)above=false
+  if(!above&&p.y>270){
+   above=true
+   const chord=chords[Math.floor(Math.max(0,beat-1)/12)%8]
+   if(enabled)for(let j=0;j<3;j++)chime(chord[3+j]+12,now+pulse*.5*j,.038,3.8,false)
+  }
   if(next<now)next=now+.01
   while(next<now+.12){
    const chord=chords[Math.floor(beat/12)%8],i=beat%12
-   if(!i)for(let j=0;j<4;j++)chime(chord[j],next+.038*j,j?.068:.14,7,true)
+   if(enabled&&!i)for(let j=0;j<4;j++)chime(chord[j],next+.038*j,j?.068:.14,7,true)
    const melody=[4,-1,2,3,-1,5,-1,-1,4,3,-1,-1][i]
-   if(melody>=0)chime(chord[melody]+(beat%96>47&&i===5?12:0),next,.083,2.64,false)
-   next+=.374;beat++
+   if(enabled&&melody>=0&&(!shore||i!==5))chime(chord[melody]+(beat%96>47&&i===5?12:0),next,.083,2.64,false)
+   next+=pulse;beat++
   }
  }
  return {update}

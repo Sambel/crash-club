@@ -61,7 +61,7 @@ for f in ['press-start-2p', 'barlow-condensed']:
 s += script('router')+script('cars')+script('audio')
 for f in ['city','pursuit','damage','physics','fx','salon','crew','heat','heat-radio','play']:
     s += script(f,'club')
-s += ply_renderer()+script('aircraft')+script('lagoon')+script('glide')+script('robots')
+s += ply_renderer()+script('aircraft')+script('lagoon')+script('cumulus')+script('shore')+script('glide')+script('robots')
 for f in ['arcade','foot','pocket','sky','raid']:
     s += script(f,f)
 s += '</body></html>'

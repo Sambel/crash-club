@@ -175,5 +175,5 @@ const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
   Aircraft.draw(c,0,x,y,min(w*.78,h*1.18),.92,-.27,-.32)
   if(!card)Aircraft.draw(c,1,x+h*.53,y-h*.31,h*.28,.86,-.25,.25)
  }
- return {sea,land,cover,star,box,oval,line,path}
+ return {sea,land,cover,star,box,oval,line,path,palm,beacon,house}
 })()

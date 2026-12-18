@@ -24,7 +24,7 @@ function resize(){
 }
 resize();addEventListener('resize',resize)
 // Synthesized motor, wind, guns and radio cues. No audio until user input.
-let ac,master,rotor,hum,noise,track,sound=true
+let ac,master,rotor,hum,noise,track,motor,sound=true
 function initSound(){
  if(!sound)return
  if(ac){ac.resume().catch(()=>{});return}
@@ -36,8 +36,8 @@ function initSound(){
  for(let i=0;i<buf.length;i++)buf[i]=Math.random()*2-1
  rotor=ac.createOscillator();rotor.type='sawtooth'
  hum=ac.createBiquadFilter();hum.frequency.value=245
- const vol=ac.createGain();vol.gain.value=.17
- rotor.connect(hum).connect(vol).connect(master);rotor.start()
+ motor=ac.createGain();motor.gain.value=.17
+ rotor.connect(hum).connect(motor).connect(master);rotor.start()
  if(freeFlight){ambient=createAmbience(ac,master,noise);return}
  const raw=Uint8Array.from(atob(samples.neon),x=>x.charCodeAt(0))
  ac.decodeAudioData(raw.buffer).then(b=>{
@@ -79,7 +79,7 @@ function fresh(){
 function begin(free=freeFlight){
  freeFlight=free
  fresh()
- if(free)glide.start(p)
+ if(free){glide.start(p);lastMode='';fade=0;announceAt=-10}
  $('#flight').classList.toggle('explore',free)
  $('#music').hidden=!free
  initSound();state='live';cursor.active=false
@@ -106,7 +106,7 @@ function pause(){
  }else if(state==='live'){
   state='paused';keys.clear();stick.x=stick.y=0;cursor.active=false
   $('#report h2').textContent='PAUSE'
-  $('#report p').textContent=freeFlight?'Vol libre · Rase les vagues pour dessiner un sillage. Maintiens Espace pour le turbo ou Maj pour planer.':'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
+  $('#report p').textContent=freeFlight?(p.mode==='shore'?'Explore la plage et écoute les coquillages. Reviens au ponton pour embarquer avec E, Y ou le bouton à l’écran.':'Monte dans les nuages avec ↑. E ou Y pour amerrir puis accoster près d’une île. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'):'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
   $('#again').textContent='REPRENDRE';$('#report').hidden=false
   ac?.suspend()
  }
@@ -125,7 +125,7 @@ $('#sound').onclick=e=>{
  if(!sound)ac?.suspend();else if(state==='live')initSound()
 }
 function roll(){
- if(state!=='live'||p.cd>0)return
+ if(state!=='live'||p.cd>0||freeFlight&&p.mode!=='air')return
  p.roll=p.dx<0?-1:1;p.spin=.58;p.cd=1.45;p.safe=max(.62,p.safe)
  note(6800,300,.56,.45,'noise');note(195,680,.48,.1,'triangle')
 }
@@ -140,6 +140,7 @@ addEventListener('keydown',e=>{
   e.preventDefault()
   if(state==='paused')pause();else begin(state==='title'||freeFlight)
  }
+ if(e.code==='KeyE')visitAction()
  if(e.code==='KeyR')roll()
  if(/^Arrow|^Key[WAZQSD]/.test(e.code))cursor.active=false
  keys.add(e.code)
@@ -172,9 +173,13 @@ let oldRoll=false,oldStart=false,oldFire=false,gamepadUsed=false
 const bindings=$('#bindings')
 function showBindings(){
  const title=state==='title',action=title?'Planer / Tirer':freeFlight?'Planer':'Tirer'
- const labels=gamepadUsed
+ let labels=gamepadUsed
   ? [['STICK','Piloter'],['RT','Turbo'],['A',action],['B','Tonneau'],['START','Pause']]
   : [['← →','Virer'],['↑ ↓','Altitude'],['ESPACE','Turbo'],['MAJ',action],['R','Tonneau'],['ÉCHAP','Pause']]
+ if(freeFlight&&!title){
+  if(p.mode==='shore')labels=gamepadUsed?[['STICK','Marcher'],['RT','Courir'],['Y','Embarquer'],['START','Pause']]:[['FLÈCHES','Marcher'],['ESPACE','Courir'],['E','Embarquer'],['ÉCHAP','Pause']]
+  else if(p.mode==='water'||p.mode==='mooring')labels=gamepadUsed?[['STICK','Naviguer'],['RT','Décoller'],['Y','Escale'],['START','Pause']]:[['← →','Virer'],['↑ ↓','Naviguer'],['ESPACE','Décoller'],['ÉCHAP','Pause']]
+ }
  const panel=title?$('#help'):bindings
  panel.replaceChildren()
  for(const [key,label] of labels){
@@ -189,13 +194,15 @@ function controls(){
  const pressed=i=>pad?.buttons[i]?.pressed
  const axis=i=>abs(pad?.axes[i]||0)>.16?pad.axes[i]:0
  if(!pad&&gamepadUsed){gamepadUsed=false;showBindings()}
- if(pad&&(axis(0)||axis(1)||pressed(0)||pressed(1)||pressed(7)||pressed(9))){
+ if(pad&&(axis(0)||axis(1)||pressed(0)||pressed(1)||pressed(3)||pressed(7)||pressed(9))){
   cursor.active=false
   if(!gamepadUsed){
    gamepadUsed=true
    showBindings()
   }
  }
+ if(pressed(3)&&!oldVisit)visitAction()
+ oldVisit=pressed(3)
  if(pressed(1)&&!oldRoll)roll()
  if(pressed(9)&&!oldStart){if(state==='paused'||state==='live')pause();else begin(state==='title'||freeFlight)}
  else if(pressed(0)&&!oldFire&&state!=='live'&&state!=='paused')begin(state==='title'||freeFlight)
@@ -208,7 +215,9 @@ function controls(){
  const coast=action||has('Glide'),shoot=action||has('Mouse')||touch||innerWidth<=690||pressed(5)
  if(state==='live'&&!touch&&innerWidth>690){
   const held=gamepadUsed?[x||y,turbo,action,p.spin]:[x,y,turbo,freeFlight?coast:shoot,p.spin]
-  held.forEach((v,i)=>bindings.children[i].classList.toggle('held',!!v))
+  const active=freeFlight&&p.mode==='shore'?[x||y,turbo,false,false]:
+   freeFlight&&p.mode==='water'&&!gamepadUsed?[x,y,turbo,false]:held
+  Array.from(bindings.children).forEach((el,i)=>el.classList.toggle('held',!!active[i]))
  }
  return {x:clip(x,-1,1),y:clip(y,-1,1),coast,shoot,turbo}
 }
@@ -273,10 +282,12 @@ function step(dt,u){
  time+=dt;p.cd-=dt;p.safe-=dt;p.spin=max(0,p.spin-dt);p.gun-=dt;chain-=dt
  shake=max(0,shake-21*dt);flash=max(0,flash-dt)
  if(freeFlight){
-  glide.update(p,u,dt,time)
+  updateTrip(u,dt)
+  if(p.mode!=='shore')p.propeller=(p.propeller+dt*(p.mode==='water'?11+p.speed*.4:p.boosting?68:48))%TAU
   if(ac&&sound){
    rotor.frequency.setTargetAtTime(34+p.speed*.31+1.5*sin(time*26),ac.currentTime,.046)
    hum.frequency.setTargetAtTime(95+p.speed*1.14,ac.currentTime,.082)
+   motor.gain.setTargetAtTime(p.mode==='shore'?0:p.mode==='water'?.054:p.y>285?.105:.16,ac.currentTime,.22)
    ambient?.update(p,time,musicOn)
   }
   $('#roll').style.opacity=p.cd>0?.48:1
@@ -394,13 +405,93 @@ let scale,ox,oy
 const project=(x,y,z)=>[ox+(x*C+z*S)*scale,oy+((x*S-z*C)*.59-y*.82)*scale]
 const at=o=>project(o.x,o.y,o.z)
 const glide=createFlight(c,project,theta)
+const shore=createShore(c,note)
+// The same action follows the pilot from the clouds to the jetty and back.
+let oldVisit=false,lastMode='',announceAt=-10,fade=0
+const visit=$('#visit')
+function announce(title,detail){
+ announceAt=time
+ $('#arrival').replaceChildren()
+ const small=document.createElement('strong')
+ small.textContent=detail
+ $('#arrival').append(small,title)
+}
+function visitAction(){
+ if(!freeFlight||state!=='live'||fade>0)return
+ cursor.active=false
+ if(p.mode==='shore'){
+  if(!shore.near){announce('Retrouve le ponton','RETOUR AU BIPLAN');return}
+  fade=1
+ }else glide.action(p)
+}
+visit.onclick=visitAction
+function updateTrip(u,dt){
+ const prev=p.mode
+ if(fade>0){
+  const before=fade
+  fade=max(0,fade-dt*1.15)
+  if(before>.5&&fade<=.5){
+   if(p.mode==='docked'){
+    p.mode='shore';shore.enter(p.berth);announce(shore.name,'ESCALE')
+   }else{
+    p.throttleLock=true
+    p.mode='water';p.yaw=p.drift=Math.atan2(p.x-p.berth.x,p.z-p.berth.z)
+    p.speed=p.dx=p.dy=p.turn=p.lookX=p.lookZ=0
+    p.berth=null;p.moorTime=0
+    announce('Prêt à repartir','DÉCOLLAGE · '+(gamepadUsed?'RT':touch||innerWidth<=690?'BOUTON DÉCOLLER':'ESPACE'))
+   }
+  }
+ }
+ if(p.mode==='shore'){
+  if(!fade)shore.update(u,dt,time)
+ }else if(p.mode!=='docked'){
+  glide.update(p,u,dt,time)
+  if(p.mode==='docked'){
+   fade=1;announceAt=-10
+  }else if(p.mode==='water'&&prev==='landing'){
+   announce('Au fil de l’eau',p.nearIsland?'ÎLE EN VUE':'LAGON')
+  }else if(p.mode==='takeoff'&&prev==='water'){
+   note(1400,320,.82,.22,'noise')
+   announceAt=-10
+  }else if(p.mode==='air'&&p.y>378&&!p.high){
+   p.high=true;announce('Au-dessus des nuages','PLEIN CIEL')
+  }
+  if(p.y<220)p.high=false
+ }
+ if(p.mode!==lastMode){
+  lastMode=p.mode;showBindings()
+  $('#coast').hidden=$('#roll').hidden=p.mode!=='air'
+  $('#boost').hidden=['landing','mooring','docked'].includes(p.mode)
+  $('#boost').textContent=p.mode==='water'?'DÉCOLLER':p.mode==='shore'?'COURIR':'TURBO'
+ }
+}
+function travelHud(){
+ const walk=p.mode==='shore',water=p.mode==='water',air=p.mode==='air'
+ const docking=p.mode==='mooring'||p.mode==='docked'
+ const band=p.y>=378?'Plein ciel':p.y>200?'Dans les nuages':p.y>45?'Les alizés':'Au ras des vagues'
+ const title=walk?shore.name:water?'Sur le lagon':p.mode==='landing'?'Approche':p.mode==='takeoff'?'Décollage':docking?'Vers le ponton':band
+ const detail=walk?shore.hint:water?(p.nearIsland?'ÎLE EN VUE':'↑ NAVIGUER'):docking?'ESCALE':Math.max(0,round(p.y-12))+' M'
+ const label=air?'AMERRIR':p.mode==='landing'?'ANNULER':water?p.nearIsland?'ACCOSTER':'DÉCOLLER':'EMBARQUER'
+ const text=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v}
+ text('#region',title);text('#height',detail)
+ $('#logbook b').style.height=(walk||water?100:Math.max(8,round(p.y/512*100)))+'%'
+ visit.hidden=fade>0||docking||p.mode==='takeoff'||walk&&!shore.near
+ visit.classList.toggle('ready',walk||water&&!!p.nearIsland)
+ text('#visit span',label);text('#visit kbd',gamepadUsed?'Y':'E')
+ const age=time-announceAt
+ $('#arrival').style.opacity=String(clip(min(age*3,(2.75-age)*1.6),0,1))
+ if(fade>0){
+  c.save();c.globalAlpha=Math.sin(fade*PI);box(c,0,0,w,h,'#fff4d8');c.restore()
+ }
+}
+
 function camera(){
  if(freeFlight){
-  scale=min(h/375,w/448)*p.zoom
+  scale=min(h/375,w/448)*p.zoom*(portrait?1+.24*clip((p.y-150)/270,0,1):1)
   const lead=portrait?.52:1
   const ax=p.x+lead*p.lookX,az=p.z+lead*p.lookZ
   ox=w*.5-(ax*C+az*S)*scale
-  oy=h*.51-((ax*S-az*C)*.59-p.y*.49)*scale
+  oy=h*.51-((ax*S-az*C)*.59-p.y*(.49+.29*clip((p.y-95)/245,0,1)))*scale
   return
  }
  const free=phase!==0
@@ -465,12 +556,13 @@ function gate(o){
  }
 }
 function shadow(o,width,kind,yaw,roll){
+ if(freeFlight&&o.y>=300)return
  const [x,y]=project(o.x,0,o.z)
  c.save();c.globalAlpha=.28
  // A compressed mirror image with broken scanlines, followed by a cast shadow.
  const cv=Aircraft.sprite(kind,yaw,kind===3?p.pitch:-.27,roll)
  const s=width*cv.width/(kind===2?154:89)
- c.globalAlpha=freeFlight?.27-.0012*o.y:.18
+ c.globalAlpha=freeFlight?max(0,.27-.0012*o.y):.18
  for(let i=0;i<cv.height;i+=5){
   const d=sin(i*1.2+time*5)*3
   c.drawImage(cv,0,i,cv.width,3,x-s*.5+d,y+(cv.height*.5-i)*s/cv.height*.58,s,max(1,s/cv.height*2))
@@ -700,8 +792,22 @@ function title(){
  star(c,x+span*.32,y+span*.03,3+round(sin(elapsed*3)*2))
 }
 function sail(){
+ if(p.mode==='shore'){
+  shore.draw(w,h,time);glide.glow(p,time,w,h);travelHud();return
+ }
  glide.world(p,time,scale,w,h,ox,oy)
  const yaw=theta+p.yaw,roll=p.bank+(p.spin?p.roll*TAU*(1-p.spin/.58):0)
+ if(p.y<25){
+  const [u,v]=project(p.x,0,p.z)
+  c.save();c.translate(u,v);c.scale(scale,scale*.59);c.rotate(yaw)
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+   const f=(time*.53+i/3)%1
+   c.globalAlpha=(1-f)*clip((25-p.y)/13,0,1)*.84
+   c.lineWidth=1.25;c.strokeStyle='#e2ffff';c.beginPath()
+   c.ellipse(side*14,f*min(30,p.speed),5+17*f,21+15*f,0,0,TAU);c.stroke()
+  }
+  c.restore()
+ }
  const size=93*scale
  shadow(p,size,3,yaw,roll)
  const [x,y]=at(p)
@@ -709,11 +815,13 @@ function sail(){
  const v=y-size*.32*(cos(yaw)*.59*cos(p.pitch)+.81*sin(p.pitch))
  c.save();c.translate(u,v);c.rotate(yaw*.62)
  oval(c,0,0,size*.14,size*.13,'#fff9e355')
- const angle=time*(p.boosting?68:48)
+ const angle=p.propeller
  line(c,cos(angle)*size*.14,sin(angle)*size*.13,-cos(angle)*size*.14,-sin(angle)*size*.13,white,1)
  c.restore()
  Aircraft.draw(c,3,x,y,size,yaw,p.pitch,roll)
+ glide.above(p,time,scale,w,h,ox,oy)
  glide.glow(p,time,w,h)
+ travelHud()
 }
 function render(){
  camera()

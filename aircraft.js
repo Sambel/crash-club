@@ -3,7 +3,7 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
  const {createVolume,rotZXY,createStage,drawVolumeInverse,applyOutlines,makeLight}=Ply
  const rgb=n=>[n>>16,(n>>8)&255,n&255]
  const navy=rgb(0x192039),metal=rgb(0x526387),gold=rgb(0xffb524),lemon=rgb(0xffeb64),white=rgb(0xfff1cc),red=rgb(0xf53436),cyan=rgb(0x58faff)
- function plane(enemy){
+ function plane(enemy,floats){
   const v=createVolume(89,65,41),body=enemy?rgb(0x393259):red,trim=enemy?rgb(0xff3262):white
   const b=(x,y,z,X,Y,Z,col)=>v.fillBox(44+x,32+y,14+z,44+X,32+Y,14+Z,col)
   // Tapered fuselage, engine cowling, tail and rudder.
@@ -31,9 +31,21 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
    }
    if(!enemy)for(const x of [11,33])for(const y of [-10,-2])b(s*x,y,-4,s*x,y+1,10,navy)
    b(16*s,-18,-3,16*s,-5,-2,navy)
-   b(10*s,-10,-9,10*s,-7,-4,metal)
-   b(10*s,-12,-12,10*s,-6,-8,navy)
-   b(10*s,-10,-11,10*s,-8,-9,gold)
+   if(floats){
+    // Twin pontoons, with a raised bow and an ivory stripe at the waterline.
+    const x=14*s
+    for(const y of [-10,9])b(x,y,-10,x,y+1,-4,metal)
+    for(let y=-23;y<=18;y++){
+     const tip=Math.max(0,-y-17,y-13),r=tip>=4?1:tip>1?2:3,lift=Math.max(0,-y-16)>>1
+     b(x-r,y,-14+lift,x+r,y,-10+lift,navy)
+     b(x-r,y,-12+lift,x+r,y,-10+lift,white)
+     b(x-r+1,y,-10+lift,x+r-1,y,-10+lift,y< -14?gold:red)
+    }
+   }else{
+    b(10*s,-10,-9,10*s,-7,-4,metal)
+    b(10*s,-12,-12,10*s,-6,-8,navy)
+    b(10*s,-10,-11,10*s,-8,-9,gold)
+   }
    for(let z=1;z<13;z++)b(s*(enemy?9:0),16+z, z,s*(enemy?9:0),30,z,z===8||z===9?trim:body)
   }
   b(-1,21,2,1,29,6,body)
@@ -83,7 +95,7 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   const q=[yaw,pitch,roll].map(a=>Math.round(a*n/Math.PI)%(n*2))
   const key=kind+'_'+q.join('_')
   if(cache.has(key))return cache.get(key)
-  const v=models[kind===3?0:kind]??=(kind===2?flagship():plane(kind===1))
+  const v=models[kind]??=(kind===2?flagship():plane(kind===1,kind===3))
   const M=rotZXY(...q.map(a=>a*Math.PI/n)),[x,y,z]=v.pivot
   const offset=i=>-M[i]*x-M[i+1]*y-M[i+2]*z
   stage.clear(0)

@@ -79,6 +79,34 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 #music{font-size:20px}
 @media(orientation:portrait){#choices{margin-top:auto;gap:8px}#launch{margin:0;font-size:clamp(10px,3.2vw,16px)}#combat{padding:7px 12px}}
 @media(max-height:500px){#combat{padding:7px 10px;font-size:15px}}
+#journey{display:none}
+.explore #journey{display:block}
+#logbook{position:absolute;top:3%;left:3%;display:grid;grid-template-columns:4px auto;gap:4px 10px;align-items:center;padding:7px 12px 8px 9px;border-radius:7px;background:#102443ad;box-shadow:inset 0 1px #efffff38,0 2px #09284e36}
+#logbook i{position:relative;grid-row:1/3;height:100%;background:#c9f7ff47;border-radius:2px;overflow:hidden}
+#logbook i b{background:var(--mint);position:absolute;bottom:0;left:0;right:0}
+#region{font:italic clamp(16px,1.42vw,23px)/1 bar;letter-spacing:.025em}
+#height{color:#d8fff9;font:clamp(12px,1vw,16px)/1 bar;letter-spacing:.06em}
+#visit{pointer-events:auto;position:absolute;bottom:5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;letter-spacing:.035em;font:italic 17px bar;padding:7px 12px 7px 8px;background:#112240ce;border:1px solid #fff7;box-shadow:0 2px 0 #1122406e;text-shadow:0 2px #162343;transition:opacity .25s,background .2s}
+#visit kbd{font:14px bar;background:#ffdd52;color:var(--navy);padding:3px 7px;border-radius:4px;text-shadow:none;margin:0}
+#visit:hover{background:#152442;color:white;border-color:var(--sun)}
+#visit.ready{background:#ffdf40;color:var(--navy);text-shadow:none;border:2px solid #172344;box-shadow:inset 0 2px #fff3ae,inset 0 -3px #f6a440,0 2px #162242}
+#visit.ready kbd{background:var(--navy);color:var(--sun)}
+#arrival{position:absolute;top:18%;left:50%;width:100%;transform:translateX(-50%);font:italic clamp(22px,4.2vw,56px)/1 bar;letter-spacing:.025em;text-align:center;text-shadow:0 3px #142545;-webkit-text-stroke:.13em #142545;paint-order:stroke fill}
+#arrival:empty{display:none}
+#arrival strong{display:block;font:12px bar;letter-spacing:.24em;color:#ffe574;-webkit-text-stroke:0;margin-bottom:6px}
+@media(pointer:coarse),(max-width:690px){
+ #visit{bottom:6%;padding:10px 14px;min-height:44px}
+ #visit kbd{display:none}
+ #logbook{gap:3px 6px;padding:6px 8px}
+ #region{font-size:15px}#height{font-size:12px}
+}
+@media(max-width:450px){
+ #visit{bottom:calc(6% + 106px);font-size:15px;padding:6px 11px;min-height:39px}
+ #logbook{max-width:47%;top:3%}
+ #flight nav{gap:4px}
+ #arrival{top:16%}
+}
+@media(max-width:360px){#logbook{max-width:44%}#flight nav button{min-width:28px;padding:6px}}
 </style>
 <div id="flight"><canvas id="sky"></canvas>
 <section id="opening"><div id="titleBox">
@@ -86,11 +114,13 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 <div id="mission"><b>01</b><span>LES AIGUILLES DE CORAIL</span></div>
 <div id="choices"><button id="launch">VOL LIBRE</button><button id="combat">MISSION</button></div></div>
 <div id="help"></div>
-<div id="tip">Joystick tactile · Haut pour monter · Bas pour plonger</div>
+<div id="tip">Monte vers les nuages · Amerris pour visiter les îles</div>
 <div id="best"></div></section>
 <div id="hud" hidden><div id="stats"><strong id="score">000000</strong><div id="armor"><i></i></div><div id="fuel"><i></i></div><span id="series"></span></div>
 <div id="task"><span></span><div id="route"><i></i></div></div>
 <div id="call"></div><div id="speedo"><b></b> <small>KM/H</small></div>
+<div id="journey"><div id="logbook"><i><b></b></i><span id="region"></span><small id="height"></small></div>
+<div id="arrival"></div><button id="visit"><kbd>E</kbd><span>AMERRIR</span></button></div>
 <div id="bindings" aria-label="Commandes"></div>
 <div id="touchPilot"><div id="stick"><i></i></div><div id="abilities"><button id="boost">TURBO</button><button id="coast">PLANER</button><button id="roll">TONNEAU</button></div></div></div>
 <nav><a id="back" href="#arcade">‹ ARCADE</a><button id="music" aria-label="Musique" aria-pressed="true" hidden>♫</button><button aria-label="Son" aria-pressed="true" id="sound">SON</button><button aria-label="Pause" id="pause" hidden>Ⅱ</button></nav>
