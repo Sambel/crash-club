@@ -67,4 +67,5 @@ Crash Club aims for a Hollywood stunt. Sky Bandits captures the freedom of flyin
 - [Architecture, tests, audio, and deployment](docs/DEVELOPPEMENT.md)
 - [Ply2D on GitHub](https://github.com/danielwh2/ply2d) · [Bundled version and examples](vendor/ply2d/README.md)
 - [Robo Raid controls, maps, and rendering](docs/ROBO-RAID.md)
+- [Changelog](CHANGELOG.md)
 - [Credits and asset licenses](CREDITS.md)
