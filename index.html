@@ -4088,15 +4088,17 @@ const {sin,cos,hypot,min,max,round,PI}=Math
 const cyan='#32f6e1',gold='#ffdc47',ink='#161a35',pink='#ff4265'
 const xy=(x,y)=>[.866*(x-y),.5*(x+y)]
 const units=[
- {kind:'burst',name:'Rafale',body:'muscle',paint:'#ffac1e',color:gold,price:80,range:178,power:9,delay:.18,
+ {kind:'burst',name:'Rafale',body:'muscle',paint:'#ffac1e',color:gold,price:80,range:145,power:9,delay:.18,
   role:'DRIVE-BY',description:'Un tireur à la fenêtre<br>arrose une cible.'},
- {kind:'arc',name:'Arc',body:'relay',paint:'#1787cb',color:cyan,price:100,range:196,power:16,delay:.79,
+ {kind:'arc',name:'Arc',body:'relay',paint:'#1787cb',color:cyan,price:100,range:135,power:16,delay:.79,
   role:'GEL DE ZONE',description:'La parabole du van<br>gèle les patrouilles.'},
- {kind:'fire',name:'Molotov',body:'wagon',paint:'#f13a27',color:'#ff8854',price:90,range:185,power:24,delay:1.35,
-  role:'INCENDIE',description:'Le lanceur embrase<br>la chaussée pendant 2 s.'},
- {kind:'pump',name:'Pompe',body:'pickup',paint:'#9854ec',color:'#d99aff',price:110,range:148,power:32,delay:.78,
+ {kind:'fire',name:'Molotov',body:'wagon',paint:'#f13a27',color:'#ff8854',price:90,range:110,power:24,delay:1.35,
+  role:'INCENDIE',description:'À courte portée, le feu<br>reste au sol 2 s.'},
+ {kind:'pump',name:'Pompe',body:'pickup',paint:'#9854ec',color:'#d99aff',price:110,range:125,power:32,delay:.78,
   role:'REPOUSSE',description:'Une décharge repousse<br>les voitures proches.'}
 ]
+// Single-target fire has the longest reach. Persistent fire covers one lane.
+const attackRange=(unit,level)=>unit.range+10*(level-1)
 // HP are scaled to the number of hits a level-one Rafale can land (9 per hit).
 // Introduce one new threat at a time, keeping the original 60 vehicles.
 const waves=[
@@ -4172,7 +4174,7 @@ class Heat{
   return (site.level?[site.unit]:units).map(unit=>{
    const level=min(3,site.level+1)
    const price=site.level?site.level*65:unit.price
-   return {unit,level,price,damage:round(unit.power*(1+.58*(level-1))),range:unit.range+15*(level-1)}
+   return {unit,level,price,damage:round(unit.power*(1+.58*(level-1))),range:attackRange(unit,level),currentRange:attackRange(unit,site.level||1)}
   })
  }
  buy(site,offer){
@@ -4228,7 +4230,7 @@ class Heat{
   s.cd-=h;s.flash=max(0,(s.flash||0)-h);s.kick=max(0,(s.kick||0)-h*10)
   const rear=s===this.gunner,u=rear?units[0]:s.unit
   const level=rear?1:s.level,arc=u.kind==='arc',fire=u.kind==='fire',pump=u.kind==='pump'
-  const range=rear?216:escort?310:u.range+15*(level-1)
+  const range=rear?150:escort?170:attackRange(u,level)
   const c=this.enemies.find(c=>c.hp>0&&hypot(c.x-s.x,c.y-s.y)<range)
   if(!c){s.wind=0;return}
   const distance=hypot(c.x-s.x,c.y-s.y)
@@ -4757,7 +4759,7 @@ class Heat{
    const s=this.preview,[x,y]=xy(s.x,s.y)
    ctx.save();ctx.translate(x,y)
    for(const offer of this.offers(s)){
-    const r=offer.range
+    const r=s.level?offer.currentRange:offer.range
     ctx.beginPath();ctx.ellipse(0,0,r*1.225,r*.707,0,0,PI*2)
     ctx.fillStyle=offer.unit.color+'16';ctx.fill()
     ctx.strokeStyle=offer.unit.color;ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.stroke()
@@ -4811,7 +4813,7 @@ class Heat{
    const hover=!escort&&this.preview===s
    ctx.save();ctx.translate(left-originX,top-originY)
    if(s.flash>0&&!escort&&!hover){
-    const r=s.unit.range+15*(s.level-1)
+    const r=attackRange(s.unit,s.level)
     ctx.beginPath();ctx.ellipse(0,0,r*1.225,r*.707,0,0,PI*2);ctx.fillStyle=s.unit.color+'26';ctx.fill();ctx.strokeStyle=s.unit.color;ctx.lineWidth=2;ctx.stroke()
    }
    Crew.draw(ctx,s,this.chaseTime,hover)
@@ -5377,8 +5379,8 @@ function openArmory(site){
   card.style.setProperty('--vc',unit.color)
   card.disabled=maxed||price>g.money
   const stats=site.level?
-   [['DÉGÂTS',damage/36,Math.round(unit.power*(1+.58*(site.level-1))),damage],['PORTÉE',range/230,unit.range+(site.level-1)*15,range]]:
-   [['CADENCE',.18/unit.delay],['PORTÉE',range/230]]
+   [['DÉGÂTS',damage/36,Math.round(unit.power*(1+.58*(site.level-1))),damage],['PORTÉE',range/165,offer.currentRange,range]]:
+   [['CADENCE',.18/unit.delay],['PORTÉE',range/165]]
   const action=maxed?'Niveau maximum':price>g.money?'Il manque '+(price-g.money)+' $':(site.level?'Améliorer':'Appeler')+' · '+price+' $'
   card.innerHTML='<span class="vstage"><canvas width="104" height="96"></canvas></span>'+
    '<span class="vname">'+unit.name.toUpperCase()+'</span><span class="vbadge">'+
