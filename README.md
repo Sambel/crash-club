@@ -4,7 +4,27 @@ Six jeux d’arcade en pixel art réunis dans un seul fichier HTML. Le dépôt s
 
 **[Jouer en ligne](https://sambel.github.io/crash-club/) · [Télécharger le projet complet en ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Guide de développement](docs/DEVELOPPEMENT.md) · [Sprites et Ply2D](vendor/ply2d/README.md)**
 
-[![Menu de Pixel Club avec les six jeux](docs/arcade.png)](https://sambel.github.io/crash-club/)
+## Les six jeux en images
+
+Clique sur un titre pour jouer. Les captures montrent des parties en cours.
+
+| [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
+| :---: | :---: |
+| ![Carambolage et explosions en chaîne sur l’autoroute, rang SSS](docs/images/crash-autoroute.jpg) | ![Un biplan rouge trace un sillage entre les îles du lagon](docs/images/sky-lagon.png) |
+| **[HEAT](https://sambel.github.io/crash-club/#heat)** | **[Super Strike](https://sambel.github.io/crash-club/#foot)** |
+| ![Le drone défend le fourgon en pleine poursuite sous les néons](docs/images/heat-drone.jpg) | ![Duel pour le ballon près de la surface devant les tribunes](docs/images/super-strike.png) |
+| **[Salon GP](https://sambel.github.io/crash-club/#salon)** | **[Pocket GP](https://sambel.github.io/crash-club/#pocket)** |
+| ![Une voiture éjecte un rival dans un virage au milieu des jouets](docs/images/salon-gp.png) | ![Les petites voitures attaquent le looping orange devant la manette](docs/images/pocket-gp.png) |
+
+[Voir le menu de l’arcade](docs/arcade.png)
+
+## Créer un jeu dans le même style
+
+Pour **Crash Club**, on cherchait une cascade hollywoodienne. Pour **Sky Bandits**, la liberté de voler au ras de l’eau. Les deux utilisent des silhouettes miniatures inspirées de [Sprite Stacking](https://sprite-stacking.dev/), mais la caméra, le son et les réactions du décor changent avec la sensation recherchée.
+
+1. Parcours la [bible de direction artistique](docs/DIRECTION-ARTISTIQUE.md) pour retrouver les palettes, les effets et les fonctions qui les produisent.
+2. Pioche dans les [prompts d’origine et les briefs à copier](docs/PROMPTS.md), dont [une proposition de FPS](docs/PROMPTS.md#un-premier-fps).
+3. Pour travailler avec un assistant, ouvre le dépôt à la racine avec [CLAUDE.md](CLAUDE.md) ou [AGENTS.md](AGENTS.md).
 
 ## Reprendre le projet en 2 minutes
 

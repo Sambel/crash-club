@@ -1,6 +1,6 @@
 # Guide de développement
 
-[Retour au README](../README.md) · [Sprites](../vendor/ply2d/README.md) · [Crédits](../CREDITS.md)
+[Retour au README](../README.md) · [Direction artistique](DIRECTION-ARTISTIQUE.md) · [Prompts](PROMPTS.md) · [Sprites](../vendor/ply2d/README.md) · [Crédits](../CREDITS.md)
 
 ## Cycle de travail
 

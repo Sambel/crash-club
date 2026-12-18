@@ -3,6 +3,7 @@
 ## Avant de modifier
 
 - Lire [README.md](README.md) et [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md) pour identifier le jeu et ses dépendances. Vérifier `git status --short` et conserver les travaux en cours.
+- Pour la création d’un jeu ou un changement de sensations, lire la [direction artistique](docs/DIRECTION-ARTISTIQUE.md) et les [prompts de référence](docs/PROMPTS.md). La référence initiale est [Sprite Stacking](https://sprite-stacking.dev/). Adapter les effets à l’émotion visée, par exemple la cascade hollywoodienne de Crash Club ou la liberté de Sky Bandits.
 - Le code source se trouve à la racine. Les fichiers HTML de jeu servent de modèles. Éditer les sources JS, HTML ou Python, puis régénérer les sorties. Une retouche directe de `index.html` disparaît au prochain build.
 - Conserver les liens publics avec fragments, en particulier `#heat` et `#sky`. L’accueil active par défaut la première entrée de `games` dans `arcade.js`.
 
