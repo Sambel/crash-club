@@ -15,14 +15,14 @@ Ouvre `index.html` dans le navigateur, lance un jeu, puis garde cet onglet ouver
 
 | Sortie | Usage |
 | --- | --- |
-| `index.html` | Fichier suivi par Git et publié par GitHub Pages. Il contient les six jeux. |
+| `index.html` | Fichier suivi par Git et publié par GitHub Pages. Il contient les sept jeux. |
 | `Pixel-Club.html` | Copie identique générée localement pour le partage hors ligne. |
 | `inline.html` | Variante locale à hauteur adaptée pour les aperçus. |
 | `Pocket-GP.html` | Version indépendante générée par `python3 build-pocket.py`. Elle utilise le morceau Derniere-Sortie.mp3 à la racine. |
 
 ## Du menu à la partie
 
-1. [build.py](../build.py) extrait l’en-tête de [shell.html](../shell.html) et assemble cinq modèles HTML. Le modèle `club` sert à Crash Club, HEAT et Salon GP.
+1. [build.py](../build.py) extrait l’en-tête de [shell.html](../shell.html) et assemble six modèles HTML. Le modèle `club` sert à Crash Club, HEAT et Salon GP.
 2. [router.js](../router.js) sélectionne un modèle selon le fragment. Une route inconnue renvoie au menu. Le changement de fragment recharge le document, ce qui réinitialise la simulation et les écouteurs.
 3. [arcade.js](../arcade.js) définit les cartouches dans `games`, dessine les jaquettes avec `paint` et choisit la destination dans `select`. Les dessins dépendent aussi de l’index de la cartouche. [arcade.html](../arcade.html) contient le balisage et le style du menu.
 4. Le build intègre les polices et la banque MP3 dans le HTML, puis calcule les empreintes des scripts et des styles. Les scripts sont classiques et leur ordre est important. Les modèles HTML contiennent des fragments, parfois des marqueurs de découpage comme `<style>` et `<script src=`. Vérifie le résultat après les avoir déplacés.
@@ -38,6 +38,7 @@ Ouvre `index.html` dans le navigateur, lance un jeu, puis garde cet onglet ouver
 | Décors et dégâts | [city.js](../city.js) remplit les listes de bâtiments et d’objets. [damage.js](../damage.js) gère les effondrements et déformations. [pursuit.js](../pursuit.js) orchestre hélicoptère et barrages. [fx.js](../fx.js) crée les effets. |
 | HEAT | [heat.js](../heat.js) définit les renforts dans `units`, les vagues et le drone. [crew.js](../crew.js) dessine les équipages et teste le survol. [play.js](../play.js) relie le magasin, les boutons et le rendu. HEAT réutilise le décor Times Square. |
 | Courses | [salon.js](../salon.js) contient `SalonRace`, les sauts et les éliminations. [pocket.js](../pocket.js) et [pocket.html](../pocket.html) forment le jeu indépendant Pocket GP. |
+| Robo Raid | [raid.js](../raid.js) contient les étages dans `LEVELS`, le lancer de rayons, l’IA et les armes. [robots.js](../robots.js) construit les modèles voxel avec Ply2D et la jaquette. Voir [la fiche du jeu](ROBO-RAID.md). |
 
 Pour ajouter une carte de crash, synchronise `MAPS` dans city.js, `mapOrder` dans play.js et les fragments dans router.js. Contrôle les emplacements du tremplin, de la circulation et des collisions dans physics.js. Pour ajouter un jeu indépendant, prévois un modèle, son script, sa route, sa cartouche, sa jaquette et les entrées correspondantes dans build.py et les deux tests.
 
@@ -59,8 +60,8 @@ Sous Windows, remplacer `.venv/bin/python` par `.venv\Scripts\python.exe`. Aprè
 
 ## Tests
 
-- `python3 tests/check.py` reconstruit dans un dossier temporaire, compare le résultat à index.html et vérifie les modèles, les empreintes CSP et les sorties locales.
-- Pour les tests de navigation, installer **Node.js 20+** et **Google Chrome**, puis exécuter `npm ci --ignore-scripts` et `npm test`. Le test ouvre le fichier local, lance les six jeux, passe par les quatre cartes de crash, revient au menu et détecte les erreurs de console et requêtes HTTP inattendues.
+- `python3 tests/check.py` reconstruit dans un dossier temporaire, compare le résultat à index.html et vérifie les modèles, les empreintes CSP et les sorties locales. Il contrôle aussi que chaque étage de Robo Raid peut être terminé.
+- Pour les tests de navigation, installer **Node.js 20+** et **Google Chrome**, puis exécuter `npm ci --ignore-scripts` et `npm test`. Le test ouvre le fichier local, lance les sept jeux, passe par les quatre cartes de crash, revient au menu et détecte les erreurs de console et requêtes HTTP inattendues.
 - Pour les sensations de jeu, tester manuellement sur ordinateur et tactile. Vérifier le son après le premier geste, la pause et la reprise, les commandes en portrait et paysage et le retour à l’arcade. Une manette physique demande un essai dédié.
 
 Si une modification semble absente, vérifier le dossier courant, reconstruire et ouvrir le bon index. Si la console mentionne une empreinte invalide, reconstruire depuis les sources en UTF-8. Si le test navigateur ne trouve pas Chrome, vérifier son installation locale.

@@ -1,10 +1,10 @@
 # Pixel Club
 
-Six jeux d’arcade en pixel art réunis dans un seul fichier HTML. Le dépôt s’appelle encore **crash-club**, du nom du premier jeu.
+Sept jeux d’arcade en pixel art réunis dans un seul fichier HTML. Le dépôt s’appelle encore **crash-club**, du nom du premier jeu.
 
 **[Jouer en ligne](https://sambel.github.io/crash-club/) · [Télécharger le projet complet en ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Guide de développement](docs/DEVELOPPEMENT.md) · [Sprites et Ply2D](vendor/ply2d/README.md)**
 
-[![Menu de Pixel Club avec les six jeux](docs/arcade.png)](https://sambel.github.io/crash-club/)
+[![Menu de Pixel Club avec les sept jeux](docs/arcade.png)](https://sambel.github.io/crash-club/)
 
 ## Reprendre le projet en 2 minutes
 
@@ -32,6 +32,7 @@ Sous Windows, utilise `py -3 build.py`. Le jeu et la compilation fonctionnent sa
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Choisis le véhicule avec ← → et la carte avec M. Espace pour foncer puis exploser. En vol, J/L, I/K et U/O contrôlent les rotations. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
 | [Salon GP](https://sambel.github.io/crash-club/#salon) | ↑ pour accélérer, ↓ en virage pour déraper, Espace pour bousculer. Reste à l’écran. | [salon.js](salon.js), [play.js](play.js) |
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Trois tours. Flèches pour conduire, Espace pour déraper et Maj pour le turbo SOS quand il est proposé. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
+| [Robo Raid](https://sambel.github.io/crash-club/#raid) | Tir à la première personne sur trois étages. ZQSD ou flèches pour bouger, souris pour viser, clic ou Espace pour tirer, Maj pour glisser. Vise les parties lumineuses et garde le canon dans la zone dorée. [Fiche du jeu](docs/ROBO-RAID.md). | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
 **Cartes Crash Club** — [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Autoroute](https://sambel.github.io/crash-club/#highway)
 
@@ -40,6 +41,7 @@ Sous Windows, utilise `py -3 build.py`. Le jeu et la compilation fonctionnent sa
 Le dépôt est public. Pour contribuer sans accès en écriture, [crée un fork](https://github.com/Sambel/crash-club/fork), clone ta copie puis travaille sur une branche. Si tu as déjà cloné le dépôt d’origine, les commandes de [contribution](docs/DEVELOPPEMENT.md#partager-sa-modification) permettent de conserver ton travail.
 
 - [Architecture, tests, audio et publication](docs/DEVELOPPEMENT.md)
+- [Robo Raid : règles, étages et rendu](docs/ROBO-RAID.md)
 - [Consignes pour Codex et les autres assistants](AGENTS.md)
 - [Moteur Ply2D sur GitHub](https://github.com/danielwh2/ply2d) · [Version intégrée et exemples](vendor/ply2d/README.md)
 - [Crédits et licences des ressources](CREDITS.md)
