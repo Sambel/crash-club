@@ -48,7 +48,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← → and cycle maps with M. Press Space to launch and again to detonate. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
 | [Salon GP](https://sambel.github.io/crash-club/#salon) | Hold ↑ to accelerate, use ↓ while turning to drift, and press Space to bump a rival. Stay on screen to survive. | [salon.js](salon.js), [play.js](play.js) |
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Race for three laps. Drive with the arrows, drift with Space, and press Shift for an emergency boost when prompted. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
-| [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or Space to fire, and slide with Shift. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
+| [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or Space to fire, and slide with Shift. Press M or tap the minimap to pause and see your objective. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
 **Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway)
 

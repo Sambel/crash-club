@@ -26,9 +26,44 @@ kbd{font:inherit;color:var(--sun);margin-right:.22em}
 #best{position:absolute;right:4%;bottom:5%;text-align:right;font-size:18px;text-shadow:1px 2px var(--navy)}
 #tip{display:none;position:absolute;bottom:6%;width:100%;text-align:center;font-size:17px;text-shadow:0 2px 2px var(--navy)}
 #hud{position:absolute;inset:0;pointer-events:none;font-size:clamp(15px,1.6vw,23px);text-shadow:0 2px var(--navy)}
-#stats{position:absolute;top:3%;left:3%;display:grid;gap:7px;width:clamp(150px,17vw,250px);transform:skew(-6deg)}
+#pilot{position:absolute;left:3%;top:3%;display:flex;align-items:flex-start;gap:9px}
+#face{width:clamp(56px,6.2vw,88px);image-rendering:pixelated;background:#202041;border:3px solid var(--navy);box-shadow:0 3px #0e1028;border-radius:8px}
+#stats{position:relative;display:grid;gap:6px;width:clamp(125px,14vw,220px);transform:skew(-5deg);padding-top:2px}
+#radar{position:absolute;top:calc(3% + 50px);right:3%;pointer-events:auto;padding:5px;width:clamp(128px,14vw,202px);background:#10132ad9;border:2px solid #6d79a5;box-shadow:0 0 0 2px var(--navy),0 4px var(--navy)}
+#radar:hover{border-color:var(--mint)}
+#radar kbd{font-style:normal;padding:0 3px;border:1px solid currentColor;border-radius:3px;margin-right:5px;font-size:11px}
+#radar canvas{width:100%;display:block}
+#radar span{position:absolute;right:0;bottom:-16px;font:italic 13px bar;color:var(--mint);background:var(--navy);padding:2px 6px;border-radius:4px}
+#plan{display:grid;justify-items:center;gap:9px}
+#plan canvas{width:min(65vw,65dvh,520px);border:2px solid #657298;border-radius:6px;background:#10132a}
+#plan b{color:var(--sun);text-align:center}
+#plan small{font-size:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}
+#plan small span:first-child{color:var(--mint)}
+#plan small span:nth-child(2){color:var(--pink)}
+#plan small span:nth-child(3){color:var(--sun)}
+#plan small span:nth-child(4){color:#aeff98}
+#report article:has(#plan:not([hidden])){gap:12px;padding:18px}
+#report article:has(#plan:not([hidden])) h2{font-size:32px}
 #score{font:1.16em pix;letter-spacing:-.06em;-webkit-text-stroke:.2em var(--navy);paint-order:stroke fill;filter:drop-shadow(0 3px var(--navy))}
 #series{position:absolute;left:105%;top:-.12em;color:var(--sun);font:italic 1.48em bar;white-space:nowrap;-webkit-text-stroke:.18em var(--navy);paint-order:stroke fill}
+#stats[data-pay] #score{transform-origin:left bottom;animation:raidPay .38s ease-out}
+#stats[data-pay] #series:not(:empty){transform-origin:left center;animation:raidMult .42s ease-out}
+@keyframes raidPay{
+ 0%{color:#fffde1;transform:scale(.97,.84)}
+ 18%{color:var(--sun);transform:scale(1.11,1.26);text-shadow:0 2px #ee701c}
+ 46%{color:#ffbf31;transform:scale(1.03,.96)}
+ 68%{color:var(--sun);transform:scale(1.04,1.06)}
+}
+@keyframes raidMult{
+ 0%{color:white;transform:scale(.8)}
+ 24%{color:#fff6a3;transform:scale(1.23) rotate(-8deg);text-shadow:1px 3px #ef681f}
+ 55%{transform:scale(.96) rotate(3deg)}
+}
+@media(min-width:541px) and (max-width:620px){#stats[data-pay] #series{left:95%;font-size:1.2em}}
+@media(prefers-reduced-motion:reduce){
+ #stats[data-pay] #score,#stats[data-pay] #series:not(:empty){animation:raidPayColor .3s ease-out}
+}
+@keyframes raidPayColor{from{color:#ffb632}}
 .bar{position:relative;height:13px;width:100%;border:3px solid var(--navy);border-radius:4px;background:#282c44;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--mint);box-shadow:inset 0 -2px #1825604d}
 /* Jauge de chaleur : la bande dorée marque la zone des tirs brûlants. */
@@ -42,6 +77,27 @@ kbd{font:inherit;color:var(--sun);margin-right:.22em}
 #boss{position:absolute;left:50%;top:10%;transform:translateX(-50%);width:clamp(200px,34vw,420px);text-align:center;font:italic .95em bar;letter-spacing:.08em;color:#ff8a1f}
 #boss .bar{margin-top:4px}#boss .bar i{background:#ff8a1f}
 #call{position:absolute;top:19%;left:50%;white-space:nowrap;transform:translateX(-50%) rotate(-3deg) skew(-7deg);color:var(--sun);font:italic 1.85em bar;-webkit-text-stroke:.18em var(--navy);paint-order:stroke fill;filter:drop-shadow(0 2px var(--navy))}
+#call[data-combo]:not(:empty){
+ top:24%;font-size:min(7vw,7.6dvh,58px);line-height:1;letter-spacing:.025em;
+ text-shadow:0 .07em #fa782a,0 .14em var(--navy);
+ animation:comboPunch 1s ease-out both
+}
+#call[data-combo]:not(:empty)::before,#call[data-combo]:not(:empty)::after{
+ content:"";position:absolute;z-index:-1;inset:-.48em -.95em;
+ clip-path:polygon(0 13%,24% 26%,15% 2%,41% 20%,48% 0,58% 19%,83% 3%,77% 23%,100% 11%,87% 45%,98% 56%,83% 65%,93% 95%,70% 79%,62% 100%,49% 79%,24% 98%,29% 78%,1% 94%,15% 59%,0 54%,13% 41%);
+ background:var(--navy)
+}
+#call[data-combo]:not(:empty)::after{
+ transform:scale(.91,.82);
+ background:radial-gradient(#a82061 22%,transparent 24%) 0 0/.15em .15em,var(--pink)
+}
+@keyframes comboPunch{
+ 0%{transform:translateX(-50%) rotate(5deg) scale(.5)}
+ 10%{transform:translateX(-50%) rotate(-7deg) scale(1.16)}
+ 21%,79%{opacity:1;transform:translateX(-50%) rotate(-4deg) skew(-6deg)}
+ 100%{opacity:0;transform:translate(-50%,-.4em) rotate(-4deg) scale(.9)}
+}
+@media(prefers-reduced-motion:reduce){#call[data-combo]:not(:empty){animation:none}}
 #bindings{position:absolute;right:2.5%;bottom:3.5%;display:grid;grid-template-columns:auto auto;gap:5px 13px;padding:8px 10px;background:#111831a8;border-radius:8px;font-size:clamp(12px,1vw,15px);line-height:1.15;text-shadow:0 1px #111831}
 #bindings span{display:flex;align-items:center;gap:5px;white-space:nowrap}
 #bindings kbd{font-size:.92em;min-width:2.8em;padding:2px 4px;margin:0;text-align:center;border-radius:4px;background:#111831a8}
@@ -72,6 +128,33 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 #report article{font-size:16px;gap:10px;padding:13px}#best{display:none}
 #acts{gap:9px}#acts button{height:42px;font-size:17px}#acts #fire{height:60px}#raid nav{top:2%}
 }
+@media(max-height:500px),(max-width:740px){
+ #pilot{gap:6px}#face{width:44px;border-width:2px}#stats{width:98px;gap:3px;font-size:12px}
+ #life,#heat{height:10px;border-width:2px}
+ #radar{width:102px;top:calc(3% + 39px);padding:3px}
+ #floor{font-size:13px;top:2.5%;padding:5px 8px}#call{font-size:22px}
+ #boss{top:10%;font-size:12px}
+ #report article:has(#plan:not([hidden])){gap:6px;padding:9px}
+ #report article:has(#plan:not([hidden])) h2{font-size:22px}
+ #plan{gap:4px}#plan small{font-size:13px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #report article:has(#plan:not([hidden])){grid-template-columns:1fr 1fr;width:min(94vw,740px);align-items:center}
+ #plan{grid-column:1;grid-row:1/4}#plan canvas{width:min(41vw,88dvh)}
+ #report footer{justify-content:center;gap:8px}
+ #radar{width:clamp(85px,24vh,110px)}
+}
+@media(max-width:540px){
+ #floor{top:11%;font-size:12px}#boss{top:16%;width:44vw}
+ #radar{top:calc(3% + 44px);width:84px}#call{top:24%;font-size:19px}
+ #report footer{justify-content:center;gap:6px}#plan canvas{width:80vw}
+ #plan small{max-width:80vw}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #floor{left:3%;transform:none;top:calc(3% + 65px)}
+ #boss{top:calc(3% + 98px)}
+}
+@media(pointer:coarse){#radar kbd,#plan small span:last-child{display:none}}
 </style>
 <div id="raid"><canvas id="view"></canvas>
 <section id="opening"><div id="titleBox">
@@ -81,12 +164,16 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 <div id="help"><span><kbd>ZQSD</kbd>/<kbd>↑↓</kbd> Bouger</span><span><kbd>SOURIS</kbd>/<kbd>←→</kbd> Viser</span><span><kbd>CLIC</kbd>/<kbd>ESPACE</kbd> Tirer</span><span><kbd>MAJ</kbd> Glisser</span></div>
 <div id="tip">Meilleur en paysage · Glisse à droite pour viser</div>
 <div id="best"></div></section>
-<div id="hud" hidden><div id="stats"><strong id="score">000000</strong><div class="bar" id="life"><i></i></div><div class="bar" id="heat"><i></i></div><span id="card" hidden>CARTE D’ACCÈS</span><span id="series"></span></div>
+<div id="hud" hidden><div id="pilot"><canvas width="32" height="32" id="face" role="img" aria-label="Pilote"></canvas><div id="stats"><strong id="score">000000</strong><div class="bar" id="life"><i></i></div><div class="bar" id="heat"><i></i></div><span id="card" hidden>CARTE D’ACCÈS</span><span id="series"></span></div></div>
+<button id="radar" aria-label="Agrandir le plan et mettre en pause"><canvas></canvas><span><kbd>M</kbd>PLAN +</span></button>
 <div id="floor"></div>
 <div id="boss" hidden>GARDIEN<div class="bar"><i></i></div></div>
 <div id="call"></div>
 <div id="bindings" aria-label="Commandes"><span><kbd>ZQSD</kbd>Bouger</span><span><kbd>SOURIS</kbd>Viser</span><span><kbd>CLIC</kbd>Tirer</span><span><kbd>MAJ</kbd>Glisser</span></div>
 <div id="touchPad"><div id="stick" hidden><i></i></div><div id="acts"><button id="dash">GLISSER</button><button id="fire">TIR</button></div></div></div>
 <nav><a id="back" href="#arcade">‹ ARCADE</a><button aria-label="Son" aria-pressed="true" id="sound">SON</button><button aria-label="Pause" id="pause" hidden>Ⅱ</button></nav>
-<section id="report" hidden><article><h2></h2><div id="stars"></div><p></p><footer><button id="again"></button><button id="menu">MENU</button><a href="#arcade">ARCADE</a></footer></article></section>
+<section id="report" hidden><article><h2></h2><div id="stars"></div><p></p>
+<div id="plan" hidden><canvas aria-label="Plan de l’étage"></canvas><b></b>
+<small><span>➤ TOI</span><span>● MENACE</span><span>◆ OBJECTIF</span><span>+ SOIN</span><span>M · REPRENDRE</span></small></div>
+<footer><button id="again"></button><button id="menu">MENU</button><a href="#arcade">ARCADE</a></footer></article></section>
 </div>
