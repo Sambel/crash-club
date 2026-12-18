@@ -1,84 +1,84 @@
-# Direction artistique de Pixel Club
+# Pixel Club art direction
 
-[Galerie des six jeux](../README.md#les-six-jeux-en-images) · [Prompts de création](PROMPTS.md) · [Guide du moteur](../vendor/ply2d/README.md)
+[Game gallery](../README.md#game-gallery) · [Design prompts](PROMPTS.md) · [Renderer guide](../vendor/ply2d/README.md)
 
-**Des jouets minuscules qui ont du poids.** On reconnaît le pilote à quelques pixels de casque, on voit le fourgon pencher dans un virage et on peut suivre la trajectoire d’une aile dans l’écume. Ces détails donnent une échelle au monde et une conséquence aux gestes du joueur.
+**Tiny toys with real weight.** A few pixels of helmet tell you where the pilot sits. A van leans into a turn. A ribbon of foam traces the path of a wing. These details establish scale and show players how their actions affect the world.
 
-> « on misait sur le caractére hollywodien pour crash, là on mise sur la sensation de liberté et atmosphére »
+> “For Crash, we went for that Hollywood feel. Here, we’re going for freedom and atmosphere.” — [Sky Bandits brief, translated from French](PROMPTS.md#sky-bandits)
 
-Ce retour résume la méthode. Pour chaque jeu, choisir d’abord ce que l’on doit ressentir. Décider ensuite ce que font la caméra, le décor et le son pendant les deux secondes qui suivent une action.
+Start with what the player should feel. Then decide how the camera, scenery, and sound respond in the two seconds after an action.
 
-## Les repères communs
+## Shared visual language
 
-- **Silhouette.** Partir de [Sprite Stacking](https://sprite-stacking.dev/). Grossir le détail qui fait comprendre le rôle de l’objet à la taille de jeu. Deux ailes étagées pour le biplan, une parabole pour le gel, un sac qui dépasse du fourgon pour le braquage.
-- **Volume.** Distinguer face éclairée, flanc et dessous avec quelques aplats de cel shading. Poser un liseré sombre aux ruptures de silhouette. L’ombre au sol reste un repère quand le véhicule décolle. Conserver des pixels nets au changement d’échelle.
-- **Échelle.** Choisir un objet de dimensions familières. Dans le salon, une seule brique de jeu géante suffit à faire comprendre la taille des voitures. Sur le lagon, le biplan prend de la hauteur quand son ombre s’éloigne et qu’une île entière entre dans le cadre.
-- **Lisibilité.** Le joueur doit distinguer son personnage, la prochaine décision et le résultat de la précédente. Réserver les grandes mentions BD aux événements rares. Les commandes et les alertes courantes restent petites, proches de leur zone d’action.
-- **Fluidité.** Enregistrer les décors ou les angles de sprite coûteux en cache. Séparer la simulation du dessin. Vérifier les changements rapides de direction et les retombées de particules sur un écran étroit.
+- **Silhouette.** Start with [Sprite Stacking](https://sprite-stacking.dev/). Exaggerate the detail that makes an object recognizable at gameplay size. Give a biplane two distinct wings, a freeze van a satellite dish, and a getaway van a bag of cash hanging out the back.
+- **Volume.** Use a few flat shades to separate the lit face, side, and underside. Add a dark outline where the silhouette breaks. Keep the ground shadow visible when a vehicle takes off and the pixels sharp as the view scales.
+- **Scale.** Pick an object of familiar size. One oversized toy brick establishes how small the cars are. Over the lagoon, the gap between the biplane and its shadow grows until the whole island fits in the frame.
+- **Readability.** Players should see where they are, what decision comes next, and what their last action did. Save big comic-book lettering for rare events. Keep everyday controls and warnings small and close to the action they affect.
+- **Motion.** Cache expensive scenery and sprite angles. Separate simulation from drawing. Check quick changes of direction and falling particles on a narrow screen.
 
-### Couleurs et typographie
+### Color and typography
 
-Quelques couleurs réellement utilisées, à reprendre selon les besoins du décor.
+These colors come directly from the games. Choose the combination that suits the scene.
 
-| Fonction | Couleurs de départ | Exemple |
+| Role | Starting colors | Where to look |
 | --- | --- | --- |
-| Encre, fond et texte clair | `#101128` · `#FFFAF0` | [Menu](../arcade.html), ombres de titres et boutons |
-| Action ou récompense | `#FFDF49` · `#FFDC47` | Lancer une partie, faire ressortir un gain |
-| Nuit urbaine | `#161A35` · `#32F6E1` · `#FF4265` | [HEAT](../heat.js), chaussée sombre, gel et alertes |
-| Eau et récifs | `#11479E` · `#079FD3` · `#67EFCF` | [Lagon](../lagoon.js), profondeur et hauts-fonds |
-| Sujet chaud sur fond froid | `#F53436` · `#FFF1CC` | [Biplan](../aircraft.js), fuselage et bandes d’ailes |
+| Ink, background, and light text | `#101128` · `#FFFAF0` | [Arcade menu](../arcade.html), title shadows, and buttons |
+| Actions and rewards | `#FFDF49` · `#FFDC47` | Start buttons and score payouts |
+| City at night | `#161A35` · `#32F6E1` · `#FF4265` | [HEAT](../heat.js), dark asphalt, freeze effects, and alerts |
+| Water and reefs | `#11479E` · `#079FD3` · `#67EFCF` | [Lagoon](../lagoon.js), deep water and shallows |
+| Warm subject against a cool background | `#F53436` · `#FFF1CC` | [Biplane](../aircraft.js), fuselage and wing stripes |
 
-Utiliser **Press Start 2P** pour un chiffre fort ou une action courte. **Barlow Condensed** laisse plus de place aux libellés, aux bulles et aux commandes. Associer une forme ou un mouvement à la couleur d’une alerte pour que sa direction reste évidente.
+Use **Press Start 2P** for a prominent number or a short command. **Barlow Condensed** leaves more room for labels, speech bubbles, and controls. Pair a warning color with a shape or motion that points toward the threat.
 
-## Crash Club — une cascade hollywoodienne
+## Crash Club — a Hollywood stunt
 
-[Voir le carambolage](images/crash-autoroute.jpg) · [Jouer sur l’autoroute](https://sambel.github.io/crash-club/#highway)
+[See the pileup](images/crash-autoroute.jpg) · [Play the highway map](https://sambel.github.io/crash-club/#highway)
 
-Le plan à réussir est celui où la voiture quitte le pont. Le bouchon et la station-service doivent être visibles assez tôt pour que le joueur choisisse où tomber.
+The shot to get right is the moment the car leaves the bridge. Show the traffic jam and the gas station early enough for the player to choose where to land.
 
-1. **Avant.** La caméra recule avec la vitesse. Les chevrons donnent une trajectoire et les alertes laissent une fenêtre pour corriger.
-2. **Impact.** Le temps ralentit. Le premier véhicule touché tourne et quitte le sol. La percussion sonore et le mouvement de caméra partent du même événement.
-3. **Propagation.** Le souffle atteint les voisins, la tôle se déforme et d’autres collisions suivent. Le cadrage s’élargit avec la dispersion des épaves.
-4. **Récompense.** Les montants apparaissent près des dégâts. Un passage de rang mérite son propre éclat BD. Le joueur doit voir ce qui lui a rapporté le plus.
+1. **Approach.** Pull the camera back as speed builds. Chevrons mark the line and warnings give the player time to correct it.
+2. **Impact.** Slow time as the first car spins off the ground. Trigger the impact sound and camera jolt from the same collision.
+3. **Chain reaction.** The blast reaches nearby cars. Metal buckles and more vehicles collide. Widen the shot as the wreckage spreads.
+4. **Payoff.** Show each payout where the damage happened. Give a rank increase its own comic-book burst. Players should be able to tell which part of the stunt earned the most.
 
-**Essai.** Relancer la même approche en décalant la détonation. Le changement de trajectoire des véhicules doit se voir même en coupant le son et en ignorant le score.
+**Playtest.** Repeat the approach and change the timing of the detonation. Mute the audio and ignore the score. Can you see how the cars' trajectories changed?
 
-Lire `collide`, `explode` et `wave` dans [physics.js](../physics.js), `crumple` dans [damage.js](../damage.js), puis [fx.js](../fx.js) et le cadrage dans [play.js](../play.js).
+Start with `collide`, `explode`, and `wave` in [physics.js](../physics.js), `crumple` in [damage.js](../damage.js), the effects in [fx.js](../fx.js), and the camera in [play.js](../play.js).
 
-## HEAT — vivre une poursuite depuis le fourgon
+## HEAT — a chase from the getaway van
 
-[Voir l’interception](images/heat-drone.jpg) · [Jouer à HEAT](https://sambel.github.io/crash-club/#heat)
+[See the interception](images/heat-drone.jpg) · [Play HEAT](https://sambel.github.io/crash-club/#heat)
 
-On doit deviner le braquage avant de lire l’objectif. Le tireur arrière, les sacs et les billets emportés par le vent racontent la fuite. Le renfort entre en dérapage, se met à hauteur du convoi et corrige sa trajectoire. Le passager fait partie de la silhouette du véhicule.
+The heist should be obvious before anyone reads the objective. The rear gunner, cash bags, and loose bills blowing down the road tell the story. A reinforcement drifts into frame, pulls alongside the convoy, and adjusts its position. The passenger belongs in the vehicle's silhouette.
 
-Sur une rafale, regarder le mouvement du tireur, le départ des coups, les impacts sur la carrosserie puis la réaction du poursuivant. Le gain ponctué par le bruit de caisse ferme cette séquence. Garder les ralentis pour les gros événements et les bulles pour les moments où un équipier aurait quelque chose à dire.
+Follow a burst of fire from the gunner's movement to the muzzle flash, the hits on the bodywork, and the pursuing driver's reaction. A cash register punctuates the payout. Save slow motion for big events and speech bubbles for moments when a crew member has something to say.
 
-**Essai.** Masquer mentalement les noms des cartes. Peut-on reconnaître la spécialité d’un renfort, le danger qui arrive et la cible du drone pendant la même vague ?
+**Playtest.** Ignore the card names. Can you identify a reinforcement's specialty, spot an incoming threat, and pick out the drone's target in the same wave?
 
-Lire [crew.js](../crew.js) pour les passagers, [heat.js](../heat.js) pour les réactions, puis `droneShot` et `cashRegister` dans [audio.js](../audio.js).
+Read [crew.js](../crew.js) for passengers, [heat.js](../heat.js) for reactions, and `droneShot` and `cashRegister` in [audio.js](../audio.js).
 
-## Sky Bandits — avoir envie de rester en l’air
+## Sky Bandits — the joy of staying airborne
 
-[Voir le rase-mottes](images/sky-lagon.png) · [Décoller](https://sambel.github.io/crash-club/#sky)
+[See a low pass](images/sky-lagon.png) · [Take off](https://sambel.github.io/crash-club/#sky)
 
-Le moment à soigner est un virage libre au ras du lagon. L’aile s’incline, le nez pivote, puis l’inertie emporte l’avion. La caméra anticipe la direction tout en laissant apparaître une partie du sillage derrière soi. Après le virage, l’écume garde la mémoire de la courbe.
+Focus on a low turn over the lagoon. The wing dips, the nose turns, and momentum carries the plane through the bend. The camera looks ahead while keeping part of the wake in view. Once the plane straightens, the foam still shows the curve.
 
-En montant, les embruns s’arrêtent, l’ombre s’éloigne et les nuages passent sous l’appareil. Le vent prend le relais du bruit de l’eau. Les oiseaux, voiliers et raies donnent des raisons de changer de cap. Le vol libre laisse de l’espace à cette découverte. La mission réintroduit cibles, anneaux et score.
+As the plane climbs, spray falls away, the shadow recedes, and clouds pass under the wings. Wind takes over from the sound of the water. Birds, sailboats, and rays give players reasons to change course. Free Flight leaves room for discovery. Mission brings back targets, rings, and scoring.
 
-**Essai.** Voler vingt secondes sans objectif. Plonger, faire un S, couper le turbo et remonter. Les yeux fermés pendant la lecture du son, peut-on repérer le passage près de l’eau ?
+**Playtest.** Fly for twenty seconds without an objective. Dive, carve an S, release the boost, and climb. Listen to a replay with your eyes closed. Can you hear when the plane gets close to the water?
 
-Lire `update`, `wake`, `vapour` et `createAmbience` dans [glide.js](../glide.js), `camera` dans [sky.js](../sky.js) et la génération des îles dans [lagoon.js](../lagoon.js).
+Read `update`, `wake`, `vapour`, and `createAmbience` in [glide.js](../glide.js), `camera` in [sky.js](../sky.js), and the island generator in [lagoon.js](../lagoon.js).
 
-## Trois autres rythmes
+## Three more ways to set the pace
 
-| Jeu | Sensation | Détail à tester |
+| Game | Feeling | What to test |
 | --- | --- | --- |
-| [Salon GP](../salon.js) | La peur d’être lâché par le peloton | Entrer en drift, relâcher au bon moment et profiter du turbo pour revenir au contact. La caméra doit montrer le rival qu’on peut encore bousculer. |
-| [Pocket GP](../pocket.js) | Se repérer dans une course miniature | Suivre le marqueur « TOI », retrouver la ligne à damiers puis écouter l’alarme accélérer en approchant du bord. |
-| [Super Strike](../foot.js) | Sentir le poids du ballon et le moment de la frappe | Comparer une passe courte à un tir chargé. Jauge, bruit du pied, traînée, hauteur du ballon et réaction des tribunes doivent faire sentir la différence. |
+| [Salon GP](../salon.js) | The fear of losing the pack | Drift into a corner, release at the right moment, and boost back into contention. Keep the rival you can still bump in view. |
+| [Pocket GP](../pocket.js) | Finding your way around a miniature circuit | Follow the “TOI” (“YOU”) marker, find the checkered line, and listen for the alarm to speed up near the screen edge. |
+| [Super Strike](../foot.js) | The weight of the ball and the timing of a shot | Compare a short pass with a charged shot. Watch the gauge, the ball's height and trail, and listen for the kick and the crowd's response. |
 
-## Transposer la DA à la première personne
+## Taking the style into first person
 
-Pour un FPS, le point de vue change. On peut conserver les volumes en pixels, les aplats de lumière, l’humour et la réaction des objets. [Ply2D](https://github.com/danielwh2/ply2d) permet de préparer plusieurs vues d’un objet. La scène à la première personne doit aussi gérer la perspective, la taille selon la distance et l’occlusion derrière les murs.
+A first-person shooter can keep the chunky pixel shapes, flat lighting, humor, and responsive objects. [Ply2D](https://github.com/danielwh2/ply2d) can generate multiple views of a prop. The scene renderer still needs to handle perspective, scaling with distance, and occlusion behind walls.
 
-Essayer une pièce, un objet tenu en main et une cible mobile. À chaque déplacement, regarder comment le premier plan révèle le décor. À chaque impact, le matériau touché doit répondre. Pour une ambiance de casse, faire valser un panneau et laisser les pièces retomber. Pour une ambiance d’exploration, laisser la lumière et le son attirer le joueur vers un passage. Le [prompt d’essai](PROMPTS.md#un-premier-fps) propose une scène originale à adapter.
+Start with one room, one handheld object, and one moving target. Watch how the foreground reveals the room as you move. Give each material a distinct reaction to a hit. For a chaotic scene, send a sign flying and let the pieces scatter. For exploration, draw the player toward a passage with light and sound. Try the [sample FPS brief](PROMPTS.md#a-first-person-shooter).

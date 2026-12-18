@@ -1,10 +1,17 @@
-# Les prompts derrière Pixel Club
+# The prompts behind Pixel Club
 
-[Galerie](../README.md#les-six-jeux-en-images) · [Direction artistique](DIRECTION-ARTISTIQUE.md) · [Contexte pour Claude](../CLAUDE.md)
+[Game gallery](../README.md#game-gallery) · [Art direction](DIRECTION-ARTISTIQUE.md) · [Claude context](../CLAUDE.md)
 
-Les citations sont des **extraits des demandes originales**, avec leur ton et leur orthographe. Les blocs à copier sont des briefs reformulés pour une nouvelle session. Les retours successifs sont utiles quand une première version fonctionne déjà, mais que l’action manque encore de relief.
+The quotes below are English translations of the original design requests. Expand each section to see the author's French wording. The copyable briefs bring several rounds of feedback together so you can use them in a fresh session.
 
-## Le point de départ
+## Where it started
+
+> I like the look of https://sprite-stacking.dev/. Sprite stacking makes everything look cute. Can you add a touch of cel shading?
+
+> What I love about this project is the art direction, the mix of cute sprites and scenery that fits them, how smooth it feels, the adrenaline, the scoring, and all that color.
+
+<details>
+<summary>Original French wording</summary>
 
 > direction visuel j'aime bien https://sprite-stacking.dev/ le sprit stacking rend minion, tu peux ajouter une pointe de cell shading
 
@@ -14,23 +21,34 @@ Les citations sont des **extraits des demandes originales**, avec leur ton et le
 > - le coté "high adrenaline"
 > - le coté scoring et coloré
 
-**À copier pour lancer une nouvelle idée**
+</details>
+
+**Start a new game**
 
 ```text
-Ouvre le README et regarde les captures des jeux. Lis la direction artistique.
-Je veux un prototype jouable de [genre]. La sensation que je veux retrouver
-est [émotion]. Le moment que j’ai envie de rejouer, c’est [geste précis].
-Inspire-toi de https://sprite-stacking.dev/ pour les volumes miniatures,
-les silhouettes et les ombres. Regarde comment Pixel Club le fait déjà.
-Garde une pointe de cel shading, des pixels nets et du mouvement fluide.
+Open the README, look at the gameplay screenshots, and read the art direction guide.
+I want a playable [genre] prototype. I want to feel [emotion].
+The moment I want to play over and over is [specific action].
+Use https://sprite-stacking.dev/ as a reference for miniature shapes,
+silhouettes, and shadows. Look at how Pixel Club handles them.
+Keep the pixels sharp, the movement smooth, and the cel shading subtle.
 
-Imagine une seule scène dans [lieu]. Choisis les couleurs en fonction de
-[lumière / ambiance]. Quand je fais [action], je veux voir [réaction du monde],
-entendre [son] et sentir [mouvement ou résistance]. Donne-moi rapidement
-le contrôle. Vérifie ce passage à la souris ou au clavier et sur tactile.
+Build one scene in [place]. Choose colors that fit [lighting or mood].
+When I [action], I want to see [how the world reacts], hear [sound],
+and feel [movement or resistance]. Put me in control quickly.
+Test that moment with a mouse or keyboard and on a touchscreen.
 ```
 
-## Crash Club — « FULL DOPAMINE »
+## Crash Club — FULL DOPAMINE
+
+> Make the run-up a lot longer and so fast that if I drift too hard, I can roll the car before I even reach the ramp.
+
+> The cars barely lift off when the explosion hits. I want the force of the blast to send them flying.
+
+> Every time I reach a new tier, make the emoji explode.
+
+<details>
+<summary>Original French wording</summary>
 
 > et que la piste soit bcp plus longue et que ça aille si vite que si je dérape trop je fais des tonneaux avant meme d'arriver sur le tremplin
 
@@ -38,19 +56,31 @@ le contrôle. Vérifie ce passage à la souris ou au clavier et sur tactile.
 
 > et chaque palier atteint l'emoji fait un effet d'explosion
 
-**À copier pour travailler la cascade**
+</details>
+
+**Stage the stunt**
 
 ```text
-Je veux une cascade hollywoodienne avec des voitures miniatures. Tu arrives
-sur un pont, tu vois le bouchon en contrebas et une station-service juste
-à côté. Laisse-moi choisir mon point de chute. À l’impact, ralentis assez
-pour qu’on voie la première voiture partir en tonneau. Le souffle doit
-soulever les suivantes selon leur poids et leur distance. Dézoome avec
-la réaction en chaîne. Fais monter le score par vagues, jusqu’au SSS
-façon BD. Je veux comprendre quel geste a déclenché le carnage.
+Give me a Hollywood stunt with miniature cars. I come up onto a bridge
+and see a traffic jam below, with a gas station right beside it.
+Let me pick my landing spot. On impact, slow things down enough to see
+the first car start to roll. The blast should throw nearby cars into
+the air based on how heavy they are and how close they are.
+Pull the camera back as the chain reaction spreads. Let the score
+climb in waves, all the way to a comic-book SSS rank. I want to know
+exactly what I did to set off the mayhem.
 ```
 
-## HEAT — comprendre le braquage au premier regard
+## HEAT — tell the heist story at a glance
+
+> Put a guy with a submachine gun in the back like in a Hollywood chase, with bags of money sticking out so you get the idea INSTANTLY.
+
+> It has to feel thrilling, like a movie. Remember those explosions when we blew up the car at the end of the first mode? We want it to feel EXCEPTIONAL.
+
+> I'm still missing that “ka-ching” when you earn money.
+
+<details>
+<summary>Original French wording</summary>
 
 > avec un mec à l'arriére façon course poursuite hollywood à l'arriére avec une mitraillette etl es sacs de frics qui dépassent qu'on comprenne DIRECT le. concept
 
@@ -58,19 +88,29 @@ façon BD. Je veux comprendre quel geste a déclenché le carnage.
 
 > pour l'argent je suis pas encore. content faut que ce soit plus en mode "kaching" l'argent gagné
 
-**À copier pour travailler un renfort**
+</details>
+
+**Bring in a reinforcement**
 
 ```text
-On doit voir qu’on vient de braquer une banque. Quelques billets échappent
-au coffre et flottent dans le sillage. Quand j’achète un renfort, fais-le
-entrer par le bas en drift, se ranger à côté du fourgon et corriger sa
-position pendant la poursuite. Je veux voir le passager se pencher et
-sentir chaque impact sur la voiture qui nous suit. Sur la neutralisation,
-fais jaillir le montant au bon endroit, puis le compteur tourne et la
-caisse fait « ka-ching ». Laisse le centre de la route lisible.
+Make it obvious we just robbed a bank. A few bills slip out of the trunk
+and flutter in our wake. When I buy backup, have the car drift in from
+the bottom, pull alongside the van, and adjust its position during the chase.
+I want to see the passenger lean out and feel each hit on the car behind us.
+When it goes down, pop the payout right over the wreck. Spin the cash
+counter and give me a satisfying ka-ching. Keep the middle of the road clear.
 ```
 
-## Sky Bandits — liberté et atmosphère
+## Sky Bandits
+
+> Can you do an isometric view like Crash Club, with a plane flying over water and some beautiful effects?
+
+> I want you to put a lot of work into the game feel. What it feels like to fly, the freedom of it, how the plane affects the water.
+
+> For Crash, we went for that Hollywood feel. Here, we’re going for freedom and atmosphere.
+
+<details>
+<summary>Original French wording</summary>
 
 > tu peux faire une vue isométrique comme pour crash club, concept d'avion, au dessus de l'eau, avec de beaux effets
 
@@ -78,18 +118,29 @@ caisse fait « ka-ching ». Laisse le centre de la route lisible.
 
 > on misait sur le caractére hollywodien pour crash, là on mise sur la sensation de liberté et atmosphére
 
-**À copier pour travailler le vol**
+</details>
+
+**Capture the feeling of flight**
 
 ```text
-Je veux pouvoir oublier la mission et rester à voler pour le plaisir.
-Mets-moi au ras de l’eau entre deux îles. Quand je vire, l’aile descend
-avant que la trajectoire change. Je veux encore voir le S que je viens
-de tracer dans l’écume. En remontant, laisse les embruns retomber et le
-bruit du vent grandir. Donne-moi une raison de changer de cap au loin,
-comme une voile qui attrape le soleil. Essaie le vol sans score ni chrono.
+I want to forget the mission and keep flying for the pleasure of it.
+Start me just above the water between two islands. When I turn, one wing
+should dip before the flight path changes. I still want to see the S
+I just carved in the foam. As I climb, let the spray fall away and the
+wind grow louder. Give me a reason to change course in the distance,
+like a sail catching the sun. Try flying without a score or a timer.
 ```
 
-## Salon GP et Pocket GP — ne pas se faire lâcher
+## Salon GP and Pocket GP — keep up with the pack
+
+> You should see things in the scenery that tell you these are tiny toy cars.
+
+> It's that feeling of “don't get left behind” that gives you the rush.
+
+> Did the physics change? I don't feel like I can really accelerate or drift.
+
+<details>
+<summary>Original French wording</summary>
 
 > genre on verrait des éléments du décor indiquant qu'on est sur des petites voitures
 
@@ -97,59 +148,69 @@ comme une voile qui attrape le soleil. Essaie le vol sans score ni chrono.
 
 > mais la physique est différente ? on n'a pas la sensation de pouvoir accéléer beaucoup plus / drifter
 
-**À copier pour travailler une course**
+</details>
+
+**Build tension into a race**
 
 ```text
-Fais passer les voitures entre une tasse et une manette géantes. Je veux
-sentir que le peloton peut me laisser sur place. Dézoome avec la vitesse
-jusqu’à une limite, puis fais monter la tension au bord de l’écran.
-Je dois pouvoir sauver la course sur un seul virage bien négocié.
-Dans Salon GP, donne du poids à la bousculade. Dans Pocket GP, rends
-le dernier turbo SOS évident au moment où j’en ai besoin.
+Send the cars racing between a giant mug and a gamepad. I want to feel
+like the pack could leave me behind. Pull back as I gain speed until
+the camera hits its limit, then build tension at the edge of the screen.
+I should be able to save the race by nailing one corner.
+In Salon GP, give the bump some weight. In Pocket GP, make that last
+emergency boost obvious just when I need it.
 ```
 
-## Super Strike — le plaisir de la frappe
+## Super Strike — the joy of a clean strike
+
+> Keep the look we picked, with sprites, cel shading, and stylish scenery.
+
+<details>
+<summary>Original French wording</summary>
 
 > avec cette orientation visuelle qu'on a choisi (sprites, cell shading, décor stylés etc)
 
-**À copier pour travailler une action de foot**
+</details>
+
+**Make each kick distinct**
 
 ```text
-Je veux que la passe courte, le lob et la frappe chargée se reconnaissent
-tout de suite. Essaie une passe dans la course, un contrôle, puis un tir.
-Fais lire la hauteur du ballon grâce à son ombre. Laisse de la place pour
-voir le partenaire libre. À la frappe, synchronise le pied et le son du
-contact. Quand ça rentre, donne enfin toute la place aux tribunes.
+I want to recognize a short pass, a lob, and a charged shot immediately.
+Try a pass into space, a first touch, then a shot. Use the shadow to show
+how high the ball is. Leave enough room to spot an unmarked teammate.
+Sync the kick sound to the instant the foot makes contact.
+When the ball hits the net, let the crowd take over.
 ```
 
-## Un premier FPS
+<a id="un-premier-fps"></a>
 
-**Exemple inédit à adapter.** C’est une piste pour une prochaine cartouche. La galerie montre les six jeux déjà présents.
+## A first-person shooter
+
+**An original concept to adapt.** This is a pitch for a future cartridge. The gallery shows the six games you can play today.
 
 ```text
-Propose un FPS original dans l’univers visuel de Pixel Club. J’aimerais
-me sentir minuscule dans un atelier de jouets après la fermeture.
-Lis CLAUDE.md, observe les six captures et examine cars.js, aircraft.js,
-city.js et lagoon.js. Dis-moi quels éléments tu peux réutiliser et
-lesquels demandent un dessin adapté à la vue subjective.
+Design an original FPS in the visual style of Pixel Club. I want to feel
+tiny in a toy workshop after closing time. Read CLAUDE.md, look at the
+six screenshots, and inspect cars.js, aircraft.js, city.js, and lagoon.js.
+Tell me which assets you can reuse and which need new first-person artwork.
 
-Pour la première scène, je veux pouvoir contourner une boîte à outils,
-voir un petit robot surgir derrière une roue et tirer une bille de peinture.
-Le lanceur artisanal en bas de l’écran doit avoir le volume et les aplats
-du biplan. Éclaire le bois en orange, garde les ombres indigo et réserve
-le cyan au robot. Quand la bille touche, je veux un petit recul sec, une
-tache qui reste sur la surface et une réaction différente sur le métal
-et le carton. Entre deux tirs, laisse entendre le ronronnement de l’atelier.
+In the first room, let me walk around a toolbox, see a little robot
+pop out from behind a wheel, and fire a paintball. Give the homemade
+launcher at the bottom of the screen the same chunky shapes and flat
+shading as the biplane. Light the wood in orange, keep the shadows indigo,
+and save cyan for the robot. Give the launcher a sharp kick. Leave a paint
+splat where the ball hits, with different reactions on metal and cardboard.
+Between shots, let me hear the hum of the workshop.
 
-Teste d’abord cette pièce. Vérifie la perspective, les objets masqués par
-les murs, le mouvement de la souris et les commandes tactiles. Préserve
-le jeu hors ligne et le retour au menu. Fais une branche pour la PR.
+Test this room first. Check perspective, objects hidden by walls, mouse
+movement, and touch controls. Keep offline play and the return to the
+arcade menu working. Create a branch for the pull request.
 ```
 
-## Quand la première version manque de sensation
+## When the first version feels flat
 
-Trois relances à adapter après avoir joué, en gardant la même scène pour comparer les versions.
+Try these follow-ups after playing. Keep the scene the same so you can compare versions.
 
-- **« Je ne sens pas le poids. »** Rejoue l’action au ralenti. Quel objet commence à bouger, lequel résiste et qu’est-ce qui continue après que je relâche la touche ?
-- **« Je ne sais pas où regarder. »** Coupe le score et les bulles pendant une partie. Est-ce que le mouvement seul permet de comprendre d’où vient le danger ?
-- **« C’est joli mais je n’ai pas envie d’y rester. »** Laisse dix secondes sans objectif. Donne-moi quelque chose à découvrir en changeant de direction, de vitesse ou de hauteur.
+- **“I can't feel the weight.”** Replay the action in slow motion. What moves first, what resists, and what keeps moving after I release the key?
+- **“I don't know where to look.”** Hide the score and speech bubbles for one round. Can I tell where danger is coming from just by watching the movement?
+- **“It looks good, but I don't want to stick around.”** Give me ten seconds without an objective. Let me discover something by changing direction, speed, or altitude.

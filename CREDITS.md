@@ -1,18 +1,18 @@
-# Crédits et ressources
+# Credits and assets
 
-## Rendu
+## Rendering
 
-[Ply2D](https://github.com/danielwh2/ply2d/tree/v0.1.1) de Daniel White, version 0.1.1, [licence MIT](vendor/ply2d/LICENSE). Les quatre modules employés et leur notice sont dans [vendor/ply2d](vendor/ply2d/README.md). Les avions sont construits dans [aircraft.js](aircraft.js). Les voitures utilisent le moteur local de [cars.js](cars.js).
+[Ply2D v0.1.1](https://github.com/danielwh2/ply2d/tree/v0.1.1) by Daniel White, [MIT license](vendor/ply2d/LICENSE). The [bundled renderer guide](vendor/ply2d/README.md) lists the four modules we use. [aircraft.js](aircraft.js) builds the aircraft models. Cars use the custom renderer in [cars.js](cars.js).
 
-## Polices
+## Fonts
 
-- Press Start 2P, The Press Start 2P Project Authors, [SIL Open Font License 1.1](press-start-2p-LICENSE.txt).
-- Barlow Condensed, The Barlow Project Authors, [SIL Open Font License 1.1](barlow-condensed-LICENSE.txt).
+- Press Start 2P by The Press Start 2P Project Authors, [SIL Open Font License 1.1](press-start-2p-LICENSE.txt).
+- Barlow Condensed by The Barlow Project Authors, [SIL Open Font License 1.1](barlow-condensed-LICENSE.txt).
 
-## Musique et bruitages
+## Music and sound effects
 
-- **Dernière sortie** et **Neon Vice** sont générées avec [midnight.py](midnight.py) et [neon.py](neon.py). Le vol libre synthétise aussi son ambiance dans [glide.js](glide.js).
-- [Car Brake Crash](https://soundbible.com/1757-Car-Brake-Crash.html) de Cam Martinez, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extraits découpés et remixés pour le jeu.
-- Les crédits intégrés dans [shell.html](shell.html) mentionnent également les bruitages CC0 de Spring Spring, Brian MacIntosh et Till Behrend, ainsi que le cri de NeoPhyTe, indiqué comme relevant du domaine public. Les sources individuelles de ces extraits ne sont pas toutes archivées.
+- [midnight.py](midnight.py) and [neon.py](neon.py) generate **Dernière sortie** and **Neon Vice**. Free Flight also synthesizes ambient audio in [glide.js](glide.js).
+- [Car Brake Crash](https://soundbible.com/1757-Car-Brake-Crash.html) by Cam Martinez, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The game uses trimmed and remixed excerpts.
+- The in-game credits in [shell.html](shell.html) also list CC0 sound effects by Spring Spring, Brian MacIntosh, and Till Behrend, plus a scream by NeoPhyTe credited as public domain. The archive lacks individual source links for some of these samples.
 
-Ces notices concernent les ressources indiquées. Aucune licence générale supplémentaire n’a été attribuée au code du projet.
+These notices cover the listed assets. The repository does not specify a separate project-wide license for its own code.

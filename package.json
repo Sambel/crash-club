@@ -1,7 +1,7 @@
 {
   "name": "pixel-club-checks",
   "private": true,
-  "description": "Tests facultatifs du jeu assemblé dans Chrome",
+  "description": "Optional Chrome tests for the Pixel Club arcade bundle",
   "scripts": {
     "test": "node tests/arcade.cjs"
   },

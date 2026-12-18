@@ -1,36 +1,30 @@
 # Pixel Club
 
-Six jeux d’arcade en pixel art réunis dans un seul fichier HTML. Le dépôt s’appelle encore **crash-club**, du nom du premier jeu.
+Six pixel art arcade games in a single HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
 
-**[Jouer en ligne](https://sambel.github.io/crash-club/) · [Télécharger le projet complet en ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Guide de développement](docs/DEVELOPPEMENT.md) · [Sprites et Ply2D](vendor/ply2d/README.md)**
+**[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
-## Les six jeux en images
+<a id="les-six-jeux-en-images"></a>
 
-Clique sur un titre pour jouer. Les captures montrent des parties en cours.
+## Game gallery
+
+Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all six.
 
 | [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
 | :---: | :---: |
-| ![Carambolage et explosions en chaîne sur l’autoroute, rang SSS](docs/images/crash-autoroute.jpg) | ![Un biplan rouge trace un sillage entre les îles du lagon](docs/images/sky-lagon.png) |
+| ![An SSS-rank highway pileup sets off a chain of explosions](docs/images/crash-autoroute.jpg) | ![A red biplane leaves a wake between two islands in a lagoon](docs/images/sky-lagon.png) |
 | **[HEAT](https://sambel.github.io/crash-club/#heat)** | **[Super Strike](https://sambel.github.io/crash-club/#foot)** |
-| ![Le drone défend le fourgon en pleine poursuite sous les néons](docs/images/heat-drone.jpg) | ![Duel pour le ballon près de la surface devant les tribunes](docs/images/super-strike.png) |
+| ![A drone protects the getaway van on a neon-lit street](docs/images/heat-drone.jpg) | ![Two players contest the ball near the penalty area in a packed stadium](docs/images/super-strike.png) |
 | **[Salon GP](https://sambel.github.io/crash-club/#salon)** | **[Pocket GP](https://sambel.github.io/crash-club/#pocket)** |
-| ![Une voiture éjecte un rival dans un virage au milieu des jouets](docs/images/salon-gp.png) | ![Les petites voitures attaquent le looping orange devant la manette](docs/images/pocket-gp.png) |
+| ![A toy car knocks a rival off course on a tight bend](docs/images/salon-gp.png) | ![Miniature cars enter an orange loop next to a giant gamepad](docs/images/pocket-gp.png) |
 
-[Voir le menu de l’arcade](docs/arcade.png)
+[See the arcade menu](docs/arcade.png)
 
-## Créer un jeu dans le même style
+## Quick start
 
-Pour **Crash Club**, on cherchait une cascade hollywoodienne. Pour **Sky Bandits**, la liberté de voler au ras de l’eau. Les deux utilisent des silhouettes miniatures inspirées de [Sprite Stacking](https://sprite-stacking.dev/), mais la caméra, le son et les réactions du décor changent avec la sensation recherchée.
+Download and extract the ZIP, or clone the repository. Open **index.html** in a modern browser. Use the left and right arrows to browse the games and press Enter to play. You can copy that one file to another computer and play offline.
 
-1. Parcours la [bible de direction artistique](docs/DIRECTION-ARTISTIQUE.md) pour retrouver les palettes, les effets et les fonctions qui les produisent.
-2. Pioche dans les [prompts d’origine et les briefs à copier](docs/PROMPTS.md), dont [une proposition de FPS](docs/PROMPTS.md#un-premier-fps).
-3. Pour travailler avec un assistant, ouvre le dépôt à la racine avec [CLAUDE.md](CLAUDE.md) ou [AGENTS.md](AGENTS.md).
-
-## Reprendre le projet en 2 minutes
-
-1. Télécharge le ZIP et décompresse-le, ou clone le dépôt avec les commandes ci-dessous.
-2. Ouvre **index.html** dans un navigateur récent. Le fichier fonctionne hors ligne, même copié seul. Les flèches changent de jeu et Entrée lance la sélection.
-3. Pour modifier un jeu, édite ses sources puis reconstruis à la racine avec Python 3. Recharge la page après chaque compilation.
+To change a game, edit its source files, rebuild from the repository root with Python 3, then reload the browser tab.
 
 ```sh
 git clone https://github.com/Sambel/crash-club.git
@@ -38,28 +32,37 @@ cd crash-club
 python3 build.py
 ```
 
-Sous Windows, utilise `py -3 build.py`. Le jeu et la compilation fonctionnent sans installation npm, sans serveur et sans clé API. La compilation produit aussi `Pixel-Club.html`, une copie transportable de `index.html`.
+On Windows, run `py -3 build.py`. The build uses only the Python standard library. It also creates `Pixel-Club.html`, a portable copy of `index.html`. Neither the game nor the build requires npm, a server, or an API key.
 
-**Premier changement à essayer** — Dans [glide.js](glide.js), repère `const thrust` et remplace la vitesse du turbo de 155 par 175. Reconstruis, ouvre Sky Bandits → Vol libre et maintiens Espace. Pour un premier changement visuel, essaie la [recette pour repeindre un avion](vendor/ply2d/README.md).
+**Try a first edit.** Find `const thrust` in [glide.js](glide.js) and change the boost speed from 155 to 175. Rebuild, open Sky Bandits, choose **Vol libre** (Free Flight), and hold Space. For a visual change, try [repainting the biplane](vendor/ply2d/README.md#repaint-the-biplane).
 
-## Jeux et commandes
+## Games and controls
 
-| Jeu | Pour commencer | Sources principales |
+In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means Escape.
+
+| Game | How to play | Key files |
 | --- | --- | --- |
-| [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Vol libre ou mission. Flèches pour piloter, Espace pour le turbo, Maj pour planer ou tirer, R pour le tonneau. | [sky.js](sky.js), [glide.js](glide.js), [lagoon.js](lagoon.js), [aircraft.js](aircraft.js) |
-| [Super Strike](https://sambel.github.io/crash-club/#foot) | Football à six. Flèches, Maj pour sprinter, X pour passer ou changer, V pour lober, C pour charger un tir ou tacler. | [foot.js](foot.js), [foot.html](foot.html) |
-| [HEAT](https://sambel.github.io/crash-club/#heat) | Place des renforts sur les +, lance la vague et protège le convoi jusqu’au pont. D appelle le drone, puis vise le sniper. | [heat.js](heat.js), [crew.js](crew.js), [heat-radio.js](heat-radio.js) |
-| [Crash Club](https://sambel.github.io/crash-club/#miami) | Choisis le véhicule avec ← → et la carte avec M. Espace pour foncer puis exploser. En vol, J/L, I/K et U/O contrôlent les rotations. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
-| [Salon GP](https://sambel.github.io/crash-club/#salon) | ↑ pour accélérer, ↓ en virage pour déraper, Espace pour bousculer. Reste à l’écran. | [salon.js](salon.js), [play.js](play.js) |
-| [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Trois tours. Flèches pour conduire, Espace pour déraper et Maj pour le turbo SOS quand il est proposé. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
+| [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrow keys. Hold Space to boost. Shift lets you glide in Free Flight or fire in Mission. Press R to barrel roll. | [sky.js](sky.js), [glide.js](glide.js), [lagoon.js](lagoon.js), [aircraft.js](aircraft.js) |
+| [Super Strike](https://sambel.github.io/crash-club/#foot) | Six-a-side football. Move with the arrows and sprint with Shift. X passes or switches players, V lobs, and C charges a shot or tackles. | [foot.js](foot.js), [foot.html](foot.html) |
+| [HEAT](https://sambel.github.io/crash-club/#heat) | Place reinforcements on the + markers, start the wave, and protect the convoy until it reaches the bridge. Press D to call the drone, then aim at the sniper. | [heat.js](heat.js), [crew.js](crew.js), [heat-radio.js](heat-radio.js) |
+| [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← → and cycle maps with M. Press Space to launch and again to detonate. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
+| [Salon GP](https://sambel.github.io/crash-club/#salon) | Hold ↑ to accelerate, use ↓ while turning to drift, and press Space to bump a rival. Stay on screen to survive. | [salon.js](salon.js), [play.js](play.js) |
+| [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Race for three laps. Drive with the arrows, drift with Space, and press Shift for an emergency boost when prompted. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
 
-**Cartes Crash Club** — [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Autoroute](https://sambel.github.io/crash-club/#highway)
+**Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway)
 
-## Proposer une modification
+## Make a game in the same style
 
-Le dépôt est public. Pour contribuer sans accès en écriture, [crée un fork](https://github.com/Sambel/crash-club/fork), clone ta copie puis travaille sur une branche. Si tu as déjà cloné le dépôt d’origine, les commandes de [contribution](docs/DEVELOPPEMENT.md#partager-sa-modification) permettent de conserver ton travail.
+Crash Club aims for a Hollywood stunt. Sky Bandits captures the freedom of flying inches above the waves. Both draw on the miniature silhouettes of [Sprite Stacking](https://sprite-stacking.dev/). Each uses camera movement, sound, and the way the world reacts to give players a different feeling.
 
-- [Architecture, tests, audio et publication](docs/DEVELOPPEMENT.md)
-- [Consignes pour Codex et les autres assistants](AGENTS.md)
-- [Moteur Ply2D sur GitHub](https://github.com/danielwh2/ply2d) · [Version intégrée et exemples](vendor/ply2d/README.md)
-- [Crédits et licences des ressources](CREDITS.md)
+1. Explore the [art direction guide](docs/DIRECTION-ARTISTIQUE.md) for palettes, effects, and the code behind them.
+2. Browse the [original prompts and reusable briefs](docs/PROMPTS.md), including [a first-person shooter concept](docs/PROMPTS.md#a-first-person-shooter).
+3. If you use a coding assistant, start at the repository root with [CLAUDE.md](CLAUDE.md) or [AGENTS.md](AGENTS.md).
+
+## Contribute
+
+[Fork the repository](https://github.com/Sambel/crash-club/fork), clone your fork, and work on a branch. If you already cloned the original repository, the [contribution guide](docs/DEVELOPPEMENT.md#share-your-changes) explains how to push your work to a fork.
+
+- [Architecture, tests, audio, and deployment](docs/DEVELOPPEMENT.md)
+- [Ply2D on GitHub](https://github.com/danielwh2/ply2d) · [Bundled version and examples](vendor/ply2d/README.md)
+- [Credits and asset licenses](CREDITS.md)

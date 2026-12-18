@@ -1,23 +1,23 @@
-# Pixel Club — guide pour les agents
+# Pixel Club contributor instructions
 
-## Avant de modifier
+## Before editing
 
-- Lire [README.md](README.md) et [docs/DEVELOPPEMENT.md](docs/DEVELOPPEMENT.md) pour identifier le jeu et ses dépendances. Vérifier `git status --short` et conserver les travaux en cours.
-- Pour la création d’un jeu ou un changement de sensations, lire la [direction artistique](docs/DIRECTION-ARTISTIQUE.md) et les [prompts de référence](docs/PROMPTS.md). La référence initiale est [Sprite Stacking](https://sprite-stacking.dev/). Adapter les effets à l’émotion visée, par exemple la cascade hollywoodienne de Crash Club ou la liberté de Sky Bandits.
-- Le code source se trouve à la racine. Les fichiers HTML de jeu servent de modèles. Éditer les sources JS, HTML ou Python, puis régénérer les sorties. Une retouche directe de `index.html` disparaît au prochain build.
-- Conserver les liens publics avec fragments, en particulier `#heat` et `#sky`. L’accueil active par défaut la première entrée de `games` dans `arcade.js`.
+- Read [README.md](README.md) and the [developer guide](docs/DEVELOPPEMENT.md) to identify the game and its dependencies. Check `git status --short` and preserve work in progress.
+- For a new game or changes to game feel, read the [art direction guide](docs/DIRECTION-ARTISTIQUE.md) and [design prompts](docs/PROMPTS.md). The original visual reference is [Sprite Stacking](https://sprite-stacking.dev/). Match the effects to the desired experience, from Hollywood stunts in Crash Club to the freedom of flying in Sky Bandits.
+- Source files live at the repository root. Game HTML files are templates. Edit the JavaScript, HTML, or Python sources and regenerate the outputs. The next build overwrites direct edits to `index.html`.
+- Preserve public URL fragments, especially `#heat` and `#sky`. The first entry in the `games` array in `arcade.js` is the default menu selection.
 
-## Contraintes du projet
+## Project constraints
 
-- Préserver le fichier autonome, les contrôles clavier et tactiles, l’interface en français et la lisibilité du pixel art. Vérifier les jeux qui utilisent un module modifié en commun.
-- Respecter les dépendances ordonnées dans `build.py`. Garder les marqueurs `<!-- BUILD_CSP -->` et `/*BANK*/{}`. La politique de sécurité est calculée après intégration des ressources. Examiner tout écart de hash à la source.
-- Pour les avions, modifier `aircraft.js`. Pour les véhicules, commencer par `cars.js`. Les fichiers de `vendor/ply2d/` sont une copie versionnée du moteur. Voir [leur guide](vendor/ply2d/README.md) pour une mise à jour.
-- Conserver les crédits, les licences, la compatibilité des records locaux et le déclenchement audio par geste utilisateur. Les morceaux personnels sélectionnés dans HEAT restent dans le navigateur.
-- Pour un changement de pilotage, actualiser les indications visibles en jeu, la pause, les tests et le README.
+- Keep the arcade self-contained, the in-game interface in French, and the pixel art sharp. Preserve keyboard and touch controls. Test every game that uses a shared module you change.
+- Respect dependency order in `build.py`. Preserve the `<!-- BUILD_CSP -->` and `/*BANK*/{}` markers. The build computes the Content Security Policy after embedding assets. Investigate hash mismatches at the source.
+- Edit `aircraft.js` for planes and start with `cars.js` for vehicles. The files under `vendor/ply2d/` are a pinned copy of the renderer. Follow the [update guide](vendor/ply2d/README.md) when changing versions.
+- Preserve credits, licenses, compatibility with existing local high scores, and audio activation on user input. Personal tracks selected in HEAT stay in the browser.
+- When changing controls, update in-game hints, the pause screen, tests, and the README.
 
-## Vérifier et livrer
+## Verify and deliver
 
-1. Depuis la racine, lancer `python3 build.py` puis `python3 tests/check.py`. Pour Pocket GP autonome, exécuter aussi `python3 build-pocket.py`.
-2. Pour les tests navigateur, installer les dépendances de test avec `npm ci --ignore-scripts` puis exécuter `npm test` avec Chrome installé. Pour les changements visuels ou de physique, jouer la séquence concernée et vérifier également un écran tactile étroit.
-3. Examiner `git diff --stat` et `git diff --check`. Inclure `index.html` quand l’assemblage change. Les copies hors ligne, captures vidéo, WAV, secrets et caches restent locaux.
-4. Signaler les tests réellement effectués et les limites matérielles. Un push sur `main` modifie le site public. Suivre la demande de l’utilisateur pour la publication.
+1. From the root, run `python3 build.py` and `python3 tests/check.py`. For standalone Pocket GP, also run `python3 build-pocket.py`.
+2. For browser tests, install test dependencies with `npm ci --ignore-scripts` and run `npm test` with Chrome installed. For visual or physics changes, play the affected sequence and check a narrow touchscreen layout too.
+3. Review `git diff --stat` and `git diff --check`. Include `index.html` whenever the bundle changes. Keep offline copies, video captures, WAV files, secrets, and caches local.
+4. Report the tests you ran and any hardware limitations. Pushing to `main` updates the public site. Follow the user's publishing instructions.
