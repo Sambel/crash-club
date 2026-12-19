@@ -20,9 +20,9 @@ async function run() {
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()) })
     await page.goto(entry)
     await page.waitForSelector('#library .box')
-    assert.equal(await page.locator('#library .box').count(), 8)
+    assert.equal(await page.locator('#library .box').count(), 9)
 
-    for (const route of ['sky', 'glider', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster']) {
+    for (const route of ['sky', 'glider', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster', 'lanterne']) {
       if (route === 'sky') await page.click('#play')
       else await page.goto(entry + '#' + (route === 'glider' ? 'sky' : route))
       if (route === 'glider') {
@@ -87,6 +87,14 @@ async function run() {
         await page.waitForSelector('#atlas')
         await page.click('#pause')
         await page.click('#report a')
+      } else if (route === 'lanterne') {
+        // Les ombres arrivent sur le héros immobile et l'épée frappe seule.
+        await page.click('#go')
+        await page.waitForFunction(() => document.querySelector('#kills').textContent !== '0', null, { timeout: 25000 })
+        assert.match(await page.textContent('#clock'), /^00:\d\d$/)
+        await page.click('#pause')
+        assert.equal(await page.textContent('#panel h1'), 'PAUSE')
+        await page.click('nav a')
       } else if (route === 'monster') {
         await page.click('#go')
         await page.keyboard.down('ArrowUp')
