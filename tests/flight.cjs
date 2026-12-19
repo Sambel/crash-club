@@ -4,14 +4,15 @@ const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
 const source = fs.readFileSync(path.resolve(__dirname, '../glide.js'), 'utf8')
+const GLIDER = 'deltaplane'
 const flight = vm.runInNewContext(source + '\ncreateFlight(null, null, .69)', {
-  Lagoon: {}, createCumulus: () => ({})
+  Lagoon: {}, createCumulus: () => ({}), Aircraft: { GLIDER }
 })
 const dt = 1 / 90
 let time = 0
-function begin(x = 0, z = 0, seed = 124956) {
+function begin(x = 0, z = 0, seed = 124956, craft) {
   const p = { x, z, dx: 0, dy: 0, yaw: 0, spin: 0 }
-  flight.start(p, seed)
+  flight.start(p, seed, craft)
   return p
 }
 function tick(p, input = {}) {
@@ -90,4 +91,113 @@ for (let i = 0; i < 30; i++) {
   until(p, 'water', 20)
   assert.ok(p.islandDistance >= 0)
 }
+
+// Hang glider: no engine, thermals over the islands, beach landing, launch.
+const landIsland = () => flight.cells.find(a => a.kind === 'land')
+const drift = begin(0, 0, 124956, GLIDER)
+assert.equal(drift.craft, GLIDER)
+assert.ok(drift.y > 100, 'the hang glider starts with height to spare')
+// Open water: no island or sandbank within reach for the next three seconds.
+const warm = a => a.kind === 'land' || a.kind === 'shoal'
+let open = null
+for (let k = 0; k < 400 && !open; k++) {
+  Object.assign(drift, { x: 4000 + k * 517, z: -3000 + k * 389, yaw: 0, drift: 0 })
+  tick(drift)
+  if (flight.cells.filter(warm).every(a => Math.hypot(a.x - drift.x, a.z - drift.z) > 160 * a.size + 200)) open = k
+}
+assert.notEqual(open, null, 'the archipelago has open water')
+const before = drift.y
+for (let i = 0; i < 3 * 90; i++) tick(drift)
+assert.equal(drift.lift, 0)
+assert.ok(drift.y < before - 10, 'away from thermals the glider sinks')
+for (let i = 0; i < 4 * 90; i++) tick(drift, { turbo: true, coast: true })
+assert.ok(drift.speed < 70, 'the turbo has no effect without an engine')
+assert.equal(drift.mode, 'air')
+for (let i = 0; i < 30 * 90; i++) tick(drift, { y: -1 })
+assert.ok(drift.y >= 16, 'the glider never touches the water')
+assert.equal(drift.mode, 'air')
+
+const thermal = begin(0, 0, 124956, GLIDER)
+const isle = landIsland()
+Object.assign(thermal, { x: isle.x, z: isle.z, y: 160, alt: 160 })
+for (let i = 0; i < 4 * 90; i++) tick(thermal, { x: 1 })
+assert.ok(thermal.lift > 0, 'warm air rises above an island')
+const climb = thermal.y
+for (let i = 0; i < 4 * 90; i++) tick(thermal, { x: 1 })
+assert.ok(thermal.y > climb, 'circling in the thermal gains height')
+for (let i = 0; i < 60 * 90; i++) tick(thermal, { x: 1, y: 1 })
+assert.ok(thermal.y <= 300.5 && thermal.space === 0 && thermal.morph === 0, 'the cloud base caps the climb')
+
+function checkBeach(pilot) {
+  const a = pilot.berth
+  const reach = Math.hypot(a.x - pilot.x, a.z - pilot.z) - (107 * a.size + 25)
+  assert.ok(reach >= 0 && reach < 14, 'touchdown in the coastal strip')
+  assert.ok(pilot.islandDistance >= 0 && pilot.y < 22, 'clear of neighbouring hills and close to sea level')
+}
+
+// Reproduce the approach from over the summit using only steering inputs.
+const summit = begin(0, 0, 1, GLIDER)
+for (let i = 0; i < 109; i++) tick(summit, { x: -1 })
+for (let i = 0; i < 376; i++) tick(summit)
+assert.ok(summit.islandDistance < -90 && summit.y > 100)
+assert.ok(flight.action(summit))
+until(summit, 'docked', 40)
+checkBeach(summit)
+
+for (let seed = 0; seed < 40; seed++) {
+  const pilot = begin(0, 0, seed, GLIDER)
+  for (let i = 0; i < seed; i++) tick(pilot)
+  if (!pilot.nearIsland) {
+    assert.equal(flight.action(pilot), false, 'no beach in reach: the glider stays airborne')
+    assert.equal(pilot.mode, 'air')
+    const a = landIsland()
+    const r = 107 * a.size + 120
+    Object.assign(pilot, { x: a.x + r, z: a.z })
+    tick(pilot)
+  }
+  assert.ok(pilot.nearIsland, 'a beach is in reach')
+  assert.equal(flight.action(pilot), true)
+  assert.equal(pilot.mode, 'landing')
+  until(pilot, 'docked', 40)
+  const berth = pilot.berth
+  checkBeach(pilot)
+  // The pilot walks back and launches facing the sea.
+  pilot.yaw = pilot.drift = Math.atan2(pilot.x - berth.x, pilot.z - berth.z)
+  Object.assign(pilot, { mode: 'takeoff', runway: 0, speed: 30, alt: pilot.y, berth: null })
+  until(pilot, 'air', 3)
+  for (let i = 0; i < 90; i++) tick(pilot)
+  assert.ok(pilot.y > 30, 'the launch clears the beach')
+}
+
+// Board from the wing on the sand, even after a walk away from it.
+const noop = () => {}
+const shoreSource = fs.readFileSync(path.resolve(__dirname, '../shore.js'), 'utf8')
+const shore = vm.runInNewContext(shoreSource + '\ncreateShore(null, noop)', {
+  noop, Aircraft: { GLIDER }, Lagoon: { box: noop, oval: noop, line: noop },
+  document: { createElement: () => ({ getContext: () => ({
+    translate: noop, beginPath: noop, lineTo: noop, closePath: noop, fill: noop
+  }) }) }
+})
+function walk(x, steps) {
+  for (let i = 0; i < steps; i++) shore.update({ x, y: 0 }, dt, time += dt)
+}
+shore.enter(summit.berth, GLIDER)
+assert.ok(shore.near)
+walk(1, 60)
+assert.ok(shore.near, 'can board directly under the wing')
+walk(1, 70)
+assert.ok(!shore.near, 'cannot board the glider by the jetty')
+walk(-1, 70)
+assert.ok(shore.near, 'walking back to the wing enables boarding')
+shore.enter(summit.berth, 'hydravion')
+assert.ok(shore.near, 'floatplane still boards from the jetty')
+
+const abort = begin(0, 0, 124956, GLIDER)
+abort.x = landIsland().x + 107 * landIsland().size + 100; abort.z = landIsland().z
+tick(abort)
+flight.action(abort)
+assert.equal(abort.mode, 'landing')
+flight.action(abort)
+assert.equal(abort.mode, 'air', 'the approach can be cancelled')
 console.log('OK Sky Bandits · archipels, orbite, approche, amerrissage, ponton et décollage')
+console.log('OK Deltaplane · plané sans moteur, ascendances, plafond, atterrissage sur la plage et envol')

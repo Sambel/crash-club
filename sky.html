@@ -77,7 +77,13 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 .explore nav,.explore #touchPilot{opacity:.59;transition:opacity .2s}
 .explore nav:hover,.explore #touchPilot:active{opacity:1}
 #music{font-size:20px}
-@media(orientation:portrait){#choices{margin-top:auto;gap:8px}#launch{margin:0;font-size:clamp(10px,3.2vw,16px)}#combat{padding:7px 12px}}
+#craft{pointer-events:auto;display:flex;align-items:baseline;gap:.6em;margin:0 0 12px;padding:7px 14px;font:italic clamp(16px,1.7vw,24px) bar;letter-spacing:.04em}
+#craft small{font-size:.62em;letter-spacing:.18em;color:#d8fff9}
+#craft b{color:var(--sun);min-width:6.2em;text-align:left}
+#craft i{font-style:normal;opacity:.8}
+@media(orientation:portrait){#craft{margin:auto 0 0}}
+@media(max-height:500px){#craft{font-size:15px;padding:5px 10px;margin-bottom:8px}}
+@media(orientation:portrait){#choices{margin-top:0;gap:8px}#launch{margin:0;font-size:clamp(10px,3.2vw,16px)}#combat{padding:7px 12px}}
 @media(max-height:500px){#combat{padding:7px 10px;font-size:15px}}
 #atlas{position:absolute;bottom:2.5%;left:2%;width:clamp(155px,17vw,224px);image-rendering:pixelated}
 @media(pointer:coarse),(max-width:690px){
@@ -118,6 +124,7 @@ h2{font:italic clamp(36px,5vw,70px)/.95 bar;margin:0;color:var(--sun)}
 <section id="opening"><div id="titleBox">
 <h1>SKY<b>BANDITS</b></h1>
 <div id="mission"><b>01</b><span>LES AIGUILLES DE CORAIL</span></div>
+<button id="craft" aria-label="Changer d’appareil pour le vol libre"><small>APPAREIL</small><b></b><i>⇄</i></button>
 <div id="choices"><button id="launch">VOL LIBRE</button><button id="combat">MISSION</button></div></div>
 <div id="help"></div>
 <div id="tip">Monte jusqu’aux étoiles · Amerris pour visiter les îles</div>

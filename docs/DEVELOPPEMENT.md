@@ -33,7 +33,7 @@ Open `index.html` in a browser and launch a game. After each edit, rerun the bui
 
 | Area | Starting point |
 | --- | --- |
-| Free Flight | [glide.js](../glide.js) handles archipelago generation, speed, banking, terrain clearance, water landings, wakes, and ambience. [lagoon.js](../lagoon.js) generates water tiles and islands. [cumulus.js](../cumulus.js) draws the cloud layers. [shore.js](../shore.js) handles the walking camera, island scenery and shells. [sky.js](../sky.js) connects flight, taxiing, docking and walking with the same input devices. |
+| Free Flight | [glide.js](../glide.js) handles archipelago generation, speed, banking, terrain clearance, water landings, wakes, and ambience. `soar` flies the hang glider: `lift` adds the thermals and `ceiling` caps the climb. A beach landing reuses the `docked` mode. `vessel` and `traits` sail the boats and give each one its look. `swim` and `dolphins` handle the pod, and `turtles` and `soarers` add the rest of the wildlife. The craft names live in `Aircraft.GLIDER` and `crafts` in sky.js. [lagoon.js](../lagoon.js) generates water tiles and islands. [cumulus.js](../cumulus.js) draws the cloud layers. [shore.js](../shore.js) handles the walking camera, island scenery and shells. [sky.js](../sky.js) connects flight, taxiing, docking and walking with the same input devices. |
 | Flight chart and orbit | [atlas.js](../atlas.js) stores discovered terrain in sparse tiles. [orbit.js](../orbit.js) draws a stylized globe from the same seed. [aircraft.js](../aircraft.js) builds the folding wings and [rocket.js](../rocket.js) draws the engine plume. Altitude controls both transitions in [glide.js](../glide.js). |
 | Flight mission | In [sky.js](../sky.js), look for `fresh` for placement, `controls` for input, `step` for the 90 Hz simulation, `target` for aiming, and `camera` for framing. [sky.html](../sky.html) contains the interface. |
 | Football | [foot.js](../foot.js) handles AI, ball physics, and player actions. Test the defensive controls too. [foot.html](../foot.html) contains the interface and touch buttons. |
@@ -70,7 +70,7 @@ On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe`. After li
 
 - `python3 tests/check.py` rebuilds in a temporary directory, compares the result with index.html, and checks templates, Content Security Policy hashes, and offline outputs. It also checks that the player can reach the keycard and exit on each Robo Raid floor.
 - Run `node tests/menu-sound.cjs` for direction, repeat suppression, mute persistence, focus and silent fallback. Check the [interaction scenarios](GAME-PATTERNS.md#give-each-menu-action-one-sound) by ear on the target device.
-- Run `node tests/flight.cjs` to check seeded terrain, orbital ascent and return, landing clearances, docking and takeoff without a browser.
+- Run `node tests/flight.cjs` to check seeded terrain, orbital ascent and return, landing clearances, docking and takeoff without a browser. It also checks the hang glider: sinking, thermals, the cloud-base cap, beach landings on 40 worlds, a descent from a summit, boarding by the wing and the launch.
 - Run `node tests/expansion.cjs` to test all 49 vehicle and circuit combinations. Run `node tests/monster.cjs` for tricks, combo scoring and wall loops.
 - Run `node tests/chase.cjs` to test throttle, brakes, patrol dodges and jump controls across the original four Crash Club maps.
 - Run `node tests/highway.cjs` and `node tests/times.cjs` to check traffic movement, landing predictions, ignition and the Broadway fork.

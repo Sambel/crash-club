@@ -6,12 +6,17 @@ function createShore(c,note){
  const ink='#192341',sand='#ffe397',cream='#fff5cf',surf='#b4fff0',red='#f43f46'
  const squish=.57,tau=2*PI
  const memories=new Map(),pilot={}
- let land,phase,type,name,items,shells,marks,track,spark,seed,step,foot,cameraX,cameraY
+ let land,phase,type,name,items,shells,marks,track,spark,seed,step,foot,cameraX,cameraY,craft
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const rim=a=>218+13*cos(3*a+phase)+11*sin(5*a-phase)+6*sin(9*a+phase)
  const pier=(x,y)=>({u:x*.6+y*.8,v:x*.8-y*.6})
- const near=()=>hypot(pilot.x-143,pilot.y-191)<49
- function enter(island){
+ const pierEnd={x:143,y:191},wing={x:38,y:176}
+ let boarding
+ const near=()=>hypot(pilot.x-boarding.x,pilot.y-boarding.y)<49
+ function enter(island,flying){
+  // The floatplane waits at the end of the jetty, the hang glider on the sand.
+  craft=flying===Aircraft.GLIDER?Aircraft.GLIDER:3
+  boarding=craft===Aircraft.GLIDER?wing:pierEnd
   type=island.id%3
   const key=island.x+','+island.z
   seed=(Math.imul(floor(island.x),7411)^Math.imul(floor(island.z),69491)^island.id)>>>0
@@ -22,8 +27,8 @@ function createShore(c,note){
   marks=memories.get(key)||new Set()
   memories.set(key,marks)
   items=[];track=[];spark=[];step=foot=0
-  Object.assign(pilot,{x:143,y:191,vx:0,vy:0,face:1,walk:0,pace:0})
-  cameraX=93;cameraY=108
+  Object.assign(pilot,{x:boarding.x-(craft===Aircraft.GLIDER?42:0),y:boarding.y,vx:0,vy:0,face:1,walk:0,pace:0})
+  cameraX=pilot.x*.69;cameraY=pilot.y*.58
   shells=[.46,2.95,4.92].map((a,i)=>{
    a+=.12*sin(phase+i*3)
    const d=rim(a)-20
@@ -135,6 +140,13 @@ function createShore(c,note){
     box(c,a-3,b-9,6,18,ink);box(c,a-2,b-9,3,16,'#a85e3b');oval(c,a,b-9,3,2,sand)
     box(c,a-3,b-6,6,2,cream)
    }
+  }
+  if(craft===Aircraft.GLIDER){
+   // Resting on the sand beside the jetty, the wing stirring in the breeze.
+   const y=wing.y*squish
+   oval(c,wing.x,y,44,8,'#a8564050')
+   Aircraft.draw(c,craft,wing.x,y-12,104,2.62,.18,.04*sin(t*1.1))
+   return
   }
   oval(c,100,159,68,18,'#1139666e')
   for(let i=0;i<15;i++)box(c,64+i*5,170+sin(i*13+t*3)*6,11,1,surf)
@@ -290,15 +302,15 @@ function createShore(c,note){
    }else if(cos(i+t)>.1)box(c,x,y,2,2,cream)
   }
   c.restore()
-  // A tiny red plane at the edge of the view points back to the jetty.
-  const dockX=x+143*scale,dockY=y+191*squish*scale
-  if(dockX>w-18||dockY>h-21){
+  // Point back to the parked aircraft when it leaves the view.
+  const dockX=x+boarding.x*scale,dockY=y+boarding.y*squish*scale
+  if(dockX<18||dockY<21||dockX>w-18||dockY>h-21){
    const dx=dockX-w*.5,dy=dockY-h*.5
-   const f=min(w*.41/max(1,dx),h*.37/max(1,dy))
+   const f=min(w*.41/max(1,Math.abs(dx)),h*.37/max(1,Math.abs(dy)))
    c.save();c.translate(round(w*.5+dx*f),round(h*.5+dy*f))
    oval(c,0,0,14,14,'#142444bf')
    c.save();c.rotate(atan2(dy,dx));path(c,cream,12,-4,19,0,12,4);c.restore()
-   Aircraft.draw(c,3,0,0,23,.64,.04,-.17)
+   Aircraft.draw(c,craft,0,0,23,.64,.04,-.17)
    c.restore()
   }
  }

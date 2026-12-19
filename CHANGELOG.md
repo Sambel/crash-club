@@ -2,6 +2,24 @@
 
 Notable changes to Pixel Club. The game guide for Robo Raid is [docs/ROBO-RAID.md](docs/ROBO-RAID.md).
 
+## 2026-12-19 — Sky Bandits Free Flight
+
+### Added
+
+- **Craft choice in Sky Bandits Free Flight.** The title screen has an **APPAREIL** button. Press C, use the D-pad, or tap it to switch between **HYDRAVION** and **DELTAPLANE**. The choice is saved in `skyCraft`. Mission still flies the biplane.
+- **Hang glider.**
+  - A voxel model with a striped delta sail, king post, control bar and a pilot in a prone harness.
+  - No engine, no turbo and no barrel roll. It sinks slowly, ↑ trades speed for height and ↓ dives to pick up speed.
+  - Thermals rise above islands and sandbanks, up to the cloud base. The HUD shows **ASCENDANCE**, and a soft variometer beeps faster in stronger lift.
+  - **SE POSER** near an island starts a spiral approach that lands on the beach, and the same button cancels it. The wing waits on the sand beside the jetty, and **EMBARQUER** launches facing the sea.
+  - The wind replaces the engine sound.
+- **Sea life for both craft.**
+  - A pod of four dolphins joins you low over open water and leaps alongside.
+  - Sea turtles graze the sandbanks and reef edges and surface to breathe.
+  - Frigatebirds circle above the thermals. They are drawn above or below the craft depending on their altitude.
+- **Boats that sail.** Each boat follows its own loop with a widening wake. Its type, hull, trim, sails, crew, hats, gear (rod, net, lobster pot or lantern), gull, size, speed and heading come from its position. A boat keeps its look when you fly back, but no two look alike. Types are sailboats, outrigger canoes, skiffs at anchor, and small fishing boats trailing their nets. About half of the possible spots have a boat. Lanterns glow only at dusk.
+- **Tests.** `tests/flight.cjs` checks the hang glider: sinking over open water, no turbo, never touching the water, climbing in a thermal, the cloud-base cap, beach landings on 40 worlds, the launch and cancelling an approach. `tests/arcade.cjs` plays the craft choice, the saved choice, the controls, a beach landing and the launch.
+
 ## Unreleased — `robo-raid` branch
 
 Not merged into `main` yet. Play this version at <https://webtools-forall.github.io/crash-club/#raid>.
