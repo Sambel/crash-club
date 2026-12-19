@@ -37,7 +37,7 @@ The guardian holds up to six skills and six passives. Each goes up to level 5.
 
 ### Passives
 
-Armure (−1 damage per hit), Vigueur (+20 max HP), Bottes de course (+8% speed), Aimant (+35% pickup radius), Force (+10% damage), Entraînement (−7% cooldowns), Régénération (+0.3 HP/s).
+Armure (−1 damage per hit), Vigueur (+20 max HP), Bottes de course (+8% speed), Aimant (+35% pickup radius). Gems, chickens, horns and chests inside the pickup radius (48 px) hop back, then fly to the guardian, faster and faster, Force (+10% damage), Entraînement (−7% cooldowns), Régénération (+0.3 HP/s).
 
 A card always offers a skill while a skill can still be added or improved. When everything is maxed out, the card is a roast chicken worth 30 HP.
 
