@@ -6,12 +6,14 @@ function createShore(c,note){
  const ink='#192341',sand='#ffe397',cream='#fff5cf',surf='#b4fff0',red='#f43f46'
  const squish=.57,tau=2*PI
  const memories=new Map(),pilot={}
- let land,phase,type,name,items,shells,marks,track,spark,seed,step,foot,cameraX,cameraY
+ let land,phase,type,name,items,shells,marks,track,spark,seed,step,foot,cameraX,cameraY,craft
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const rim=a=>218+13*cos(3*a+phase)+11*sin(5*a-phase)+6*sin(9*a+phase)
  const pier=(x,y)=>({u:x*.6+y*.8,v:x*.8-y*.6})
  const near=()=>hypot(pilot.x-143,pilot.y-191)<49
- function enter(island){
+ function enter(island,flying){
+  // The floatplane waits at the end of the jetty, the hang glider on the sand.
+  craft=flying===Aircraft.GLIDER?Aircraft.GLIDER:3
   type=island.id%3
   const key=island.x+','+island.z
   seed=(Math.imul(floor(island.x),7411)^Math.imul(floor(island.z),69491)^island.id)>>>0
@@ -135,6 +137,12 @@ function createShore(c,note){
     box(c,a-3,b-9,6,18,ink);box(c,a-2,b-9,3,16,'#a85e3b');oval(c,a,b-9,3,2,sand)
     box(c,a-3,b-6,6,2,cream)
    }
+  }
+  if(craft===Aircraft.GLIDER){
+   // Resting on the sand beside the jetty, the wing stirring in the breeze.
+   oval(c,38,108,44,8,'#a8564050')
+   Aircraft.draw(c,craft,38,96,104,2.62,.18,.04*sin(t*1.1))
+   return
   }
   oval(c,100,159,68,18,'#1139666e')
   for(let i=0;i<15;i++)box(c,64+i*5,170+sin(i*13+t*3)*6,11,1,surf)
@@ -298,7 +306,7 @@ function createShore(c,note){
    c.save();c.translate(round(w*.5+dx*f),round(h*.5+dy*f))
    oval(c,0,0,14,14,'#142444bf')
    c.save();c.rotate(atan2(dy,dx));path(c,cream,12,-4,19,0,12,4);c.restore()
-   Aircraft.draw(c,3,0,0,23,.64,.04,-.17)
+   Aircraft.draw(c,craft,0,0,23,.64,.04,-.17)
    c.restore()
   }
  }

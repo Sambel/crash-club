@@ -1,9 +1,10 @@
 // The archipelago is generated in world coordinates. Returning to a cell
 // restores its coast, while wind, wildlife and the tide keep moving.
 function createFlight(c,project,theta){
- const {sin,cos,hypot,min,max,abs,PI,floor}=Math
+ const {sin,cos,hypot,min,max,abs,PI,floor,round}=Math
  const {sea,land,box,path,oval,star,line}=Lagoon
  const clamp=(a,b,d)=>max(b,min(a,d))
+ const GLIDER=Aircraft.GLIDER
  const ease=(a,b,f)=>a+(b-a)*(1-Math.exp(-f))
  const white='#fffde4',foam='#b8ffff',deep='#145887'
  const sky=[],spray=[]
@@ -67,7 +68,19 @@ function createFlight(c,project,theta){
   p.islandDistance=dist
   p.nearIsland=dist<155?closest:null
  }
+ // Returns false when the hang glider has no beach within reach.
  function action(p){
+  if(p.craft===GLIDER){
+   if(p.mode==='landing'){p.mode='air';p.berth=null}
+   else if(p.mode==='air'){
+    if(!p.nearIsland)return false
+    const a=p.nearIsland,toward=Math.atan2(a.x-p.x,a.z-p.z)
+    p.berth=a;p.mode='landing'
+    // Circle the island in the direction closest to the current heading.
+    p.circle=cos(toward+PI/2-p.yaw)>=cos(toward-PI/2-p.yaw)?1:-1
+   }
+   return true
+  }
   if(p.mode==='air'){
    p.mode='landing';p.spin=0;p.boosting=false;p.throttleLock=true
   }else if(p.mode==='landing'){
@@ -115,19 +128,26 @@ function createFlight(c,project,theta){
   }
   p.moorTime=mooring?p.moorTime+dt:0
  }
- function start(p,seed){
+ function start(p,seed,craft='hydravion'){
   worldSeed=seed;cx=cz=undefined
   harbour=anchorage()
-  Object.assign(p,{mode:'air',space:0,morph:0,propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0})
+  Object.assign(p,{mode:'air',craft,space:0,morph:0,propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0,lift:0})
+  // The hang glider is launched from the headland, with height to spare.
+  if(craft===GLIDER)Object.assign(p,{speed:46,vz:46,y:150,alt:150,skim:0})
   sky.length=spray.length=0;drops=wind=0;flock=null
+  pod.on=0
   region(p);nearest(p)
  }
  function update(p,u,dt,t){
   region(p)
   if(!u.turbo)p.throttleLock=false
-  if(p.mode==='water'&&u.turbo&&!p.throttleLock)takeoff(p)
-  if(p.mode==='water'||p.mode==='mooring')taxi(p,u,dt,t)
-  else fly(p,u,dt,t)
+  if(p.craft===GLIDER)soar(p,u,dt,t)
+  else{
+   if(p.mode==='water'&&u.turbo&&!p.throttleLock)takeoff(p)
+   if(p.mode==='water'||p.mode==='mooring')taxi(p,u,dt,t)
+   else fly(p,u,dt,t)
+  }
+  swim(p,dt)
   const afloat=p.mode==='water'||p.mode==='mooring'
   const sn=sin(p.drift),cs=cos(p.drift),speed=p.speed/86
   const lead=afloat?min(58,p.speed*1.5):83
@@ -157,6 +177,98 @@ function createFlight(c,project,theta){
    if(o.y<0)spray.splice(i,1)
   }
  }
+ // Height of the canopy below the craft and a little ahead of it.
+ function relief(p,floorY){
+  let aheadY=floorY
+  for(const a of cells)if(a.kind==='land'){
+   const d=hypot(a.x-p.x,a.z-p.z)/a.size
+   if(d<305){
+    const high=(a.id%3===0?55:a.id%3===1?116:139)*a.size
+    const n=clamp((151-d)/94,0,1)
+    floorY=max(floorY,high*n*n*(3-2*n))
+    const ahead=hypot(a.x-p.x-p.vx*.57,a.z-p.z-p.vz*.57)/a.size
+    const f=clamp((178-ahead)/116,0,1)
+    aheadY=max(aheadY,high*f*f*(3-2*f))
+   }
+  }
+  return [floorY,aheadY]
+ }
+ // Warm air rises over the islands and, more gently, over the sandbanks.
+ // The column weakens near the cloud base, which caps the hang glider.
+ const ceiling=300,sink=7
+ function lift(p,t){
+  let up=0
+  for(const a of cells)if(a.kind==='land'||a.kind==='shoal'){
+   const land=a.kind==='land',d=hypot(a.x-p.x,a.z-p.z)/((land?150:95)*a.size)
+   if(d<1)up=max(up,(1-d*d)*(land?24:15)*(.8+.2*sin(t*.23+a.id)))
+  }
+  return up*clamp((ceiling-p.y)/70,0,1)
+ }
+ // Hang glider: no engine, no boost. Pulling up trades speed for height,
+ // diving buys it back, and the thermals do the rest. To land, the pilot
+ // spirals down around the island and touches down on its beach.
+ function soar(p,u,dt,t){
+  const landing=p.mode==='landing',launch=p.mode==='takeoff'
+  const before=p.y
+  let steer=u.x
+  if(landing){
+   const a=p.berth,centre=Math.atan2(a.x-p.x,a.z-p.z)
+   const reach=hypot(a.x-p.x,a.z-p.z)-(107*a.size+25)
+   const [ground]=relief(p,12.5)
+   // High above the beach: hold a circle outside the reef. Low enough: turn in.
+   const final=p.y-ground<=reach+30
+   const heading=final?centre:centre+p.circle*(PI/2-clamp((reach-70)/80,-.6,.6))
+   const delta=heading-p.yaw
+   steer=clamp(Math.atan2(sin(delta),cos(delta))*1.6,-1,1)
+   p.descent=final?max(30,(p.y-ground)*p.speed/max(8,reach)):30
+   if(reach<14&&p.y-ground<6){
+    p.mode='docked';p.speed=p.turn=p.dx=p.dy=0;p.lift=0
+    sky.length=spray.length=0
+    return
+   }
+  }
+  p.dx=ease(p.dx,steer,dt*(landing?3:5))
+  p.dy=ease(p.dy,landing?-.5:launch?.3:u.y,dt*4)
+  p.turn=ease(p.turn,p.dx*1.1,dt*5)
+  p.bank=ease(p.bank,p.dx*.82+.03*sin(t*1.9),dt*5)
+  p.yaw+=p.turn*dt
+  p.drift=ease(p.drift,p.yaw,dt*5)
+  p.boosting=false
+  const target=landing?34:launch?44:clamp(47-15*p.dy,33,64)
+  p.speed=ease(p.speed,target,dt*(p.dy<0?1.1:.8))
+  const sn=sin(p.drift),cs=cos(p.drift)
+  p.vx=p.speed*sn;p.vz=p.speed*cs
+  p.x+=dt*p.vx;p.z+=dt*p.vz
+  nearest(p)
+  p.lift=landing?0:lift(p,t)
+  const energy=clamp((p.speed-33)/16,0,1)
+  let rise=p.lift-sink+(p.dy<0?p.dy*34:p.dy*26*energy)
+  if(launch){
+   // A short run off the dune into the sea breeze.
+   p.runway+=dt;rise=max(rise,38*(1-p.runway/1.6))
+   if(p.runway>=1.6)p.mode='air'
+  }
+  if(landing)rise=-p.descent
+  const [floorY,aheadY]=relief(p,12.5)
+  p.alt=clamp(p.alt+rise*dt,max(16,floorY),ceiling)
+  if(landing)p.alt=max(12.5,p.alt)
+  const altitude=landing?max(p.alt,floorY):max(p.alt,aheadY,floorY)
+  p.y=max(floorY,ease(p.y,altitude,dt*(altitude>p.y?4:5)))
+  p.pitch=ease(p.pitch,clamp((p.y-before)/dt/87,-1,1)*.35+.015*sin(t*2.3),dt*5)
+  p.skim=0
+ }
+ // A pod of dolphins joins the craft over open water and stays alongside.
+ const pod={x:0,z:0,yaw:0,on:0}
+ function swim(p,dt){
+  const open=p.mode!=='landing'&&p.mode!=='docked'&&p.y<95&&p.islandDistance>40
+  pod.on=clamp(pod.on+dt*(open?.2:-.35),0,1)
+  const lead=p.speed*.45
+  if(!pod.on){pod.x=p.x;pod.z=p.z;pod.yaw=p.drift;return}
+  const f=1-Math.exp(-dt*2.2),delta=p.drift-pod.yaw
+  pod.x+=(p.x+sin(p.drift)*lead-pod.x)*f
+  pod.z+=(p.z+cos(p.drift)*lead-pod.z)*f
+  pod.yaw+=Math.atan2(sin(delta),cos(delta))*f
+ }
  function fly(p,u,dt,t){
   const landing=p.mode==='landing',launch=p.mode==='takeoff'
   const speed=p.speed/86
@@ -182,18 +294,7 @@ function createFlight(c,project,theta){
   }else if(landing)p.alt=max(12.5,min(p.y,p.alt)-dt*(p.y>95?132+44*p.space:51))
   else p.alt=clamp(p.alt+dt*p.dy*(76+speed*18+24*p.space),16,1212)
   // Follow the canopy. An approach over land continues until both floats clear the reef.
-  let floorY=landing||launch?12.5:16,aheadY=floorY
-  for(const a of cells)if(a.kind==='land'){
-   const d=hypot(a.x-p.x,a.z-p.z)/a.size
-   if(d<305){
-    const high=(a.id%3===0?55:a.id%3===1?116:139)*a.size
-    const n=clamp((151-d)/94,0,1)
-    floorY=max(floorY,high*n*n*(3-2*n))
-    const ahead=hypot(a.x-p.x-p.vx*.57,a.z-p.z-p.vz*.57)/a.size
-    const f=clamp((178-ahead)/116,0,1)
-    aheadY=max(aheadY,high*f*f*(3-2*f))
-   }
-  }
+  const [floorY,aheadY]=relief(p,landing||launch?12.5:16)
   const altitude=max(p.alt,aheadY,floorY),before=p.y
   p.y=max(floorY,ease(p.y,altitude,dt*(altitude>p.y?5:3.6)))
   // Altitude drives both directions of the transition. Reversing mid-fold
@@ -267,19 +368,53 @@ function createFlight(c,project,theta){
   }
   c.globalAlpha=1
  }
- function boat(t){
-  const y=1.6*sin(t*2)
+ // Small sailboat: hull, sails, flag and crew come from its own draw.
+ function boat(t,l){
   oval(c,2,3,28,8,'#1145836b')
   for(let i=0;i<18;i++)box(c,-21-i*1.6,6+sin(i+2*t)*i*.25,6,1,foam)
-  c.translate(0,y)
+  c.translate(0,1.6*sin(t*2+l.phase))
   path(c,'#381e42',-22,0,26,-6,16,5,-11,10)
-  path(c,'#df562e',-21,0,24,-6,16,1,-10,7)
+  path(c,l.hull,-21,0,24,-6,16,1,-10,7)
+  line(c,-21,0,24,-6,l.trim,1)
   line(c,0,0,0,-49,deep,2)
-  path(c,white,-3,-48,-3,-5,-22,-1,-17,-23)
-  path(c,'#ffe294',2,-38,22,-9,2,-6)
-  path(c,'#f94739',-18,-20,-3,-24,-3,-17,-20,-13)
-  path(c,'#fa6331',1,-48,14,-46+sin(t*3),1,-42)
+  path(c,l.sail,-3,-48,-3,-5,-22,-1,-17,-23)
+  path(c,l.sail2,2,-38,22,-9,2,-6)
+  if(l.stripe)path(c,l.trim===white?'#f94739':l.trim,-18,-20,-3,-24,-3,-17,-20,-13)
+  path(c,l.flag,1,-48,14,-46+sin(t*3),1,-42)
+  crew(l,-14,-1,t)
   for(let i=0;i<7;i++)box(c,-19+i*7,8-i+sin(t*4+i),4,1,white)
+ }
+ // Seated sailors and fishermen: shirt, skin and one of three hats.
+ function crew(l,x,y,t){
+  for(let i=0;i<l.crew;i++){
+   const u=x+i*9,nod=round(sin(t*1.3+i*2+l.phase)*.6)
+   box(c,u,y-8,6,8,i?l.shirt2:l.shirt)
+   box(c,u+1,y-12+nod,4,4,l.skin)
+   if(l.hat===0)path(c,'#ffd46a',u-2,y-11+nod,u+8,y-11+nod,u+5,y-14+nod,u+1,y-14+nod)
+   else if(l.hat===1){box(c,u,y-14+nod,6,3,l.shirt2);box(c,u+5,y-12+nod,3,1,l.shirt2)}
+   else box(c,u,y-13+nod,6,2,'#e8473d')
+  }
+ }
+ const hulls=['#ef4a3c','#2f74c0','#2e9e6a','#f2b53a','#f4efe0','#a86b3c','#26406e','#e86f2c','#3fb8c7']
+ const trims=[white,'#ffd46a','#1d2a4a','#ff8a3d','#7be0c3']
+ const sails=[white,'#fff1cc','#f2843a','#f94739','#ffe294','#7fd0ff','#e8d3ff']
+ const shirts=['#2e6aa8','#e04848','#f2b53a','#3a9a5c','#f4efe0','#8a5bd1','#1d2a4a']
+ const skins=['#f7b27a','#d98a56','#a8643a','#ffd0a8','#7a4a2c']
+ const looks=new WeakMap()
+ // Every boat draws its own type, colours, crew, gear, route and speed from
+ // its position, so a boat keeps its look when you fly back to it, but no two
+ // look alike. Only half of the boat spots have a boat at all.
+ function traits(a){
+  let n=(worldSeed^Math.imul(floor(a.x*7),73856093)^Math.imul(floor(a.z*7),19349663))>>>0
+  n=Math.imul(n^(n>>>16),0x7feb352d)>>>0
+  const r=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+  const pick=list=>list[floor(r()*list.length)]
+  const type=pick([0,1,2,2,3,3])
+  return {show:r()<.5,type,dir:r()<.5?1:-1,radius:type===2?5+r()*7:35+r()*30,
+   speed:[9,13,1.2,7][type]*(.75+r()*.5),size:.8+r()*.35,phase:r()*7,
+   hull:pick(hulls),trim:pick(trims),sail:pick(sails),sail2:pick(sails),stripe:r()<.5,
+   crew:r()<.3?2:1,hat:floor(r()*3),shirt:pick(shirts),shirt2:pick(shirts),skin:pick(skins),
+   gear:floor(r()*4),gull:r()<.3,flag:pick(['#ff4538','#ffd84a','#3f8dff',white])}
  }
  function ray(t){
   for(let i=0;i<3;i++){
@@ -341,6 +476,213 @@ function createFlight(c,project,theta){
   }
   c.globalAlpha=1
  }
+ // Boats follow a slow loop around their own patch of open water. Under way,
+ // they leave a widening wake; a fishing boat also trails its net floats.
+ function vessel(a,t,k){
+  if(!looks.has(a))looks.set(a,traits(a))
+  const l=looks.get(a)
+  if(!l.show)return
+  const {type,radius,dir}=l,angle=t*dir*l.speed/radius+l.phase
+  const spot=f=>[a.x+radius*cos(f),a.z+radius*sin(f)]
+  const behind=d=>spot(angle-dir*d/radius)
+  if(type!==2){
+   for(const side of [-1,1]){
+    let last=null
+    for(let j=0;j<18;j++){
+     const [bx,bz]=behind(j*3.2),f=angle-dir*j*3.2/radius,off=side*(2.5+j*1.15)
+     const [x,y]=project(bx+cos(f)*off,0,bz+sin(f)*off)
+     if(last){
+      c.globalAlpha=(1-j/18)*.8
+      line(c,x,y,last[0],last[1],j%3?foam:white,max(1,k*(1.7-j*.06)))
+     }
+     last=[x,y]
+    }
+   }
+   c.globalAlpha=1
+  }
+  if(type===3)for(let j=4;j<11;j++){
+   const [bx,bz]=behind(j*4.5),[x,y]=project(bx,0,bz)
+   box(c,x-k,y-k+sin(t*3+j)*k*.6,max(2,2*k),max(1,k*1.4),j%2?l.flag:white)
+  }
+  const [bx,bz]=spot(angle),[x,y]=project(bx,0,bz)
+  const [ahead]=project(bx-dir*sin(angle),0,bz+dir*cos(angle))
+  const s=k*l.size
+  c.save();c.translate(x,y);c.scale(s*(ahead<x?-1:1),s)
+  if(type===0)boat(t,l)
+  else if(type===1)outrigger(t,l)
+  else if(type===2)skiff(t,l)
+  else trawler(t,l)
+  c.restore()
+ }
+ // Outrigger canoe under a crab-claw sail, a paddler at the stern.
+ function outrigger(t,l){
+  oval(c,0,4,31,7,'#1145836b')
+  c.translate(0,1.2*sin(t*2.3+l.phase))
+  path(c,'#2d1b2e',-17,-8,17,-10,14,-6,-15,-5)
+  path(c,'#d9a066',-16,-8,16,-10,14,-8,-15,-7)
+  for(const x of [-7,7])line(c,x,-7,x,1,'#6b3d2e',2)
+  path(c,'#2d1b2e',-27,0,31,-4,23,6,-19,6)
+  path(c,'#c4683a',-26,0,30,-4,23,3,-19,4)
+  line(c,-25,0,29,-4,l.trim===white?'#ffcf7a':l.trim,1)
+  const flap=sin(t*1.4+l.phase)
+  path(c,'#3a1f2a',7,-2,-19,-40,-5,-35+flap,5,-51)
+  path(c,l.sail===white?'#f2843a':l.sail,6,-4,-16,-38,-5,-34+flap,4,-47)
+  path(c,l.sail2,6,-4,-9,-36,-5,-34+flap,0,-42)
+  line(c,7,-2,-20,-41,'#5a3324',1);line(c,7,-2,5,-52,'#5a3324',1)
+  crew(l,-19,-3,t)
+  line(c,-14,-6,-7+2*sin(t*2.6+l.phase),6,'#6b3d2e',2)
+ }
+ // Fishing skiff at anchor, with its own fisherman, gear and sometimes a gull.
+ function skiff(t,l){
+  for(let i=0;i<2;i++){
+   const f=(t*.35+i/2+l.phase)%1
+   c.globalAlpha=(1-f)*.8;c.strokeStyle=foam;c.lineWidth=1
+   c.beginPath();c.ellipse(0,4,16+f*26,5+f*8,0,0,2*PI);c.stroke()
+  }
+  c.globalAlpha=1
+  oval(c,0,4,17,4,'#1145836b')
+  const bob=sin(t*3.1+l.phase)
+  if(l.gear===1)for(let i=0;i<6;i++)box(c,18+i*5,6+sin(i*1.7)*3+sin(t*2+i)*.6,2,2,i%2?l.flag:white)
+  else if(l.gear===2){line(c,30,6+bob,30,-6+bob,deep,1);path(c,l.flag,30,-6+bob,36,-4+bob,30,-2+bob);oval(c,30,6+bob,3,2,l.flag)}
+  else{box(c,27,5+bob,3,2,'#ff4538');box(c,27,4+bob,3,1,white)}
+  c.translate(0,1.3*sin(t*1.7+l.phase))
+  path(c,'#2b1c33',-16,-3,16,-5,12,5,-12,5)
+  path(c,l.hull,-15,-3,15,-5,12,1,-12,2)
+  line(c,-15,-3,15,-5,l.trim,1)
+  crew(l,-6,-3,t)
+  if(l.gear===0||l.gear===3){
+   line(c,1,-11,23,-27,'#5a3a2a',1)
+   c.globalAlpha=.6;line(c,23,-27,28,4+bob,white,1);c.globalAlpha=1
+  }
+  if(l.gear===3){
+   line(c,13,-4,13,-20,deep,1);box(c,11,-24,5,5,'#2b1c33')
+   const glow=dusk(t)
+   box(c,12,-23,3,3,'#ffd86a');c.globalAlpha=glow*.45;oval(c,13,-21,9,7,'#ffe9a0');c.globalAlpha=1
+  }
+  if(l.gull)gull(-13,-6,t,l.phase)
+ }
+ // Small fishing boat with a wheelhouse, under way with its net out.
+ function trawler(t,l){
+  oval(c,0,4,30,7,'#1145836b')
+  for(let i=0;i<9;i++)box(c,-26-i*2,4+sin(i*2+t*5)*1.5,4,1,foam)
+  c.translate(0,1.4*sin(t*1.9+l.phase))
+  path(c,'#2b1c33',-25,-4,27,-8,19,6,-20,6)
+  path(c,l.hull,-24,-4,26,-8,19,2,-19,3)
+  line(c,-24,-4,26,-8,l.trim,2)
+  box(c,-6,-19,14,13,'#2b1c33');box(c,-5,-18,12,11,white)
+  box(c,-3,-16,4,4,'#5bc0f2');box(c,2,-16,4,4,'#5bc0f2')
+  box(c,-1,-15,3,3,l.skin)
+  box(c,-7,-21,16,3,l.trim===white?'#f94739':l.trim)
+  line(c,14,-8,14,-32,deep,1);line(c,14,-30,-20,-6,deep,1)
+  path(c,l.flag,14,-32,23,-30+sin(t*4),14,-27)
+  box(c,-27,-7,3,8,'#2b1c33')
+  if(l.gull)gull(20,-9,t,l.phase)
+ }
+ // A gull perched on the gunwale, bobbing its head.
+ function gull(x,y,t,phase){
+  const peck=sin(t*2.2+phase)>.85?1:0
+  box(c,x,y-4,6,4,white);box(c,x+1,y-3,4,1,'#b9c3d6')
+  box(c,x+5,y-6+peck,3,3,white);box(c,x+8,y-5+peck,2,1,'#ffb02e')
+  box(c,x-2,y-4,2,2,'#2b2f45')
+ }
+ // Sea turtles graze the sandbanks and the reef edges, surfacing to breathe.
+ function turtles(a,t,k){
+  const land=a.kind==='land'
+  for(let i=0;i<(land?1:2);i++){
+   const dir=i?-1:1,r=(land?128:52)*a.size,f=t*.045*dir+a.id*2.1+i*PI
+   const x=a.x+r*cos(f),z=a.z+r*sin(f)
+   const [sx,sy]=project(x,0,z),[u,v]=project(x-sin(f)*dir,0,z+cos(f)*dir)
+   const breath=clamp(sin(((t*.11+i*.5+a.id*.13)%1)*PI*2)*3,0,1)
+   c.save();c.translate(sx,sy);c.rotate(Math.atan2(v-sy,u-sx));c.scale(k,k*.8)
+   c.globalAlpha=.4+.6*breath
+   const paddle=sin(t*2.2+i*2)*2
+   for(const s of [-1,1]){
+    path(c,'#2f6d4c',2,s*4,-2+paddle,s*11,5+paddle,s*9)
+    path(c,'#2f6d4c',-5,s*3,-9-paddle,s*7,-6,s*2)
+   }
+   oval(c,0,0,8,6,'#1f4a3a');oval(c,0,0,7,5,'#4f8f52')
+   box(c,-3,-2,3,2,'#8cc56a');box(c,1,-3,3,2,'#8cc56a');box(c,-1,1,3,2,'#8cc56a')
+   oval(c,10,0,3,2.4,'#5d9a5e');box(c,11,-1,1,1,'#16263a')
+   c.restore()
+   if(breath>.95){
+    c.globalAlpha=.7;c.strokeStyle=foam;c.lineWidth=1
+    c.beginPath();c.ellipse(sx,sy,12*k,4*k,0,0,2*PI);c.stroke()
+   }
+   c.globalAlpha=1
+  }
+ }
+ // Side view facing +x. The body follows its arc through the leap.
+ function dolphin(x,y,angle,k){
+  c.save();c.translate(x,y);c.rotate(angle)
+  if(cos(angle)<0)c.scale(1,-1)
+  c.scale(k,k)
+  path(c,'#16304f',-1,-6,-6,-11,-6,-4)
+  path(c,'#16304f',16,0,10,-4,2,-6,-6,-5,-12,-2,-18,-6,-16,0,-18,5,-12,2,-4,4,7,4,13,2)
+  path(c,'#5c8fc2',14,0,9,-3,2,-5,-6,-4,-12,-1,-16,-4,-15,0,-16,3,-12,1,-4,3,7,3,12,1)
+  path(c,'#d8f3ff',-5,2,6,1,12,1,7,3,-4,3)
+  path(c,'#8fc3ea',8,-3,2,-4,-5,-3,2,-3)
+  box(c,9,-1,1,1,'#16304f')
+  c.restore()
+ }
+ function dolphins(p,t,k){
+  if(!pod.on)return
+  const fx=sin(pod.yaw),fz=cos(pod.yaw)
+  for(let i=0;i<4;i++){
+   const show=clamp((pod.on-.12-i*.2)*4,0,1)
+   if(!show)continue
+   const period=[2.9,3.4,3.1,3.7][i],u=(t/period+i*.37)%1
+   const side=[-64,-47,50,68][i]+5*sin(t*.6+i*2),along=[26,8,18,-2][i]
+   // Each dolphin surges ahead in the leap and falls back under water.
+   const spot=s=>{
+    const ahead=along+(s-.5)*20
+    return [pod.x+fx*ahead+fz*side,pod.z+fz*ahead-fx*side]
+   }
+   c.globalAlpha=show
+   if(u<.36){
+    const s=u/.36,n=min(1,s+.05),[x,z]=spot(s),[x2,z2]=spot(n)
+    const [sx,sy]=project(x,sin(s*PI)*11,z),[ex,ey]=project(x2,sin(n*PI)*11,z2)
+    const [wx,wy]=project(x,0,z)
+    oval(c,wx,wy,9*k,2.5*k,'#0d3e6a55')
+    if(s<.18||s>.82){
+     const [px,pz]=s<.5?spot(0):spot(1),[ox,oy]=project(px,0,pz)
+     for(let j=0;j<7;j++)box(c,ox+(j-3)*2.6*k,oy-abs(sin(j*1.9+t*9))*7*k,max(1,k*1.5),max(1,k*2),j%2?white:foam)
+    }
+    dolphin(sx,sy,Math.atan2(ey-sy,ex-sx),k)
+   }else{
+    const s=(u-.36)/.64,[x,z]=spot(1-s),[x2,z2]=spot(.95-s)
+    const [sx,sy]=project(x,0,z),[ex,ey]=project(x2,0,z2)
+    c.save();c.translate(sx,sy);c.rotate(Math.atan2(ey-sy,ex-sx));c.scale(k,k)
+    c.globalAlpha=show*.35;oval(c,0,0,14,3.5,'#0d3e6a')
+    if(s>.3&&s<.6){
+     c.globalAlpha=show
+     path(c,'#16304f',-1,0,-5,-6,-5,0)
+     line(c,-9,1,3,1,foam,1)
+    }
+    c.restore()
+   }
+  }
+  c.globalAlpha=1
+ }
+ // Frigatebirds circle in the thermals: the pilot's best clue to rising air.
+ // Birds above the craft are drawn after it, the others with the sea.
+ function soarers(p,t,k,w,h,over){
+  for(const a of cells)if(a.kind==='land'||a.kind==='shoal'){
+   const land=a.kind==='land'
+   for(let i=0;i<(land?2:1);i++){
+    const dir=(a.id+i)%2?1:-1,r=(26+i*21)*a.size,f=t*(.42-i*.08)*dir+i*2.4+a.id
+    const y=(land?140:95)+i*46+10*sin(t*.3+i)
+    if(y>p.y!==over)continue
+    const x=a.x+r*cos(f),z=a.z+r*sin(f),[sx,sy]=project(x,y,z)
+    if(sx<-40||sx>w+40||sy<-40||sy>h+40)continue
+    const [u,v]=project(x-sin(f)*dir,y,z+cos(f)*dir)
+    c.save();c.translate(sx,sy);c.rotate(Math.atan2(v-sy,u-sx));c.scale(k*.7,k*.7)
+    path(c,'#1b2544',6,0,1,-2,-3,-8,-1,-16,-6,-8,-7,-1,-11,0,-7,1,-6,8,-1,16,-3,8,1,2)
+    line(c,-10,0,-15,-2,'#1b2544',1);line(c,-10,0,-15,2,'#1b2544',1)
+    box(c,3,0,2,1,'#ff5a4e')
+    c.restore()
+   }
+  }
+ }
  const clouds=createCumulus(c,project)
  const dusk=t=>(.5-.5*cos(t*.047))**1.65
  function world(p,t,k,w,h,ox,oy){
@@ -359,14 +701,16 @@ function createFlight(c,project,theta){
      oval(c,x+cos(b)*r,y+sin(b)*r*.58,(4+i%8)*s,4*s,i%3?'#1abcaa63':'#fff89555')
     }
    }
-   if(a.kind==='ray'||a.kind==='boat'||a.kind==='whale'){
+   if(a.kind==='boat')vessel(a,t,k)
+   else if(a.kind==='ray'||a.kind==='whale'){
     c.save();c.translate(x+sin(t*.13)*54*k,y+cos(t*.13)*26*k);c.scale(k*a.size,k*a.size)
-    if(a.kind==='boat')boat(t)
-    else if(a.kind==='whale')whale(t)
+    if(a.kind==='whale')whale(t)
     else ray(t)
     c.restore()
    }
+   if(a.kind==='shoal'||a.kind==='land'&&a.id%2===0)turtles(a,t,k)
   }
+  dolphins(p,t,k)
   // Sun path breaks into bright horizontal flecks on the wave crests.
   for(let i=0;i<310;i++){
    const y=(i*173.72+oy)%(h+5),v=y<0?y+h:y
@@ -400,6 +744,7 @@ function createFlight(c,project,theta){
    star(c,0,-25,2+1.5*cos(t*4));c.restore()
   }
   birds(p,t,k)
+  soarers(p,t,k,w,h,false)
   clouds.below(p,t,k,w,h,ox,oy)
   vapour(p,t,k)
  }
@@ -428,7 +773,8 @@ function createFlight(c,project,theta){
    c.globalAlpha=1
   }
  }
- return {start,update,action,world,glow,above:clouds.above,get cells(){return cells}}
+ return {start,update,action,world,glow,above:clouds.above,
+  soarers:(p,t,k,w,h)=>soarers(p,t,k,w,h,true),get cells(){return cells}}
 }
 
 // Wind and spray share a noise source, with separate envelopes. A soft
@@ -488,7 +834,15 @@ function createAmbience(ac,master,noise){
   o.connect(v).connect(master);o.start(at);o.stop(at+duration)
  }
  const chords=[[38,57,61,64,69,76],[45,56,59,61,68,73],[42,57,61,64,69,71],[40,56,59,62,66,71],[35,54,57,62,66,73],[38,54,57,61,69,76],[45,56,61,64,71,73],[40,57,59,64,68,71]]
- let beat=0,next=ac.currentTime+.05,nextMix=0,nextGull=3,previous,above=false,inOrbit=false
+ function beep(at,hz){
+  const o=ac.createOscillator(),v=ac.createGain()
+  o.frequency.value=hz
+  v.gain.setValueAtTime(0,at)
+  v.gain.linearRampToValueAtTime(.016,at+.012)
+  v.gain.exponentialRampToValueAtTime(.0001,at+.11)
+  o.connect(v).connect(master);o.start(at);o.stop(at+.12)
+ }
+ let beat=0,next=ac.currentTime+.05,nextMix=0,nextGull=3,nextVario=0,previous,above=false,inOrbit=false
  function update(p,t,enabled){
   const now=ac.currentTime
   if(p.mode==='water'&&previous==='landing')splash(now)
@@ -501,7 +855,14 @@ function createAmbience(ac,master,noise){
   const coast=shore?1:floating?.68:0
   const skim=shore?0:p.skim
   const atmosphere=1-p.morph
-  air.setTargetAtTime(atmosphere*(coast?.018:.045+.14*(p.speed/165)**2+.07*Math.abs(p.dx)),now,.12)
+  // Without an engine the hang glider is all wind on the sail.
+  const sail=p.craft===Aircraft.GLIDER&&!coast?.035:0
+  air.setTargetAtTime(atmosphere*(coast?.018:.045+sail+.14*(p.speed/165)**2+.07*Math.abs(p.dx)),now,.12)
+  // Variometer: soft beeps, quicker and higher as the thermal strengthens.
+  if(sail&&p.mode==='air'&&p.lift>3&&now>nextVario){
+   if(enabled)beep(now,620+p.lift*16)
+   nextVario=now+.66-p.lift*.013
+  }
   breeze.setTargetAtTime(.15*high*atmosphere*(.82+.18*Math.sin(t*.91))+.07*coast,now,.45)
   surf.setTargetAtTime(.085*skim*p.speed/105*(1+.18*Math.sin(t*7))+.043*coast*swell,now,.13)
   wash.setTargetAtTime(coast?coast*(.053+.114*swell):.06*skim,now,.22)

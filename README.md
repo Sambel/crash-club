@@ -42,7 +42,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 
 | Game | How to play | Key files |
 | --- | --- | --- |
-| [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrows. Hold Space to boost and press R to roll. Shift glides in Free Flight or fires in Mission. In Free Flight, press E to land on water and E near a buoy to explore on foot. | [sky.js](sky.js), [glide.js](glide.js), [shore.js](shore.js), [cumulus.js](cumulus.js), [aircraft.js](aircraft.js) |
+| [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrows. Hold Space to boost and press R to roll. Shift glides in Free Flight or fires in Mission. In Free Flight, press E to land on water and E near a buoy to explore on foot. On the title screen, C switches Free Flight to the engineless hang glider, which climbs in thermals and lands on beaches. | [sky.js](sky.js), [glide.js](glide.js), [shore.js](shore.js), [cumulus.js](cumulus.js), [aircraft.js](aircraft.js) |
 | [Super Strike](https://sambel.github.io/crash-club/#foot) | Six-a-side football. Move with the arrows and sprint with Shift. X passes or switches players, V lobs, and C charges a shot or tackles. | [foot.js](foot.js), [foot.html](foot.html) |
 | [HEAT](https://sambel.github.io/crash-club/#heat) | Place reinforcements on the + markers, start the wave, and protect the convoy until it reaches the bridge. Press D to call the drone, then aim at the sniper. | [heat.js](heat.js), [crew.js](crew.js), [heat-radio.js](heat-radio.js) |
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← →, change its paint with C and cycle maps with M. Press Space to launch and again to detonate. Hold ↑ to accelerate or ↓ to brake. In flight, ↑ extends the jump, ↓ shortens it and ← → move the target sideways. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
@@ -72,6 +72,16 @@ Choose **Vol libre**. Each departure generates a new archipelago. The diamond ch
 Press **E** (Y on a gamepad, **REDESCENDRE** or **AMERRIR** on touch) to descend all the way to the water. Press again to cancel the approach. Use ↑ to taxi, ↓ to slow down, and ← → to turn. A red buoy marks a nearby island. Press **E** again or tap **ACCOSTER** to go ashore.
 
 Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The three shells on each beach play a melody. Take your time. When the jetty is out of view, follow the little plane at the edge of the screen. Return to the jetty and press **E** or tap **EMBARQUER**. Hold Space, RT, or **DÉCOLLER** to take off.
+
+### Free Flight by hang glider
+
+On the title screen, press **C** (left or right on the gamepad's D-pad) or tap **APPAREIL** to switch between **HYDRAVION** and **DELTAPLANE**. The browser remembers your choice. Mission always flies the biplane.
+
+The hang glider has no engine, so there is no turbo and no barrel roll. It sinks slowly over open water. Warm air rises above the islands and, more gently, above the sandbanks. Frigatebirds circle in these thermals, the HUD shows **ASCENDANCE**, and a soft variometer beeps faster as the air lifts you. Turn tightly to stay in the thermal. The cloud base caps the climb. Hold ↑ to pull up and trade speed for height. Hold ↓ to dive and pick the speed back up.
+
+Near an island, press **E** (Y, or **SE POSER** on touch). The glider spirals down outside the reef, then turns in and lands on the beach. Press again to cancel. On the beach, the wing waits on the sand beside the jetty. Press **E** next to it to launch facing the sea.
+
+Both craft share the sea life. A pod of dolphins joins you when you fly low over open water and leaps alongside. Sea turtles graze the sandbanks and reef edges. Every boat draws its own type, colours, crew, gear, route and speed: sailboats, outrigger canoes, skiffs at anchor with a fisherman, and small fishing boats trailing their nets. About half of the possible spots have a boat, so they stay rare.
 
 ## Make a game in the same style
 

@@ -157,6 +157,43 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   }
   return v.build({normals:true,pivot:[81,24,42]})
  }
+ // Hang glider for Free Flight: a striped delta sail on its keel, a king post,
+ // the triangular control bar and the pilot lying in a harness below.
+ function glider(){
+  const v=createVolume(89,65,41)
+  const b=(x,y,z,X,Y,Z,col)=>v.fillBox(44+x,32+y,14+z,44+X,32+Y,14+Z,col)
+  const sky=rgb(0x3fb8ff)
+  for(const s of [-1,1])for(let x=0;x<=43;x++){
+   const tip=Math.max(0,x-39)
+   const front=Math.round(-24+x*.6+tip*.8),back=Math.round(11-x*.09-tip*.9)
+   // Spanwise panels, with a thin cream seam between the colours.
+   const color=x<6?white:x<16?red:x<18?white:x<29?gold:x<31?white:x<40?sky:red
+   const z=6-(x>>4)
+   b(s*x,front,z,s*x,back,z+1,color)
+   b(s*x,front,z+1,s*x,front+1,z+1,navy)
+   b(s*x,back,z,s*x,back,z,navy)
+  }
+  b(0,-25,4,0,12,5,navy)
+  b(0,-3,8,0,-2,13,metal);b(0,-3,14,0,-2,14,lemon)
+  // Control bar: two down tubes from the hang point to the base bar.
+  for(let i=0;i<=14;i++){
+   const f=i/14,x=Math.round(11*f),y=Math.round(-4-7*f),z=Math.round(4-15*f)
+   for(const s of [-1,1])b(s*x,y,z,s*x,y,z,metal)
+  }
+  b(-11,-11,-11,11,-11,-11,navy);b(-9,-11,-10,9,-11,-10,metal)
+  b(0,-1,-3,0,0,3,navy)
+  // Pilot in a prone harness: gold helmet forward, cocoon trailing behind.
+  for(let y=-6;y<=11;y++){
+   const r=y<-2?2:y>7?1:2
+   b(-r,y,-7,r,y,-4,y>=1&&y<=2?red:navy)
+   if(y>-3&&y<7)b(-1,y,-3,1,y,-3,rgb(0x2a7bc0))
+  }
+  b(-2,-11,-7,2,-7,-3,gold);b(-1,-12,-6,1,-12,-4,navy);b(-1,-11,-3,1,-9,-2,lemon)
+  for(const s of [-1,1])b(s*3,-9,-8,s*3,-6,-6,rgb(0xf7914b))
+  return v.build({normals:true,pivot:[44,32,14]})
+ }
+ const GLIDER='deltaplane'
+ let gliderModel
  const models=[],cache=new Map()
  const stage=createStage(192,192),light=makeLight([-.45,.2,.86],.32,{ambient:1.04})
  function sprite(kind,yaw,pitch,roll){
@@ -164,12 +201,14 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   const q=[yaw,pitch,roll].map(a=>Math.round(a*n/Math.PI)%(n*2))
   const key=kind+'_'+q.join('_')
   if(cache.has(key))return cache.get(key)
-  const v=kind>3?orbiter(kind-3):(models[kind]??=(kind===2?flagship():plane(kind===1,kind===3)))
+  const v=kind===GLIDER?(gliderModel??=glider()):kind>3?orbiter(kind-3):(models[kind]??=(kind===2?flagship():plane(kind===1,kind===3)))
   const M=rotZXY(...q.map(a=>a*Math.PI/n)),[x,y,z]=v.pivot
   const offset=i=>-M[i]*x-M[i+1]*y-M[i+2]*z
+  // Free Flight craft use the steeper camera of the floatplane.
+  const steep=kind===GLIDER||kind>=3
   stage.clear(0)
   drawVolumeInverse(stage,v,{M,bx:offset(0),by:offset(3),bz:offset(6),partId:1,sliceSpread:1},
-    {originX:96,originY:96,squash:kind>=3?.59:.32,lift:kind>=3?.81:.96,light})
+    {originX:96,originY:96,squash:steep?.59:.32,lift:steep?.81:.96,light})
   applyOutlines(stage,{outlineCol:0xff321626,creaseDepth:6})
   const cv=document.createElement('canvas'),s=kind===2?192:110
   cv.width=cv.height=s
@@ -183,5 +222,5 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   const size=Math.round(width*cv.width/(kind===2?154:89))
   c.drawImage(cv,Math.round(x-size/2),Math.round(y-size/2),size,size)
  }
- return {draw,sprite,folds}
+ return {draw,sprite,folds,GLIDER}
 })()
