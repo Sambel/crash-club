@@ -368,6 +368,7 @@ let W=0,H=0,F=1,baseF=1,fovK=1,img,buf,zbuf,horizon,viewY=0
 // Caméra : hauteur de l'œil (0,5 au sol, plus en saut), inclinaison verticale `pitch` en pixels
 // (positive vers le haut) et à-coup de recul `kick` qui fait sauter la vue à chaque tir.
 let eye=.5,pitch=0,kick=0
+const RECOIL=1.35
 function resize(){
  const portrait=innerWidth<innerHeight
  const k=portrait?max(innerWidth/240,innerHeight/420):max(innerWidth/480,innerHeight/270)
@@ -1257,7 +1258,11 @@ function kill(e){
  // Un kamikaze piraté a déjà sauté sans blesser le joueur (fin du piratage) : pas de seconde explosion.
  if(e.kind==='kamikaze'&&!e.hacked)blast(e.x,e.y,.1,1.8,6,1.2,true)
  dropBolts(e.x,e.y,big?BOSS[e.kind].bolts:{drone:3,walker:5,chrome:7,kamikaze:2,shield:8,jumper:5,turret:6,flea:1}[e.kind])
- if(big||random()<{drone:.08,walker:.25,chrome:.35,kamikaze:.05,shield:.45,jumper:.3,turret:.4,flea:.02}[e.kind])ents.push(armPickup(big?'zappeur':ARM_KEYS[floor(random()*ARM_KEYS.length)],e.x+.2,e.y))
+ // Une seule arme lâchée par les robots traîne au sol à la fois : tant qu'elle n'est pas
+ // ramassée, les robots suivants n'en lâchent pas d'autre (les boss lâchent toujours la leur).
+ const armRoll=random()<{drone:.08,walker:.25,chrome:.35,kamikaze:.05,shield:.45,jumper:.3,turret:.4,flea:.02}[e.kind]
+ if(big)ents.push(armPickup('zappeur',e.x+.2,e.y))
+ else if(armRoll){if(!ents.some(o=>o.dropped))ents.push({...armPickup(ARM_KEYS[floor(random()*ARM_KEYS.length)],e.x+.2,e.y),dropped:true})}
  else if(random()<{drone:.06,walker:.12,chrome:.15,kamikaze:.05,shield:.2,jumper:.15,turret:.2,flea:.03}[e.kind])ents.push({kind:BONUS_KEYS[floor(random()*BONUS_KEYS.length)],pick:true,x:e.x-.2,y:e.y,z:0,spin:0})
  if(e.mini){
   score+=MINI[e.mini].pts;popup(e.x,e.y,1.4,'+'+MINI[e.mini].pts,'#ffd433')
@@ -2328,7 +2333,8 @@ function shoot(){
  if(p.weapon){
   const w=ARMS[p.weapon]
   p.fireT=w.rate;p.shots++;muzzle=.07;kickTime=p.weapon==='zappeur'?.12:0;charged=false
-  kick+={confetti:6,petard:7,zappeur:.6+random(),scie:3,glace:2,disco:3,bulles:1.5,ricochet:2.5,trounoir:9,tarte:3,bowling:8,popcorn:.8,feux:5,canard:1,tornade:4,retrecit:2,gravite:4,sonique:10,glu:2,piratage:1.5,cle:7,flammes:.3,boomerang:3,meteores:5,boulons:1.6,aimant:4,grappe:6,ballons:1.5,ventouses:2.5}[p.weapon];flash=max(flash,.05)
+  // Recul : la vue saute à chaque tir, d'autant plus fort que l'arme est lourde.
+  kick+=RECOIL*{confetti:6,petard:7,zappeur:.6+random(),scie:3,glace:2,disco:3,bulles:1.5,ricochet:2.5,trounoir:9,tarte:3,bowling:8,popcorn:.8,feux:5,canard:1,tornade:4,retrecit:2,gravite:4,sonique:10,glu:2,piratage:1.5,cle:7,flammes:.3,boomerang:3,meteores:5,boulons:1.6,aimant:4,grappe:6,ballons:1.5,ventouses:2.5}[p.weapon];flash=max(flash,.05)
   if(p.weapon!=='zappeur')shell(p.weapon==='petard'?P.orange:p.weapon==='confetti'?P.pink:P.pale)
   wakeNoise(p.x,p.y,6)
   ;({confetti:confettiShot,petard:launchPetard,zappeur:zapShot,scie:throwSaw,glace:freezeShot,disco:throwDisco,bulles:bubbleShot,ricochet:ricochetShot,trounoir:launchHole,tarte:throwPie,bowling:rollBowl,popcorn:popcornShot,feux:launchRocket,canard:dropDuck,tornade:launchTornado,retrecit:shrinkShot,gravite:gravityShot,sonique:sonicShot,glu:glueShot,piratage:hackShot,cle:wrenchSwing,flammes:flameShot,boomerang:throwBoomerang,meteores:callMeteors,boulons:boltShot,aimant:crushMagnet,grappe:launchCluster,ballons:throwBalloon,ventouses:shootCup})[p.weapon]()
@@ -2340,7 +2346,7 @@ function shoot(){
  if(p.surge<=0)p.heat+=7
  if(p.heat>=100){p.heat=100;p.lock=1.35;tell('SURCHAUFFE',1.1);sfx.over()}
  charged=hot;muzzle=.055;kickTime=0;recoil=hot?.78:.6;sfx.shot(hot)
- kick+=hot?3:2.2;shell(hot?P.gold:P.amber)
+ kick+=RECOIL*(hot?3:2.2);shell(hot?P.gold:P.amber)
  for(const e of ents)if(e.robot&&!e.awake&&hypot(e.x-p.x,e.y-p.y)<6&&los(e.x,e.y,p.x,p.y))wake(e)
 
  // On garde le pixel réellement visé au départ, même si le joueur tourne
@@ -2408,7 +2414,7 @@ function step(dt){
  time+=dt
  hurt=max(0,hurt-dt*1.6);flash=max(0,flash-dt*2.5);muzzle-=dt;shake=max(0,shake-dt*1.8);confirmTime=max(0,confirmTime-dt)
  kickTime+=dt
- recoil=kickTime<.23?(charged?1.55:1.2)*Math.exp(-18*kickTime)*sin(34*kickTime+.52):0
+ recoil=kickTime<.23?RECOIL*(charged?1.55:1.2)*Math.exp(-18*kickTime)*sin(34*kickTime+.52):0
  kick*=Math.exp(-dt*13);hurtDirT-=dt*1.3
  for(const q of pops){q.life-=dt;q.z+=dt*.5}
  pops=pops.filter(q=>q.life>0)
