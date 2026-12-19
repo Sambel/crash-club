@@ -9,6 +9,25 @@ const jumps=[
   {x:-191,y:157,r:50,h:20},{x:196,y:-136,r:50,h:22}
 ]
 const motor={accel:192,drag:.29,maxSpeed:282,nitroMax:376,latFactor:.32,latSlide:.09,driftThresh:.56,steerRate:6.5,steerBack:9,headingBase:.38,headingSlide:.4}
+// Along each axis the tyres travel freely until they reach the curved lip.
+// Match the incoming velocity at the join and the outgoing one at landing.
+// Solving both axes also keeps a diagonal jump inside the bowl at a corner.
+function bankAxis(start,travel,limit,t){
+ const end=start+t*travel
+ if(abs(end)<=limit)return end
+ const edge=Math.sign(travel)*limit,over=abs(start+travel-edge)
+ const f=abs(end-edge)/over,arc=4*f*(1-f)
+ const reach=min(56,over/4)
+ return edge+Math.sign(travel)*arc*(reach+(over/4-reach)*(1-arc))
+}
+function wallPose(q,t){
+ const arc=sin(PI*t)
+ return {
+   x:bankAxis(q.x,q.vx*q.duration,halfX,t),
+   y:bankAxis(q.y,q.vy*q.duration,halfY,t),
+   z:q.z*(1-ease(t))+q.height*arc**2
+ }
+}
 class Arena{
  constructor(){
   this.car={type:'monster',color:'#b8ee22',x:-255,y:0,z:0,a:0,pitch:0,roll:0}
@@ -27,6 +46,44 @@ class Arena{
   this.shake=.2;this.roar=points>=1000?1:.52
   this.events.push({kind:'land',big:points>=1000,chain:this.chain})
  }
+ rideWall(vx,vy,steer,keys){
+  const c=this.car,previous=this.air
+  const xWall=abs(c.x)-halfX>abs(c.y)-halfY
+  const nx=xWall?Math.sign(c.x):0,ny=xWall?0:Math.sign(c.y)
+  const normal=vx*nx+vy*ny,along=vy*nx-vx*ny
+  c.x=clamp(c.x,-halfX,halfX);c.y=clamp(c.y,-halfY,halfY)
+  if(normal<=0)return
+  const loop=!previous&&!this.reverse&&normal>136&&abs(along)<normal*.45
+  const jump=!!previous||(!this.reverse&&this.speed>105&&normal>32)
+  const duration=loop?1.55-normal*.0012:jump?clamp(.4+normal*.0026,.56,1.08):.28
+  const side=xWall?c.y:c.x,sideTravel=(xWall?vy:vx)*duration
+  const limit=xWall?halfY:halfX
+  // Start turning early enough that a second lip just before touchdown
+  // cannot rotate the body through a large angle in a single frame.
+  const corner=abs(side+sideTravel)>limit?min(.55,(Math.sign(sideTravel)*limit-side)/sideTravel):1
+  const spin=Math.sign(along)||steer||1
+  const lift=loop?126:jump?min(104,normal*.4):normal*.025
+  const q={x:c.x,y:c.y,z:c.z,a:c.a,pitch:c.pitch,roll:c.roll,vx,vy,age:0,duration,
+    wall:true,spin,corner,turn:spin*2*Math.atan2(normal,abs(along)),
+    height:lift,tilt:min(1,lift/45),
+    bank:(ny*cos(c.a)-nx*sin(c.a))*.78,held:new Set(keys),bump:!jump,
+    retain:loop?.84:jump?.94:1-.48*normal/hypot(vx,vy)}
+  if(loop)this.loop=q
+  else{
+    // An airborne truck can reach the lip during a trick. Keep its pose
+    // and finish the remaining rotation instead of resetting it to ground.
+    if(previous?.trick){
+      q.trick=previous.trick;q.sign=previous.sign
+      const progress=(previous.age/previous.duration-previous.start)/(1-previous.start)
+      q.completed=ease(progress)
+      const axis=q.trick==='TONNEAU'?'roll':'pitch'
+      q[axis]-=q.sign*TAU*q.completed
+    }
+    this.air=q
+  }
+  this.events.push({kind:jump?'jump':'bump'})
+  if(!jump)this.shake=.11
+ }
  step(dt,keys){
   for(let t=min(.15,dt);t>0;t-=1/120)this.tick(min(t,1/120),keys)
  }
@@ -39,37 +96,49 @@ class Arena{
   if(this.message&&(this.message.age+=h)>1.24)this.message=null
   const gas=keys.has('ArrowUp'),brake=keys.has('ArrowDown'),turbo=keys.has('Space')
   const steer=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))
-  if(this.loop){
-    // Climb the concave wall and twist at the apex. Match the horizontal
-    // tangent at entry and on the way back into the stadium.
-    const q=this.loop,t=min(1,(q.age+=h)/q.duration)
-    const reach=57*sin(PI*t),turn=ease(clamp((t-.28)/.44,0,1))
-    c.x=q.x+reach*cos(q.angle);c.y=q.y+reach*sin(q.angle)
-    c.z=126*sin(PI*t)**2
-    c.a=q.angle+PI*turn;c.pitch=TAU*t;c.roll=q.spin*sin(PI*t)*.46
-    if(t===1){
-      this.loop=null;c.z=c.roll=c.pitch=0
-      this.award('LOOPING !',2000)
-      this.suspension=.35;this.speed=225
+  if(this.loop||this.air){
+    const q=this.loop||this.air,t=min(1,(q.age+=h)/q.duration)
+    if(q.wall){
+      Object.assign(c,wallPose(q,t))
+      const yaw=ease(clamp((t-.12)/.76,0,1))
+      const corner=q.corner<1?ease(clamp((t-q.corner)/(1-q.corner),0,1)):0
+      c.a=q.a+q.turn*yaw+(q.spin*PI-q.turn)*corner
+      c.roll=q.roll*(1-t)+(this.loop?q.spin*.46:q.bank*q.tilt)*sin(PI*t)
+      c.pitch=q.pitch*(1-t)+(this.loop?TAU*t:.38*q.tilt*sin(TAU*t))
+    }else{
+      c.x+=q.vx*h;c.y+=q.vy*h
+      c.z=(1-t)*q.z+4*q.height*t*(1-t)
+      c.roll=q.roll*(1-t)
+      c.pitch=q.pitch*(1-t)*cos(PI*t)
     }
-    return
-  }
-  if(this.air){
-    const q=this.air,t=min(1,(q.age+=h)/q.duration)
-    if(!q.trick&&t<.6&&(steer||brake||turbo||(gas&&t>.19))){
-      q.trick=steer?'TONNEAU':brake?'BACKFLIP':'FRONTFLIP'
-      q.sign=steer|| (brake?1:-1);q.start=t
+    if(!this.loop&&!q.bump){
+      // Steering into a bank is not a request for a barrel roll.
+      for(const key of q.held)if(!keys.has(key))q.held.delete(key)
+      const roll=steer&&!q.held.has(steer>0?'ArrowRight':'ArrowLeft')
+      const back=brake&&!q.held.has('ArrowDown')
+      const flip=(turbo&&!q.held.has('Space'))||(gas&&t>.19&&!q.held.has('ArrowUp'))
+      if(!q.trick&&t<.6&&(roll||back||flip)){
+        q.trick=roll?'TONNEAU':back?'BACKFLIP':'FRONTFLIP'
+        q.sign=roll?steer:back?1:-1;q.start=t
+      }
+      if(q.trick){
+        const rotation=q.completed!=null?q.completed+(1-q.completed)*ease(t):ease((t-q.start)/(1-q.start))
+        const axis=q.trick==='TONNEAU'?'roll':'pitch'
+        c[axis]+=q.sign*TAU*rotation
+      }
     }
-    const turn=q.trick?q.sign*TAU*ease((t-q.start)/(1-q.start)):0
-    c.roll=q.trick==='TONNEAU'?turn:0
-    c.pitch=.31*(1-t)*cos(PI*t)+(q.trick==='TONNEAU'?0:turn)
-    c.z=(1-t)*q.z+4*q.height*t*(1-t)
-    c.x+=q.vx*h;c.y+=q.vy*h
     if(t===1){
-      c.z=c.roll=c.pitch=0;this.air=null
-      this.award(q.trick||'GRAND SAUT',q.trick?1200:450)
+      c.z=c.roll=c.pitch=0
+      if(q.wall){
+        this.speed*=q.retain;this.lateral*=q.retain
+        this.turn=0
+      }
+      if(this.loop)this.award('LOOPING !',2000)
+      else if(!q.bump)this.award(q.trick||(q.wall?'SAUT LATÉRAL':'GRAND SAUT'),q.trick?1200:450)
+      this.air=this.loop=null
       this.suspension=.34
     }
+    if(!q.wall&&(abs(c.x)>halfX||abs(c.y)>halfY))this.rideWall(q.vx,q.vy,steer,keys)
   }else{
     if(turbo&&!this.cool){
       this.cool=2.7;this.boost=.72;this.reverse=false;this.speed=max(230,this.speed)
@@ -91,9 +160,19 @@ class Arena{
       const dx=c.x-j.x,dy=c.y-j.y,d=hypot(dx,dy)
       if(d>j.r)continue
       c.z=j.h*(1-d/j.r)
-      if(d<j.r*.52&&dx*vx+dy*vy<0&&this.speed>105&&!this.reverse){
-        const duration=min(1.13,.66+this.speed*.0014)
-        this.air={age:0,duration,z:c.z,vx:vx*.78,vy:vy*.78,height:j.h*1.65+this.speed*.12}
+      // Resolve the mound slope along both truck axles. Clipping a flank
+      // lifts the uphill wheels and produces a lower, banked takeoff.
+      const slope=j.h/j.r*min(1,(j.r-d)/14)/max(16,d)
+      c.pitch-=slope*(dx*cos(c.a)+dy*sin(c.a))
+      c.roll+=slope*(dx*sin(c.a)-dy*cos(c.a))
+      const climb=-(dx*vx+dy*vy)/max(1,d)
+      if(d<j.r*.68&&climb>42&&this.speed>105&&!this.reverse){
+        const strength=.48+.52*min(1,climb/this.speed)
+        const duration=min(1.13,.66+this.speed*.0014)*Math.sqrt(strength)
+        const held=new Set(keys)
+        if(!steer&&climb>this.speed*.85)held.delete('ArrowUp')
+        this.air={age:0,duration,z:c.z,vx,vy,pitch:c.pitch,roll:c.roll,held,
+          height:(j.h*1.65+this.speed*.12)*strength}
         this.events.push({kind:'jump'})
       }
       break
@@ -102,21 +181,7 @@ class Arena{
       this.trails.push({x:c.x,y:c.y,a:c.a,time:this.time})
       if(this.trails.length>105)this.trails.shift()
     }
-  }
-  if(abs(c.x)>halfX||abs(c.y)>halfY){
-    const xWall=abs(c.x)>halfX
-    const angle=xWall?(c.x>0?0:PI):(c.y>0?PI/2:-PI/2)
-    c.x=clamp(c.x,-halfX,halfX);c.y=clamp(c.y,-halfY,halfY)
-    this.air=null;c.z=c.pitch=c.roll=0
-    if(!this.reverse&&this.speed>136&&cos(c.a-angle)>.49){
-      this.loop={x:c.x,y:c.y,angle,age:0,duration:1.55-this.speed*.0012,spin:steer||1}
-      this.events.push({kind:'jump'})
-    }else{
-      c.a=xWall?PI-c.a:-c.a
-      this.speed*=.46;this.shake=.11
-      this.events.push({kind:'bump'})
-    }
-    this.turn=this.lateral=0
+    if(abs(c.x)>halfX||abs(c.y)>halfY)this.rideWall(vx,vy,steer,keys)
   }
  }
 }
@@ -305,10 +370,19 @@ function draw(dt){
  const ratio=scale*max(w/960,h/640,min(w/604,h/366))
  const W=round(w/ratio),H=round(h/ratio)
  if(view.width!==W||view.height!==H){view.width=W;view.height=H;ctx.imageSmoothingEnabled=false}
- const look=game.loop?0:game.speed*.14*(game.reverse?-1:1)
+ const wall=game.loop||(game.air?.wall&&game.air)
+ const look=game.speed*.14*(game.reverse?-1:1)
+ let leadX=cos(car.a)*look,leadY=sin(car.a)*look
+ if(wall){
+   const t=min(1,wall.age/wall.duration)
+   const p=wallPose(wall,min(1,t+.14/wall.duration))
+   const blend=ease(clamp((1-t)*wall.duration/.14,0,1))
+   leadX+=(p.x-car.x-leadX)*blend
+   leadY+=(p.y-car.y-leadY)*blend
+ }
  const follow=1-Math.exp(-dt*10)
- camX+=(X(car.x+cos(car.a)*look,car.y+sin(car.a)*look)-camX)*follow
- camY+=(Y(car.x+cos(car.a)*look,car.y+sin(car.a)*look,car.z*.55+24)-camY)*follow
+ camX+=(X(car.x+leadX,car.y+leadY)-camX)*follow
+ camY+=(Y(car.x+leadX,car.y+leadY,car.z*.55+24)-camY)*follow
  const shake=reduced?0:game.shake*24
  ctx.save();ctx.translate(round(W/2-camX+sin(game.time*162)*shake),round(H*(started?.52:.405)-camY+cos(game.time*105)*shake))
  ctx.drawImage(bank,-1200,-880)
@@ -338,9 +412,9 @@ function draw(dt){
    for(let j=1;j<=15;j++){
      const t=(q.age-j*.019)/q.duration
      if(t<0)break
-     const r=57*sin(PI*t),a=q.x+r*cos(q.angle),b=q.y+r*sin(q.angle)
+     const p=wallPose(q,t)
      ctx.globalAlpha=1-j/16
-     rect(ctx,X(a,b),Y(a,b,126*sin(PI*t)**2+15),9-j*.42,9-j*.42,j<6?white:j<10?gold:pink)
+     rect(ctx,X(p.x,p.y),Y(p.x,p.y,p.z+15),9-j*.42,9-j*.42,j<6?white:j<10?gold:pink)
    }
    ctx.globalAlpha=1
  }
@@ -373,9 +447,10 @@ function draw(dt){
  $('#points').textContent=game.score.toLocaleString('fr-FR')
  $('#streak i').style.width=100*game.window/4.4+'%'
  $('#record').textContent='RECORD  '+best.toLocaleString('fr-FR')+(game.window?'   ·   ×'+game.chain:'')
- $('#hint').textContent=game.loop?'LOOPING 360°':game.air?'← → Tonneau   ·   ↑ Avant   ·   ↓ Arrière':
-   touch?'Fonce vers les chevrons pour un looping !':'↑ Gaz   ↓ Frein / recul   ← → Tourner   Espace Turbo   ·   Fonce vers les murs !'
- $('#controls [data-code=Space]').textContent=game.air?'FLIP':game.cool?Math.ceil(game.cool)+' s':'TURBO'
+ const jumping=game.air&&!game.air.bump
+ $('#hint').textContent=game.loop?'LOOPING 360°':jumping?'← → Tonneau   ·   ↑ Avant   ·   ↓ Arrière':
+   touch?'De face · Looping   /   En biais · Saut latéral':'↑ Gaz   ↓ Frein / recul   ← → Tourner   Espace Turbo   ·   De face, looping · En biais, saut latéral'
+ $('#controls [data-code=Space]').textContent=jumping?'FLIP':game.cool?Math.ceil(game.cool)+' s':'TURBO'
 }
 function toggle(){
  active=!active
@@ -389,10 +464,11 @@ function toggle(){
  $('#pause').hidden=$('#hint').hidden=$('#controls').hidden=!active
  $('#go').textContent='REPRENDRE'
  $('#playPanel h1').textContent='PAUSE'
- $('#playPanel p').textContent=touch?'↑ Gaz · ↓ Frein / recul · ← → Tourner. Touche TURBO au sol ou FLIP en vol. Fonce vers les chevrons pour un looping !':'↑ Gaz · ↓ Frein / recul · ← → Tourner · Espace Turbo. Sur une bosse, choisis une direction en vol. Fonce vers les chevrons pour un looping.'
+ $('#playPanel p').textContent=(touch?'↑ Gaz · ↓ Frein / recul · ← → Tourner · TURBO au sol ou FLIP en vol. ':'↑ Gaz · ↓ Frein / recul · ← → Tourner · Espace Turbo. ')+rampTip
  sound?.mix()
 }
-$('#playPanel p').textContent=touch?'Vise une bosse, touche FLIP ou une flèche en vol. Fonce vers les murs pour faire un looping !':'↑ Gaz · ↓ Frein / recul · ← → Tourner · Espace Turbo. Vise une bosse puis une flèche en vol, ou fonce vers les murs !'
+const rampTip='Prends le mur de face pour un looping, en biais pour un saut latéral. En vol, appuie sur une flèche pour une figure.'
+$('#playPanel p').textContent=(touch?'Touche FLIP en vol pour un salto. ':'↑ Gaz · ↓ Frein / recul · ← → Tourner · Espace Turbo. ')+rampTip
 $('#go').onclick=$('#pause').onclick=toggle
 $('#audio').onclick=()=>{
  muted=!muted

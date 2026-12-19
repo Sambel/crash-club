@@ -63,7 +63,7 @@ On **Highway**, watch for openings between the moving groups of cars. Use ← �
 
 ### First run in Monster Truck
 
-Hold ↑ from the starting line. The middle mound launches the truck into a front flip. Keep driving straight at the wall to chain a loop. Land tricks less than 4.4 seconds apart to build the multiplier up to ×8. The local record survives a reload. On a touchscreen, use the arrows and tap **FLIP** in the air.
+Hold ↑ from the starting line. The middle mound launches the truck into a front flip. Keep driving straight at the wall to chain a loop. Hit it diagonally to carry your speed along the wall in a banked jump. Steering into the ramp keeps your line. Release and tap a direction in flight to start a trick. Land tricks less than 4.4 seconds apart to build the multiplier up to ×8. The local record survives a reload. On a touchscreen, use the arrows and tap **FLIP** in the air.
 
 ### Your first stop in Sky Bandits
 
