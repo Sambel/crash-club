@@ -247,10 +247,10 @@ function selectMap(id,withFx=false){
  $('#picker').classList.toggle('heatGarage',id==='heat')
  const allowed=availableVehicles()
  for(const key of vehicleOrder){
-  const card=pickerCards[key].btn
+  const {card,btn}=pickerCards[key]
   card.hidden=!allowed.includes(key)
   card.classList.toggle('selected',key===selectedVehicle)
-  card.setAttribute('aria-checked',String(key===selectedVehicle))
+  btn.setAttribute('aria-pressed',String(key===selectedVehicle))
  }
  try{localStorage.crashclubMap=id}catch{}
  mapOrder.forEach(k=>{
@@ -276,42 +276,59 @@ function selectMap(id,withFx=false){
 const pickerCards={}
 {
  const picker=$('#models')
- vehicleOrder.forEach((id,idx)=>{
+ vehicleOrder.forEach(id=>{
   const v=allModels[id]
+  const card=document.createElement('div')
+  card.className='vcard';card.dataset.vehicle=id
+  card.style.setProperty('--vc',v.accent)
   const btn=document.createElement('button')
-  btn.type='button';btn.className='vcard';btn.dataset.vehicle=id
+  btn.type='button';btn.className='vselect'
   const number=Object.keys(CRASH_VEHICLES).indexOf(id)+1||4
-  btn.setAttribute('role','radio');btn.style.setProperty('--vc',v.accent)
   btn.innerHTML='<span class="vkey">'+number+'</span><div class="vstage"><canvas width="104" height="96"></canvas></div><div class="vname">'+v.name+'</div><div class="vbadge">'+v.badge+'</div><div class="vstats">'+[['VIT',v.stats.vit],['PDS',v.stats.poids],['AGIL',v.stats.agil]].map(([k,n])=>'<div class="vrow"><span>'+k+'</span><div class="vtrack"><div class="vfill" data-fill="'+n+'"></div></div></div>').join('')+'</div><div class="vfx"></div>'
   fillStats(btn)
   btn.onclick=()=>selectVehicle(id,true)
-  picker.append(btn)
+  card.append(btn)
+  let paint
+  if(ClubPaint[id]){
+   paint=document.createElement('div')
+   paint.className='vpaint'
+   paint.setAttribute('role','group')
+   for(const step of [-1,1]){
+    const arrow=document.createElement('button')
+    arrow.type='button'
+    arrow.setAttribute('aria-label',(step<0?'Couleur précédente':'Couleur suivante')+' · '+v.name)
+    arrow.onclick=()=>cyclePaint(id,step)
+    paint.append(arrow)
+   }
+   card.append(paint)
+  }
+  picker.append(card)
   const cv=btn.querySelector('canvas'),pctx=cv.getContext('2d')
   pctx.imageSmoothingEnabled=false
-  pickerCards[id]={btn,cv,pctx,fx:btn.querySelector('.vfx'),v}
+  pickerCards[id]={card,btn,paint,cv,pctx,fx:btn.querySelector('.vfx'),v}
  })
 }
 function fillStats(card){
  for(const el of card.querySelectorAll('[data-fill]'))el.style.width=el.dataset.fill+'%'
 }
-function selectVehicle(id,withFx=false){
+function selectVehicle(id,withFx=false,center=true){
  if(!availableVehicles().includes(id))return
  selectedVehicle=id
  try{localStorage.setItem(vehicleKey(),id)}catch{}
  vehicleOrder.forEach(k=>{
   const c=pickerCards[k],on=k===id
-  c.btn.classList.toggle('selected',on)
-  c.btn.setAttribute('aria-checked',String(on))
+  c.card.classList.toggle('selected',on)
+  c.btn.setAttribute('aria-pressed',String(on))
  })
  if(g&&g.state==='ready'&&g.vehicle!==id){
   g=newGame();pickPop=.38
  }
- syncPaint()
+ syncPaint(center)
  if(withFx){
   ensureAudio()
   const c=pickerCards[id]
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-   c.btn.animate([{transform:'translateY(-10px) scale(.92)'},{transform:'translateY(-16px) scale(1.16) rotate(-3deg)',offset:.35},{transform:'translateY(-10px) scale(1.08) rotate(-1.5deg)'}],{duration:340})
+   c.card.animate([{transform:'translateY(-10px) scale(.92)'},{transform:'translateY(-16px) scale(1.16) rotate(-3deg)',offset:.35},{transform:'translateY(-10px) scale(1.08) rotate(-1.5deg)'}],{duration:340})
   }
   burstFx(c.fx,c.v.accent,18)
   if(c.v.lean<0){tone(340,940,.22,.16);setTimeout(()=>tone(620,1280,.18,.14),70)}
@@ -325,41 +342,36 @@ for(const [id,d] of [['#modelPrev',-1],['#modelNext',1]]){
    selectVehicle(ids[(ids.indexOf(selectedVehicle)+ids.length+d)%ids.length],true)
  }
 }
-const paintBar=$('#paint')
-const swatches=Array.from({length:3},(_,i)=>{
- const btn=document.createElement('button')
- btn.type='button'
- btn.onclick=()=>choosePaint(i)
- paintBar.append(btn)
- return btn
-})
-function syncPaint(){
- paintBar.hidden=!inCrash()
- for(const id of Object.keys(ClubPaint)){
-  const {btn,v}=pickerCards[id],skin=inCrash()?paintChoice[id]:0
-  btn.style.setProperty('--vc',skin?paintColor(ClubPaint[id][skin].body):v.accent)
+function syncPaint(center=true){
+ const crash=inCrash()
+ for(const [id,finishes] of Object.entries(ClubPaint)){
+  const {card,paint,v}=pickerCards[id],skin=crash?paintChoice[id]:0
+  const finish=finishes[skin]
+  card.style.setProperty('--vc',skin?paintColor(finish.body):v.accent)
+  paint.hidden=!crash
+  if(!crash)continue
+  paint.dataset.skin=skin
+  paint.style.setProperty('--body',paintColor(finish.body))
+  paint.style.setProperty('--trim',paintColor(finish.trim))
+  paint.title=v.name+' · '+finish.name+' · '+(skin+1)+' / '+finishes.length
+  paint.setAttribute('aria-label',paint.title)
  }
- if(paintBar.hidden)return
- const strip=$('#models'),card=pickerCards[selectedVehicle].btn
- if(strip.scrollWidth>strip.clientWidth)strip.scrollLeft=card.offsetLeft+(card.offsetWidth-strip.clientWidth)/2
- const index=paintChoice[selectedVehicle]
- g.player.skin=index
- swatches.forEach((btn,i)=>{
-  const finish=ClubPaint[selectedVehicle][i]
-  btn.textContent=finish.name
-  btn.style.setProperty('--body',paintColor(finish.body))
-  btn.style.setProperty('--trim',paintColor(finish.trim))
-  btn.setAttribute('aria-pressed',String(index===i))
- })
+ if(!crash)return
+ g.player.skin=paintChoice[selectedVehicle]
+ const strip=$('#models'),{card}=pickerCards[selectedVehicle]
+ if(center&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft=card.offsetLeft+(card.offsetWidth-strip.clientWidth)/2
 }
-function choosePaint(index){
- if(g.state!=='ready'||paused||!inCrash()||index===paintChoice[selectedVehicle])return
- paintChoice[selectedVehicle]=index
- try{localStorage.setItem('clubPaint.'+selectedVehicle,String(index))}catch{}
- syncPaint()
+function cyclePaint(id,step){
+ if(g.state!=='ready'||paused||!inCrash())return
+ const finishes=ClubPaint[id],index=(paintChoice[id]+step+finishes.length)%finishes.length
+ paintChoice[id]=index
+ try{localStorage.setItem('clubPaint.'+id,String(index))}catch{}
+ // Keep the arrows under the finger when cycling through several finishes.
+ if(id!==selectedVehicle)selectVehicle(id,false,false)
+ else syncPaint(false)
  pickPop=.28
- const finish=ClubPaint[selectedVehicle][index]
- burstFx(pickerCards[selectedVehicle].fx,paintColor(finish.body),10)
+ burstFx(pickerCards[id].fx,paintColor(finishes[index].body),10)
+ ensureAudio()
  tone(460+index*110,950,.15,.1)
 }
 function drawPicker(now){
@@ -489,7 +501,7 @@ function pause(){
  else if(g.map==='salon')$('#summary').textContent='↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.'
  else {
    const route=g.track?g.track.tip+'. ':g.map==='times'?'Vise la 7ᵉ Avenue à gauche ou Broadway à droite. ':''
-   $('#summary').innerHTML=route+'Départ automatique · ↑ accélérer · ↓ freiner · ← → changer de voie.<br>Sors de la bande rouge pour esquiver la patrouille.<br>En vol, ↑ plus loin · ↓ plus court · ← → décaler. Relâche pour garder la cible.'+(g.state==='ready'?'<br>1 à 7 véhicule · C peinture · M circuit.':'')
+   $('#summary').innerHTML=route+'Départ automatique · ↑ accélérer · ↓ freiner · ← → changer de voie.<br>Sors de la bande rouge pour esquiver la patrouille.<br>En vol, ↑ plus loin · ↓ plus court · ← → décaler. Relâche pour garder la cible.'+(g.state==='ready'?'<br>1 à 7 véhicule · C ou flèches sur la fiche pour la couleur · M circuit.':'')
  }
  $('#resume').textContent='REPRENDRE'
 }
@@ -520,7 +532,7 @@ onkeydown=e=>{
   if(['ArrowLeft','KeyA','KeyQ'].includes(e.code)){selectVehicle(choices[(choices.indexOf(selectedVehicle)+choices.length-1)%choices.length],true);return}
   if(['ArrowRight','KeyD'].includes(e.code)){selectVehicle(choices[(choices.indexOf(selectedVehicle)+1)%choices.length],true);return}
   if(/^Digit[1-7]$/.test(e.code)){selectVehicle(choices[Number(e.code[5])-1],true);return}
-  if(e.code==='KeyC'&&inCrash()){choosePaint((paintChoice[selectedVehicle]+1)%swatches.length);return}
+  if(e.code==='KeyC'&&inCrash()){cyclePaint(selectedVehicle,1);return}
   if(e.code==='KeyM'){
     const order=inCrash()?circuits:mapOrder.slice(0,6)
     selectMap(order[(order.indexOf(selectedMap)+1)%order.length],true);return
@@ -649,7 +661,7 @@ function hud(){
  const tips=$('#tips')
  $('#rotate').hidden=!g.airborne
  if(ready){
-   tips.innerHTML=touch?'Départ auto · GAZ pour accélérer · FREIN pour ralentir':'<kbd>ESPACE</kbd> Foncer <kbd>← →</kbd> Véhicule <kbd>M</kbd> Carte'
+   tips.innerHTML=touch?'Départ auto · GAZ pour accélérer · FREIN pour ralentir':'<kbd>ESPACE</kbd> Foncer <kbd>← →</kbd> Véhicule <kbd>C</kbd> Couleur <kbd>M</kbd> Carte'
  }else if(s==='drive'){
    if(g.airborne)tips.textContent='← → Décaler · ↑ Plus loin · ↓ Plus court'+(touch?' · Glisse pour pivoter':innerWidth<700?'':' · J L Pivoter · I K Cabrer · U O Tonneau')
    else if(g.player.y<1450)tips.textContent=g.track?.tip||(g.map==='times'?'← 7ᵉ Avenue · Broadway →':'Au saut · ↑ Plus loin · ↓ Plus court')

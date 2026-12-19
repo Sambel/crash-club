@@ -459,15 +459,19 @@ main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
 #clubBack:hover,.toHub:hover{color:#ffdc47}
 @media(max-width:600px){#clubBack{font-size:13px;padding:7px;bottom:4%}}
 #models{display:contents}
-#paint{position:absolute;bottom:calc(100% + 28px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px 5px;background:#181930f5;box-shadow:0 4px #101126,inset 0 1px #fff3;border-radius:10px;white-space:nowrap;letter-spacing:.5px}
-#paint span{font-size:14px;padding:0 7px}
-#paint kbd{font-size:13px;margin-right:3px}
-#paint button{position:relative;font-size:16px;gap:7px;min-width:94px;height:36px;border:2px solid transparent;box-shadow:none;background:#303253;border-radius:6px;transition:background .14s,transform .14s}
-#paint button:before{content:'';width:23px;height:16px;border:2px solid #121632;border-radius:4px;box-shadow:inset 0 2px #fff5;background:linear-gradient(120deg,var(--body) 40%,var(--trim) 40% 60%,var(--body) 60%)}
-#paint button:hover{background:#444775;transform:translateY(-2px)}
-#paint button[aria-pressed=true]{color:#181930;background:#ffdd4b;box-shadow:inset 0 -3px #f6a32e,inset 0 2px #fff599}
-#paint button:focus-visible{outline:2px solid #fff}
-@media(pointer:coarse){#paint kbd{display:none}#paint button{height:42px}}
+.vselect{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:inherit;width:100%;min-width:0;height:auto;padding:0;border:0;background:none;box-shadow:none}
+.vselect:after{content:'';position:absolute;inset:0;border-radius:7px}
+.vselect:hover{filter:none}
+.vselect:active{transform:none}
+.vselect:focus-visible,.vpaint button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.vpaint{position:relative;display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;width:100%;margin:1px 0 -4px;cursor:default}
+.vpaint:before{content:'';grid-area:1/2;height:13px;border:2px solid #11132b;border-radius:4px;box-shadow:inset 0 2px #fff5,0 1px #fff2;background:linear-gradient(115deg,var(--body) 40%,var(--trim) 40% 60%,var(--body) 60%)}
+.vpaint button{height:28px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:#c2c6e4}
+.vpaint button:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(135deg)}
+.vpaint button:last-child:before{transform:rotate(-45deg)}
+.vpaint button:hover,.vpaint button:focus-visible{background:#ffffff16;color:#ffdd4b}
+.vpaint button:active{transform:translateY(1px);background:#11132b}
+@media(pointer:coarse){.vpaint button{height:36px}}
 .mpill canvas{display:none}
 /* Crash garage. Other games keep their compact mode switcher. */
 #modelPrev,#modelNext,#mapInfo,.garage #dial.ready,.garage:has(#picker:not([hidden])) #rank{display:none}
@@ -478,7 +482,6 @@ main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
 .garage .vstage{height:74px;width:100%;min-width:0}
 .garage .vname{font-size:10px}
 .garage .vbadge{font-size:11px;padding:1px 5px}
-.garage #paint{position:static;transform:none;margin:4px 0 2px}
 .garage #mapInfo{display:block;color:var(--mc);background:#12152ff0;border-left:4px solid;padding:4px 15px;letter-spacing:1.4px;font:16px bar;white-space:pre}
 .garage #mapPicker{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;position:static;transform:none;scale:1;width:100%;max-width:100%}
 .garage #mapPicker .mpill{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:4px 2px 6px;font-size:16px;line-height:1;height:74px;background:#1a1b37;overflow:hidden}
@@ -501,7 +504,6 @@ main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
  .garage .vstage{height:59px}
  .garage .vstage canvas{width:92px;height:85px}
  .garage .vname{font-size:8px}
- .garage #paint{margin:0 0 2px}
  .garage #mapPicker .mpill{height:55px;gap:3px;font-size:12px;padding:2px}
  .garage #mapPicker .mpill canvas{height:30px}
  .garage .vbadge{font-size:10px}
@@ -511,9 +513,7 @@ main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
  .garage #mapPicker{grid-template-columns:repeat(8,minmax(0,1fr));gap:7px 4px}
  .garage #mapPicker .mpill{grid-column:span 2}
  .garage #mapPicker .mpill[data-map=docks]{grid-column:2/span 2}
- .garage #paint span{display:none}
- .garage #paint button{min-width:0;width:min(28vw,98px);padding:0 3px;gap:4px;font-size:15px}
- .garage #models .vcard{width:clamp(92px,27vw,112px)}
+ .garage #models .vcard{width:clamp(100px,27vw,112px)}
  .garage #models .vbadge{font-size:9px;letter-spacing:0;padding:1px 3px}
  .garage #models .vcard canvas{width:82px;height:77px}
 }
@@ -532,7 +532,7 @@ main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
  .garage #mapPicker{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
  .garage #mapPicker .mpill,.garage #mapPicker .mpill[data-map=docks]{grid-column:auto;height:32px;font-size:11px}
  .garage #mapPicker .mpill canvas,.garage #models .vbadge{display:none}
- .garage #paint button{height:32px}
+ .garage .vpaint button{height:30px}
  .garage #models{padding:14px 6px 8px}
  .garage #models .vstage{height:42px}
  .garage #models .vcard canvas{width:72px;height:67px}
@@ -559,9 +559,8 @@ main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
 <div id="rbWarn" hidden><div class="rbBox"><div class="rbTri">⚠</div><div class="rbMeta"><span class="rbTitle">BARRAGE</span><span class="rbDist">120 M</span></div><svg class="rbArrow" viewBox="0 0 28 28"><polygon points="2,9 15,9 15,2 27,14 15,26 15,19 2,19" fill="#ffdf38" stroke="#14162c" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
 <div id="picker">
 <button id="modelPrev" aria-label="Véhicule précédent">‹</button>
-<div id="models" role="radiogroup" aria-label="Choix du véhicule"></div>
+<div id="models" role="group" aria-label="Choix du véhicule"></div>
 <button id="modelNext" aria-label="Véhicule suivant">›</button>
-<div id="paint" role="group" aria-label="Peinture du véhicule" hidden><span><kbd>C</kbd> PEINTURE</span></div>
 <div id="mapInfo" aria-live="polite"></div>
 </div>
 <div id="actions"><button id="go" class="primary"><span id="label">FONCER</span><svg viewBox="0 0 20 16"><path d="M0 0h6l6 8-6 8H0l6-8zm9 0h5l6 8-6 8H9l6-8z"/></svg></button><div id="tips"></div></div>

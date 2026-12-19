@@ -103,18 +103,30 @@ async function run() {
           assert.equal(await page.getAttribute('#mapPicker .selected','data-map'),'mars')
         }
         if (route === 'highway') {
-          for (const type of ['sport','moto','bus','rally','rod','cross','chop']) {
-            await page.click('#models [data-vehicle="' + type + '"]')
-            assert.equal(await page.locator('#paint button').count(), 3)
-            await page.locator('#paint button').nth(1).click()
+          assert.equal(await page.locator('#paint').count(), 0)
+          const cards = page.locator('#models .vcard:visible')
+          assert.equal(await cards.count(), 7)
+          for (const card of await cards.all()) {
+            const paint = card.locator('.vpaint')
+            const arrows = paint.locator('button')
+            assert.equal(await arrows.count(), 2)
+            await arrows.first().click()
+            assert.equal(await card.locator('.vselect').getAttribute('aria-pressed'), 'true')
+            assert.equal(await paint.getAttribute('data-skin'), '2')
+            await arrows.last().click()
+            assert.equal(await paint.getAttribute('data-skin'), '0')
             await page.keyboard.press('KeyC')
-            assert.equal(await page.locator('#paint button').nth(2).getAttribute('aria-pressed'), 'true')
+            assert.equal(await paint.getAttribute('data-skin'), '1')
           }
           await page.reload()
-          assert.equal(await page.locator('#paint button').nth(2).getAttribute('aria-pressed'), 'true')
+          await page.waitForSelector('#models .vpaint:visible')
+          assert.equal(await page.locator('.vpaint[data-skin="1"]:visible').count(), 7)
+        }
+        if (route === 'heat' || route === 'salon') {
+          assert.equal(await page.locator('.vpaint:visible').count(), 0)
         }
         await page.click('#go')
-        await page.waitForSelector('#paint', { state: 'hidden' })
+        await page.waitForSelector('#picker', { state: 'hidden' })
         if (route === 'heat') {
           await page.click('.siteBtn:nth-child(3)')
           await page.click('#armCards button:first-child')
