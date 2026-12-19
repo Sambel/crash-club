@@ -7,27 +7,53 @@ function createFlight(c,project,theta){
  const ease=(a,b,f)=>a+(b-a)*(1-Math.exp(-f))
  const white='#fffde4',foam='#b8ffff',deep='#145887'
  const sky=[],spray=[]
- let cells=[],cx,cz,drops=0,wind=0,flock
+ let cells=[],cx,cz,drops=0,wind=0,flock,worldSeed,harbour
+ // Independent streams keep an island identical whichever way we approach it.
+ function stream(i,j){
+  let n=worldSeed^Math.imul(i,2311571)^Math.imul(j,4372289)
+  n=Math.imul(n^(n>>>16),0x7feb352d)
+  n=Math.imul(n^(n>>>15),0x846ca68b)
+  n^=n>>>16
+  return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+ }
+ function anchorage(){
+  const rand=stream(0,0),side=rand()<.5?1:-1,first=floor(rand()*3)
+  const port=[]
+  function island(x,z,size,type){
+   port.push({x:x*side,z,size,id:type+3*floor(rand()*4),kind:'land'})
+  }
+  // Two headlands frame a clear water runway with a buoy in reach.
+  island(-210-rand()*29,53+rand()*65,1.04+rand()*.16,first)
+  island(213+rand()*49,78+rand()*96,.92+rand()*.38,(first+1)%3)
+  island(-157-rand()*88,373+rand()*72,.65+rand()*.35,(first+2)%3)
+  island(190+rand()*136,505+rand()*160,1+rand()*.47,floor(rand()*3))
+  if(rand()<.74)island(-320+rand()*132,715+rand()*55,.8+rand()*.55,floor(rand()*3))
+  for(const d of [-1,1])if(rand()<.86)island(d*(170+rand()*120),-225-rand()*80,.72+rand()*.58,floor(rand()*3))
+  for(const [x,z,kind] of [[45,775,'whale'],[75,308,'boat'],[-63,180,'ray']]){
+   port.push({x:(x+rand()*54-27)*side,z:z+rand()*64-32,id:0,size:.8+rand()*.48,kind})
+  }
+  return port
+ }
  function region(p){
   let x=floor(p.x/460),z=floor(p.z/460)
   if(x===cx&&z===cz)return
   cx=x;cz=z
   cells=[]
   for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++){
-   let seed=(Math.imul(i,2311571)^Math.imul(j,4372289)^45116)>>>0
-   function rand(){return (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296}
-   const x=(i+.18+.64*rand())*460,z=(j+.17+.66*rand())*460
-   const size=.75+rand()*.84,id=floor(rand()*12),k=rand()
    if((i===0||i===-1)&&j>=-1&&j<=1)continue
-   cells.push({x,z,size,id,kind:k<.62?'land':k<.75?'boat':k<.83?'ray':k<.92?'whale':'shoal'})
-   if(k<.34)cells.push({x:x-92*size,z:z+122*size,size:size*.53,id:(id+7)%12,kind:'land'})
-  }
-  if(abs(cx)<4&&abs(cz)<5){
-   for(const [x,z,id,size] of [[-226,80,1,1.14],[236,120,5,1.22],[-169,390,0,.81],[273,570,11,1.36],[-340,680,8,1.51],[-230,-268,3,.8],[220,-245,2,1.25]]){
-    cells.push({x,z,id,size,kind:'land'})
+   const rand=stream(i,j)
+   const x=(i+.28+.44*rand())*460,z=(j+.28+.44*rand())*460
+   // Long chains of volcanic islands taper into open water and coral banks.
+   const ridge=.5+.25*sin(i*.91+j*.53+worldSeed%373)+.25*cos(j*1.17-i*.43+worldSeed%103)
+   const size=.68+.45*ridge+rand()*.42,id=floor(rand()*12)
+   const kind=rand()<.26+.65*ridge?'land':['boat','ray','whale','shoal'][floor(rand()*4)]
+   cells.push({x,z,size,id,kind})
+   if(kind==='land'&&rand()<.46){
+    const a=rand()*PI*2,r=132*size+38
+    cells.push({x:x+cos(a)*r,z:z+sin(a)*r,size:size*.47,id:(id+7)%12,kind:rand()<.6?'land':'shoal'})
    }
-   cells.push({x:64,z:777,id:0,size:1.04,kind:'whale'},{x:92,z:295,id:0,size:1,kind:'boat'},{x:-72,z:175,size:1,id:0,kind:'ray'})
   }
+  if(abs(cx)<4&&abs(cz)<5)cells.push(...harbour)
   cells.sort((a,b)=>(a.x-b.x)*sin(theta)-(a.z-b.z)*cos(theta))
  }
  // Distance to the navigable edge of a reef, allowing for the wing tips.
@@ -89,8 +115,10 @@ function createFlight(c,project,theta){
   }
   p.moorTime=mooring?p.moorTime+dt:0
  }
- function start(p){
-  Object.assign(p,{mode:'air',propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0})
+ function start(p,seed){
+  worldSeed=seed;cx=cz=undefined
+  harbour=anchorage()
+  Object.assign(p,{mode:'air',space:0,morph:0,propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0})
   sky.length=spray.length=0;drops=wind=0;flock=null
   region(p);nearest(p)
  }
@@ -109,7 +137,7 @@ function createFlight(c,project,theta){
   p.zoom=ease(p.zoom,afloat?1.24:max(.62,1.08-(p.speed-65)*.00145-(p.y-16)*.00089),dt*2.1)
   wind+=dt*p.speed
   drops=max(-.01,drops-dt)
-  if(drops<=0&&p.speed>3){
+  if(drops<=0&&p.speed>3&&p.y<800){
    drops+=.035
    const roll=p.bank+(p.spin?p.roll*2*PI*(1-p.spin/.58):0)
    const tip=43*cos(roll),x=p.x,z=p.z,y=p.y
@@ -134,8 +162,8 @@ function createFlight(c,project,theta){
   const speed=p.speed/86
   p.dx=ease(p.dx,landing?u.x*.48:u.x,dt*7.7)
   p.dy=ease(p.dy,landing?-1:launch?.5:u.y,dt*6.8)
-  p.turn=ease(p.turn,p.dx*1.76/(.72+.28*speed),dt*8)
-  p.bank=ease(p.bank,p.dx*(launch?.28:1.02)+.027*sin(t*2.7),dt*9.5)
+  p.turn=ease(p.turn,p.dx*(1.76-.55*p.space)/(.72+.28*speed),dt*8)
+  p.bank=ease(p.bank,p.dx*(launch?.28:1.02-.26*p.space)+.027*sin(t*2.7),dt*9.5)
   p.yaw+=p.turn*dt
   p.drift=ease(p.drift,p.yaw,dt*(u.turbo?4.6:6.7))
   const sn=sin(p.drift),cs=cos(p.drift)
@@ -151,8 +179,8 @@ function createFlight(c,project,theta){
    p.runway+=dt
    p.alt=12.5+min(1,p.runway**2)*42
    if(p.runway>=1){p.mode='air';p.alt=55}
-  }else if(landing)p.alt=max(12.5,min(p.y,p.alt)-dt*(p.y>95?132:51))
-  else p.alt=clamp(p.alt+dt*p.dy*(76+speed*18),16,512)
+  }else if(landing)p.alt=max(12.5,min(p.y,p.alt)-dt*(p.y>95?132+44*p.space:51))
+  else p.alt=clamp(p.alt+dt*p.dy*(76+speed*18+24*p.space),16,1212)
   // Follow the canopy. An approach over land continues until both floats clear the reef.
   let floorY=landing||launch?12.5:16,aheadY=floorY
   for(const a of cells)if(a.kind==='land'){
@@ -168,6 +196,11 @@ function createFlight(c,project,theta){
   }
   const altitude=max(p.alt,aheadY,floorY),before=p.y
   p.y=max(floorY,ease(p.y,altitude,dt*(altitude>p.y?5:3.6)))
+  // Altitude drives both directions of the transition. Reversing mid-fold
+  // keeps the camera, wings and sound in step, even during auto-descent.
+  const orbit=clamp((p.y-520)/660,0,1),fold=clamp((p.y-600)/320,0,1)
+  p.space=orbit*orbit*(3-2*orbit)
+  p.morph=fold*fold*(3-2*fold)
   const pitch=clamp((p.y-before)/dt/87,-1,1)
   p.pitch=ease(p.pitch,pitch*.47+.019*sin(t*3.1),dt*7)
   p.skim=clamp((43-p.y)/27,0,1)
@@ -327,7 +360,7 @@ function createFlight(c,project,theta){
     }
    }
    if(a.kind==='ray'||a.kind==='boat'||a.kind==='whale'){
-    c.save();c.translate(x+sin(t*.13)*54*k,y+cos(t*.13)*26*k);c.scale(k,k)
+    c.save();c.translate(x+sin(t*.13)*54*k,y+cos(t*.13)*26*k);c.scale(k*a.size,k*a.size)
     if(a.kind==='boat')boat(t)
     else if(a.kind==='whale')whale(t)
     else ray(t)
@@ -371,7 +404,8 @@ function createFlight(c,project,theta){
   vapour(p,t,k)
  }
  function glow(p,t,w,h){
-  const light=dusk(t)
+  const fade=max(0,1-p.space/.4),light=dusk(t)*fade
+  c.globalAlpha=fade
   // Light through scattered clouds, warm glaze towards dusk.
   const g=c.createLinearGradient(0,h,w,0)
   g.addColorStop(0,'#1d237b3b');g.addColorStop(.42,'#4e4fff00')
@@ -383,9 +417,10 @@ function createFlight(c,project,theta){
    sun.addColorStop(0,'#40177382');sun.addColorStop(.5,'#ff567b49');sun.addColorStop(1,'#ffba3888')
    box(c,0,0,w,h,sun);c.globalAlpha=1
   }
+  c.globalAlpha=1
   if(p.speed>95){
    const a=p.drift+theta
-   c.globalAlpha=clamp((p.speed-95)/130,0,.62)
+   c.globalAlpha=fade*clamp((p.speed-95)/130,0,.62)
    for(let i=0;i<23;i++){
     const x=(i*313.5-wind*sin(a)+40000*w)%w,y=(i*71.8+wind*cos(a)*.59+40000*h)%h
     if(abs(x-w*.5)>w*.36||abs(y-h*.5)>h*.36)line(c,x,y,x+sin(a)*36,y-cos(a)*21,white)
@@ -393,7 +428,7 @@ function createFlight(c,project,theta){
    c.globalAlpha=1
   }
  }
- return {start,update,action,world,glow,above:clouds.above}
+ return {start,update,action,world,glow,above:clouds.above,get cells(){return cells}}
 }
 
 // Wind and spray share a noise source, with separate envelopes. A soft
@@ -453,7 +488,7 @@ function createAmbience(ac,master,noise){
   o.connect(v).connect(master);o.start(at);o.stop(at+duration)
  }
  const chords=[[38,57,61,64,69,76],[45,56,59,61,68,73],[42,57,61,64,69,71],[40,56,59,62,66,71],[35,54,57,62,66,73],[38,54,57,61,69,76],[45,56,61,64,71,73],[40,57,59,64,68,71]]
- let beat=0,next=ac.currentTime+.05,nextMix=0,nextGull=3,previous,above=false
+ let beat=0,next=ac.currentTime+.05,nextMix=0,nextGull=3,previous,above=false,inOrbit=false
  function update(p,t,enabled){
   const now=ac.currentTime
   if(p.mode==='water'&&previous==='landing')splash(now)
@@ -465,8 +500,9 @@ function createAmbience(ac,master,noise){
   const swell=(.5+.5*Math.sin(t*1.22+.52*Math.sin(t*.61)))**2
   const coast=shore?1:floating?.68:0
   const skim=shore?0:p.skim
-  air.setTargetAtTime(coast?.018:.045+.14*(p.speed/165)**2+.07*Math.abs(p.dx),now,.12)
-  breeze.setTargetAtTime(.15*high*(.82+.18*Math.sin(t*.91))+.07*coast,now,.45)
+  const atmosphere=1-p.morph
+  air.setTargetAtTime(atmosphere*(coast?.018:.045+.14*(p.speed/165)**2+.07*Math.abs(p.dx)),now,.12)
+  breeze.setTargetAtTime(.15*high*atmosphere*(.82+.18*Math.sin(t*.91))+.07*coast,now,.45)
   surf.setTargetAtTime(.085*skim*p.speed/105*(1+.18*Math.sin(t*7))+.043*coast*swell,now,.13)
   wash.setTargetAtTime(coast?coast*(.053+.114*swell):.06*skim,now,.22)
   mix.gain.setTargetAtTime(enabled?1-coast*.24:0,now,.07)
@@ -483,12 +519,21 @@ function createAmbience(ac,master,noise){
    const chord=chords[Math.floor(Math.max(0,beat-1)/12)%8]
    if(enabled)for(let j=0;j<3;j++)chime(chord[3+j]+12,now+pulse*.5*j,.038,3.8,false)
   }
+  if(p.y<700)inOrbit=false
+  if(!inOrbit&&p.y>920){
+   inOrbit=true
+   const chord=chords[Math.floor(beat/12)%8]
+   if(enabled)for(let j=0;j<4;j++)chime(chord[2+j]+12,now+pulse*j,.032,5,true)
+  }
   if(next<now)next=now+.01
   while(next<now+.12){
    const chord=chords[Math.floor(beat/12)%8],i=beat%12
    if(enabled&&!i)for(let j=0;j<4;j++)chime(chord[j],next+.038*j,j?.068:.14,7,true)
    const melody=[4,-1,2,3,-1,5,-1,-1,4,3,-1,-1][i]
-   if(enabled&&melody>=0&&(!shore||i!==5))chime(chord[melody]+(beat%96>47&&i===5?12:0),next,.083,2.64,false)
+   if(enabled&&melody>=0&&(!shore||i!==5)){
+    chime(chord[melody]+(beat%96>47&&i===5?12:0),next,.083-.038*p.morph,2.64+2*p.morph,p.morph>.5)
+   }
+   if(enabled&&p.morph>.1&&i===6)chime(chord[0]+12,next,.069*p.morph,6,true)
    next+=pulse;beat++
   }
  }

@@ -34,11 +34,11 @@ Use **Press Start 2P** for a prominent number or a short command. **Barlow Conde
 
 [See the pileup](images/crash-autoroute.jpg) · [Play the highway map](https://sambel.github.io/crash-club/#highway)
 
-The shot to get right is the moment the car leaves the bridge. Show the traffic jam and the gas station early enough for the player to choose where to land.
+The shot to get right is the moment the car leaves the bridge. Show both streams of traffic early enough for the player to aim for a moving gap or a heavy truck. In New York, keep the fork around the red steps visible during the jump.
 
 1. **Approach.** Pull the camera back as speed builds. Chevrons mark the line and warnings give the player time to correct it.
 2. **Impact.** Slow time as the first car spins off the ground. Trigger the impact sound and camera jolt from the same collision.
-3. **Chain reaction.** The blast reaches nearby cars. Metal buckles and more vehicles collide. Widen the shot as the wreckage spreads.
+3. **Chain reaction.** The blast reaches nearby cars. Metal buckles and more vehicles collide. Reserve fireballs for severe hits. Widen the shot as the wreckage spreads.
 4. **Payoff.** Show each payout where the damage happened. Give a rank increase its own comic-book burst. Players should be able to tell which part of the stunt earned the most.
 
 **Playtest.** Repeat the approach and change the timing of the detonation. Mute the audio and ignore the score. Can you see how the cars' trajectories changed?
@@ -63,7 +63,7 @@ Read [crew.js](../crew.js) for passengers, [heat.js](../heat.js) for reactions, 
 
 Focus on a low turn over the lagoon. The wing dips, the nose turns, and momentum carries the plane through the bend. The camera looks ahead while keeping part of the wake in view. Once the plane straightens, the foam still shows the curve.
 
-As the plane climbs, spray falls away, the shadow recedes, and clouds pass under the wings. Wind takes over from the sound of the water. Birds, sailboats, and rays give players reasons to change course. Free Flight leaves room for discovery. Mission brings back targets, rings, and scoring.
+As the plane climbs, spray falls away, the shadow recedes, and clouds pass under the wings. Wind takes over from the sound of the water. Birds, sailboats, and rays give players reasons to change course. The chart gradually reveals each new archipelago. As the wings fold above the clouds, the engine fades away and the archipelago gives way to a sunlit planet. Mission brings back targets, rings, and scoring.
 
 **Playtest.** Fly for twenty seconds without an objective. Dive, carve an S, release the boost, and climb. Listen to a replay with your eyes closed. Can you hear when the plane gets close to the water?
 

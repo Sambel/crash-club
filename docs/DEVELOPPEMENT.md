@@ -32,6 +32,7 @@ Open `index.html` in a browser and launch a game. After each edit, rerun the bui
 | Area | Starting point |
 | --- | --- |
 | Free Flight | [glide.js](../glide.js) handles archipelago generation, speed, banking, terrain clearance, water landings, wakes, and ambience. [lagoon.js](../lagoon.js) generates water tiles and islands. [cumulus.js](../cumulus.js) draws the cloud layers. [shore.js](../shore.js) handles the walking camera, island scenery and shells. [sky.js](../sky.js) connects flight, taxiing, docking and walking with the same input devices. |
+| Flight chart and orbit | [atlas.js](../atlas.js) stores discovered terrain in sparse tiles. [orbit.js](../orbit.js) draws a stylized globe from the same seed. [aircraft.js](../aircraft.js) builds the folding wings and [rocket.js](../rocket.js) draws the engine plume. Altitude controls both transitions in [glide.js](../glide.js). |
 | Flight mission | In [sky.js](../sky.js), look for `fresh` for placement, `controls` for input, `step` for the 90 Hz simulation, `target` for aiming, and `camera` for framing. [sky.html](../sky.html) contains the interface. |
 | Football | [foot.js](../foot.js) handles AI, ball physics, and player actions. Test the defensive controls too. [foot.html](../foot.html) contains the interface and touch buttons. |
 | Vehicles | [cars.js](../cars.js) builds the sprites. [physics.js](../physics.js) defines vehicles, driving physics, and collisions. Driving parameters also affect Salon GP. |
@@ -63,7 +64,8 @@ On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe`. After li
 ## Tests
 
 - `python3 tests/check.py` rebuilds in a temporary directory, compares the result with index.html, and checks templates, Content Security Policy hashes, and offline outputs. It also checks that the player can reach the keycard and exit on each Robo Raid floor.
-- Run `node tests/flight.cjs` to check altitude, landing clearances, docking and takeoff without a browser.
+- Run `node tests/flight.cjs` to check seeded terrain, orbital ascent and return, landing clearances, docking and takeoff without a browser.
+- Run `node tests/highway.cjs` and `node tests/times.cjs` to check traffic movement, landing predictions, ignition and the Broadway fork.
 - For navigation tests, install **Node.js 20+** and **Google Chrome**, then run `npm ci --ignore-scripts` and `npm test`. The test opens the local file, runs all seven games, visits all four Crash Club maps, returns to the menu, and checks for console errors and unexpected HTTP requests. [tests/raid.cjs](../tests/raid.cjs) then uses test floors to check robot destruction, cover, barrels, heat and overheating, level progression, high scores, defeat, simulated gamepad input, and multitouch controls.
 - Check game feel manually on desktop and touch devices. Test audio after the first gesture, pause and resume, portrait and landscape controls, and the return to the arcade. A physical controller needs a separate playtest.
 

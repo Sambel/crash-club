@@ -11,11 +11,15 @@ function setupPursuit(g){
   for(let i=0;i<10;i++)g.pickups.push({x:[24,-70,70,-24,24,110,-70][i%7],y:10022-i*715,z:13,n:g.map==='miami'?i%2===0:i%3===0})
   g.boost=0
   g.people=[]
-  if(g.map==='highway'){
-    // Gas station attendants & motorists near the pumps & convenience store!
-    for(let i=0;i<22;i++)g.people.push({x:-280+i*22,y:i%2?-255:-186,axis:'x',i})
-  }else for(let side of [-1,1]){
-    for(let i=0;i<142;i++)g.people.push({x:side*(156+i%3*11),y:184+i*88,axis:'y',i})
+  if(g.map==='highway')return
+  for(let side of [-1,1]){
+    for(let i=0;i<142;i++)g.people.push({x:side*(156+i%3*11),y:(g.map==='times'?282:184)+i*88,axis:'y',i})
+    if(g.map==='times'){
+      // West pavement and café tables on the pedestrian island.
+      for(let i=0;i<(side<0?12:6);i++)g.people.push({x:side<0?-178+i%3*9:61+i%2*28,
+        y:side<0?115-49*i:97-i*28,axis:'y',i})
+      continue
+    }
     for(let i=0;i<12;i++){
       g.people.push({x:side*(179+56*i),y:i%2?174:-163,axis:'x',i})
       g.people.push({x:side*(155+i%3*10),y:-179-57*i,axis:'y',i})

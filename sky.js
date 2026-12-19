@@ -79,7 +79,13 @@ function fresh(){
 function begin(free=freeFlight){
  freeFlight=free
  fresh()
- if(free){glide.start(p);lastMode='';fade=0;announceAt=-10}
+ if(free){
+  const world=Math.floor(Math.random()*4294967296)
+  glide.start(p,world);atlas.reset(world);orbit.reset(world)
+  lastMode='';fade=0;announceAt=-10
+  const names=['des Alizés','du Soleil pâle','des Perles','des Brumes','du Couchant','de Jade','des Lucioles','des Hirondelles']
+  announce('Archipel '+names[world%names.length],'VOL LIBRE')
+ }
  $('#flight').classList.toggle('explore',free)
  $('#music').hidden=!free
  initSound();state='live';cursor.active=false
@@ -106,7 +112,7 @@ function pause(){
  }else if(state==='live'){
   state='paused';keys.clear();stick.x=stick.y=0;cursor.active=false
   $('#report h2').textContent='PAUSE'
-  $('#report p').textContent=freeFlight?(p.mode==='shore'?'Explore la plage et écoute les coquillages. Reviens au ponton pour embarquer avec E, Y ou le bouton à l’écran.':'Monte dans les nuages avec ↑. E ou Y pour amerrir puis accoster près d’une île. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'):'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
+  $('#report p').textContent=freeFlight?(p.mode==='shore'?'Explore la plage et écoute les coquillages. Reviens au ponton pour embarquer avec E, Y ou le bouton à l’écran.':'Explore les îles pour dévoiler la carte. Maintiens ↑ au-delà des nuages pour rejoindre l’orbite. ↓ pour descendre, E ou Y pour amerrir puis accoster. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'):'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
   $('#again').textContent='REPRENDRE';$('#report').hidden=false
   ac?.suspend()
  }
@@ -287,7 +293,7 @@ function step(dt,u){
   if(ac&&sound){
    rotor.frequency.setTargetAtTime(34+p.speed*.31+1.5*sin(time*26),ac.currentTime,.046)
    hum.frequency.setTargetAtTime(95+p.speed*1.14,ac.currentTime,.082)
-   motor.gain.setTargetAtTime(p.mode==='shore'?0:p.mode==='water'?.054:p.y>285?.105:.16,ac.currentTime,.22)
+   motor.gain.setTargetAtTime(p.mode==='shore'?0:p.mode==='water'?.054:p.y>285?.105*(1-p.morph):.16,ac.currentTime,.22)
    ambient?.update(p,time,musicOn)
   }
   $('#roll').style.opacity=p.cd>0?.48:1
@@ -406,6 +412,8 @@ const project=(x,y,z)=>[ox+(x*C+z*S)*scale,oy+((x*S-z*C)*.59-y*.82)*scale]
 const at=o=>project(o.x,o.y,o.z)
 const glide=createFlight(c,project,theta)
 const shore=createShore(c,note)
+const chart=$('#atlas'),atlas=createAtlas(chart,theta)
+const orbit=createOrbit(c),rocket=createRocket(c)
 // The same action follows the pilot from the clouds to the jetty and back.
 let oldVisit=false,lastMode='',announceAt=-10,fade=0
 const visit=$('#visit')
@@ -446,6 +454,7 @@ function updateTrip(u,dt){
   if(!fade)shore.update(u,dt,time)
  }else if(p.mode!=='docked'){
   glide.update(p,u,dt,time)
+  atlas.update(p,glide.cells,dt)
   if(p.mode==='docked'){
    fade=1;announceAt=-10
   }else if(p.mode==='water'&&prev==='landing'){
@@ -454,7 +463,11 @@ function updateTrip(u,dt){
    note(1400,320,.82,.22,'noise')
    announceAt=-10
   }else if(p.mode==='air'&&p.y>378&&!p.high){
-   p.high=true;announce('Au-dessus des nuages','PLEIN CIEL')
+   p.high=true;announce('Au-dessus des nuages','↑  CONTINUE VERS LES ÉTOILES')
+  }else if(p.mode==='air'&&p.y>1152&&!p.inOrbit){
+   p.inOrbit=true;announce('En apesanteur','ORBITE')
+  }else if(p.inOrbit&&p.y<725){
+   p.inOrbit=false;announce('Retour vers le lagon','ATMOSPHÈRE')
   }
   if(p.y<220)p.high=false
  }
@@ -468,13 +481,21 @@ function updateTrip(u,dt){
 function travelHud(){
  const walk=p.mode==='shore',water=p.mode==='water',air=p.mode==='air'
  const docking=p.mode==='mooring'||p.mode==='docked'
- const band=p.y>=378?'Plein ciel':p.y>200?'Dans les nuages':p.y>45?'Les alizés':'Au ras des vagues'
+ const band=p.y>=1152?'En orbite':p.y>=960?'Haute atmosphère':p.y>=710?'Stratosphère':p.y>=378?'Plein ciel':p.y>200?'Dans les nuages':p.y>45?'Les alizés':'Au ras des vagues'
  const title=walk?shore.name:water?'Sur le lagon':p.mode==='landing'?'Approche':p.mode==='takeoff'?'Décollage':docking?'Vers le ponton':band
- const detail=walk?shore.hint:water?(p.nearIsland?'ÎLE EN VUE':'↑ NAVIGUER'):docking?'ESCALE':Math.max(0,round(p.y-12))+' M'
- const label=air?'AMERRIR':p.mode==='landing'?'ANNULER':water?p.nearIsland?'ACCOSTER':'DÉCOLLER':'EMBARQUER'
+ // The upper atmosphere uses compressed distances, leaving low flight 1:1.
+ const metres=max(0,p.y-12)+118800*(max(0,p.y-512)/700)**2
+ const altitude=metres<1000?round(metres)+' M':(metres/1000).toFixed(1).replace('.',',')+' KM'
+ const detail=walk?shore.hint:water?(p.nearIsland?'ÎLE EN VUE':'↑ NAVIGUER'):docking?'ESCALE':altitude
+ const label=air?(p.y>605?'REDESCENDRE':'AMERRIR'):p.mode==='landing'?'ANNULER':water?p.nearIsland?'ACCOSTER':'DÉCOLLER':'EMBARQUER'
  const text=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v}
  text('#region',title);text('#height',detail)
- $('#logbook b').style.height=(walk||water?100:Math.max(8,round(p.y/512*100)))+'%'
+ $('#logbook b').style.height=(walk||water?100:Math.max(8,round(p.y/1212*100)))+'%'
+ chart.hidden=walk||p.y>=620
+ if(!chart.hidden){
+  chart.style.opacity=String(clip((620-p.y)/175,0,1)*.92)
+  atlas.draw(p,time)
+ }
  visit.hidden=fade>0||docking||p.mode==='takeoff'||walk&&!shore.near
  visit.classList.toggle('ready',walk||water&&!!p.nearIsland)
  text('#visit span',label);text('#visit kbd',gamepadUsed?'Y':'E')
@@ -488,10 +509,10 @@ function travelHud(){
 function camera(){
  if(freeFlight){
   scale=min(h/375,w/448)*p.zoom*(portrait?1+.24*clip((p.y-150)/270,0,1):1)
-  const lead=portrait?.52:1
+  const lead=(portrait?.52:1)*(1-.46*p.space)
   const ax=p.x+lead*p.lookX,az=p.z+lead*p.lookZ
   ox=w*.5-(ax*C+az*S)*scale
-  oy=h*.51-((ax*S-az*C)*.59-p.y*(.49+.29*clip((p.y-95)/245,0,1)))*scale
+  oy=h*.51-((ax*S-az*C)*.59-p.y*(.49+.29*clip((p.y-95)/245,0,1)+.04*p.space))*scale
   return
  }
  const free=phase!==0
@@ -795,7 +816,8 @@ function sail(){
  if(p.mode==='shore'){
   shore.draw(w,h,time);glide.glow(p,time,w,h);travelHud();return
  }
- glide.world(p,time,scale,w,h,ox,oy)
+ if(p.space<.4)glide.world(p,time,scale,w,h,ox,oy)
+ orbit.draw(p,time,w,h,p.space)
  const yaw=theta+p.yaw,roll=p.bank+(p.spin?p.roll*TAU*(1-p.spin/.58):0)
  if(p.y<25){
   const [u,v]=project(p.x,0,p.z)
@@ -808,19 +830,21 @@ function sail(){
   }
   c.restore()
  }
- const size=93*scale
+ const size=93*scale*(1+.43*p.morph)
  shadow(p,size,3,yaw,roll)
  const [x,y]=at(p)
- const u=x+sin(yaw)*size*.32*cos(p.pitch)
- const v=y-size*.32*(cos(yaw)*.59*cos(p.pitch)+.81*sin(p.pitch))
- c.save();c.translate(u,v);c.rotate(yaw*.62)
- oval(c,0,0,size*.14,size*.13,'#fff9e355')
- const angle=p.propeller
- line(c,cos(angle)*size*.14,sin(angle)*size*.13,-cos(angle)*size*.14,-sin(angle)*size*.13,white,1)
- c.restore()
- Aircraft.draw(c,3,x,y,size,yaw,p.pitch,roll)
- glide.above(p,time,scale,w,h,ox,oy)
- glide.glow(p,time,w,h)
+ if(p.morph<.2){
+  const u=x+sin(yaw)*size*.32*cos(p.pitch)
+  const v=y-size*.32*(cos(yaw)*.59*cos(p.pitch)+.81*sin(p.pitch))
+  c.save();c.translate(u,v);c.rotate(yaw*.62);c.globalAlpha=1-5*p.morph
+  oval(c,0,0,size*.14,size*.13,'#fff9e355')
+  const angle=p.propeller
+  line(c,cos(angle)*size*.14,sin(angle)*size*.13,-cos(angle)*size*.14,-sin(angle)*size*.13,white,1)
+  c.restore()
+ }
+ rocket(x,y,size,yaw,p.pitch,roll,time,p.morph,p.boosting)
+ if(p.y<450)glide.above(p,time,scale,w,h,ox,oy)
+ if(p.space<.4)glide.glow(p,time,w,h)
  travelHud()
 }
 function render(){

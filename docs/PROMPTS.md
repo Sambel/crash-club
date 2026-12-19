@@ -62,10 +62,11 @@ Test that moment with a mouse or keyboard and on a touchscreen.
 
 ```text
 Give me a Hollywood stunt with miniature cars. I come up onto a bridge
-and see a traffic jam below, with a gas station right beside it.
+and see two streams of traffic below, with gaps between the cars.
 Let me pick my landing spot. On impact, slow things down enough to see
 the first car start to roll. The blast should throw nearby cars into
-the air based on how heavy they are and how close they are.
+the air based on how heavy they are and how close they are. Let some
+drivers brake in time and reserve explosions for the hardest hits.
 Pull the camera back as the chain reaction spreads. Let the score
 climb in waves, all the way to a comic-book SSS rank. I want to know
 exactly what I did to set off the mayhem.
@@ -128,7 +129,10 @@ Start me just above the water between two islands. When I turn, one wing
 should dip before the flight path changes. I still want to see the S
 I just carved in the foam. As I climb, let the spray fall away and the
 wind grow louder. Give me a reason to change course in the distance,
-like a sail catching the sun. Try flying without a score or a timer.
+like a sail catching the sun. Give me a new archipelago each flight.
+Let the fog lift on my chart as I travel. If I keep climbing past the
+clouds, fold the wings into a rocket and let me see the whole planet.
+Try flying without a score or a timer.
 ```
 
 ## Salon GP and Pocket GP — keep up with the pack

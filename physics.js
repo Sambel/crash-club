@@ -12,7 +12,7 @@
       steerRate:6, steerBack:9, headingBase:0.38, headingSlide:0.45, latFactor:0.36, latSlide:0.10,
       driftThresh:0.48, riskSpeed:720, riskMult:1.0, lean:0, wheelie:0,
       jumpVz:270, airCap:955, airSteer:545, airReach:350, airSpin:1.0,
-      blastRadius:252, blastPower:1.0, shockRadius:278, propRadius:266, selfVz:395,
+      blastRadius:164, blastPower:1.0, shockRadius:179, propRadius:158, selfVz:395,
       patrolSlow:0.93, patrolPush:64, patrolBounce:112, pinRate:1.0,
       shotSlow:0.74, hitWidth:14, dodgeBonus:25000,
       rpmScale:1.0, gearStep:175, filterBase:270
@@ -24,7 +24,7 @@
       steerRate:11.5, steerBack:14, headingBase:0.48, headingSlide:0.34, latFactor:0.48, latSlide:0.07,
       driftThresh:0.62, riskSpeed:880, riskMult:1.15, lean:-0.52, wheelie:0.24,
       jumpVz:375, airCap:1120, airSteer:740, airReach:440, airSpin:1.55,
-      blastRadius:278, blastPower:1.16, shockRadius:298, propRadius:282, selfVz:470,
+      blastRadius:171, blastPower:1.08, shockRadius:186, propRadius:170, selfVz:470,
       patrolSlow:0.87, patrolPush:92, patrolBounce:96, pinRate:1.15,
       shotSlow:0.66, hitWidth:11, dodgeBonus:35000,
       rpmScale:1.82, gearStep:155, filterBase:460
@@ -36,7 +36,7 @@
       steerRate:3.9, steerBack:6.2, headingBase:0.29, headingSlide:0.42, latFactor:0.29, latSlide:0.09,
       driftThresh:0.42, riskSpeed:660, riskMult:0.82, lean:0.14, wheelie:0,
       jumpVz:215, airCap:885, airSteer:390, airReach:290, airSpin:0.65,
-      blastRadius:318, blastPower:1.28, shockRadius:348, propRadius:315, selfVz:310,
+      blastRadius:197, blastPower:1.16, shockRadius:212, propRadius:190, selfVz:310,
       patrolSlow:0.985, patrolPush:22, patrolBounce:168, pinRate:0.55,
       shotSlow:0.86, hitWidth:16, dodgeBonus:30000,
       rpmScale:0.62, gearStep:160, filterBase:170
@@ -93,6 +93,31 @@
   }
   window.ClubPhysics = {car,contact,separate,drive};
 
+  // Seventh Avenue and Broadway meet at the mouth of the underpass.
+  // The renderer uses the same road model as the traffic and collisions.
+  const broadway=window.Broadway={
+    mouth:250, split:37, pitch:.5, lane:37,
+    offset(y){return (this.mouth-y)*this.pitch}
+  };
+  function manhattanTraffic(cars){
+    const pool=['taxi','car','taxi','bus','van','taxi','sport','truck','taxi','car'];
+    for(let k=0;k<8;k++){
+      const diagonal=k>=5;
+      const vy=[132,168,117,155,128,-145,-119,-166][k];
+      const vx=diagonal?-vy*broadway.pitch:0;
+      const lane=(k-3.5)*broadway.lane;
+      for(let i=0;i<10;i++){
+        const type=pool[(i+3*k)%pool.length];
+        const color=type==='taxi'?'#ffbf1b':type==='bus'?'#f4faff':colors[(3*i+k)%colors.length];
+        const y=broadway.mouth-108*i-(41*k+12)%108;
+        const x=lane+(diagonal?broadway.offset(y):0);
+        const c=car(x,y,Math.atan2(vy,vx),type,color,vx);
+        c.vy=vy;c.avenue=true;c.cruise=Math.hypot(vx,vy);
+        cars.push(c)
+      }
+    }
+  }
+
   class Game {
     constructor(vehicle = "sport", mapId = "tokyo") {
       this.spec = VEHICLES[vehicle] || VEHICLES.sport;
@@ -112,7 +137,6 @@
       setupPursuit(this);
       this.buildings=(window.blocks||[]).map(masonry);
       this.collapsedTowers=0;this.towerBanner=null;this.barriersCleared=0;
-      this.pumpsBlown=0;this.gasStationBlown=false;this.fuelChain=[];
       this.risk=0;this.tumbles=0;this.rolling=0
       this.waves=[];this.falls=[];this.damagedShops=0;this.spread=0;
       this.patrol=[-1,1].map(side=>Object.assign(
@@ -121,40 +145,35 @@
       this.cars.push(...this.patrol)
       this.pinned=0;
       this.chaseTime=0;
-      // Map-specific traffic layout: Highway features an 8-lane bumper-to-bumper jam + tankers + refueling station cars!
       const times = this.map === "times", miami = this.map === "miami", highway = this.map === "highway";
       if (highway) {
-        const jamTypes = ["car","van","truck","car","taxi","bus","truck","sport","car","van"];
-        const jamLanes = [-142,-102,-62,-22,22,62,102,142];
-        const jamSpeeds = [22,15,11,18,14,24,13,19];
-        jamLanes.forEach((y,k) => {
+        // A lane shares one cruise speed so platoons keep their spacing.
+        // Leave genuine gaps between groups and wrap well outside the camera.
+        const speeds = [146,192,226,258,245,219,182,155];
+        const positions = [0,79,165,325,420,514,731,808,997,1090,1180,1370,1450,1534,1622,1800,1890,2070];
+        [-142,-102,-62,-22,22,62,102,142].forEach((y,k) => {
           const dir = Math.sign(y);
-          for (let i=0; i<15; ++i) {
+          positions.forEach((start,i) => {
             const n = i+5*k;
-            const tanker = (n%7===2);
-            const type = tanker ? "truck" : jamTypes[n%jamTypes.length];
-            const col = tanker ? "#e62c3a" : type==="taxi" ? "#ffc12f" : colors[(3*n+k)%colors.length];
-            const c = car((i-7)*68+14*(k%2), y, dir>0?0:Math.PI, type, col, dir*jamSpeeds[k]);
-            if (tanker) c.tanker = true;
+            const type = n%13===0 ? "bus" : types[n%types.length];
+            const col = type==="taxi" ? "#ffc12f" : colors[(3*n+k)%colors.length];
+            const x = (start+193*k)%2240-1120;
+            const c = car(x,y,dir>0?0:Math.PI,type,col,dir*speeds[k]);
+            c.cruise = c.vx;
             this.cars.push(c);
-          }
+          });
         });
-        // Cars refueling right under the Gas Station canopy & slip lane!
-        for (const [rx,ry,rt,rc] of [[-110,-220,"car","#588bea"],[-30,-220,"van","#efece4"],[52,-220,"sport","#ff9141"],[-72,-188,"truck","#e62c3a"],[28,-188,"car","#55bd86"]]) {
-          const c = car(rx, ry, 0, rt, rc, 0);
-          if (rt === "truck") c.tanker = true;
-          this.cars.push(c);
-        }
+      } else if (times) {
+        manhattanTraffic(this.cars);
       } else {
-        const perLane = times ? 16 : 14, spacing = times ? 76 : 87;
+        const perLane = 14, spacing = 87;
         const miamiColors = ["#ff5c9e","#2ee6c5","#ffbe38","#a875ff","#ff7854","#66e3ff","#fff0c2","#ff3d7f"];
-        const timesTypes = ["taxi","taxi","taxi","bus","van","taxi","truck","taxi","sport"];
         const miamiTypes = ["sport","car","sport","van","taxi","sport","car","truck","sport"];
         [-118,-70,-24,24,70,118].forEach((y,k) => {
           const dir = Math.sign(y);
           for (let i=0; i<perLane; ++i) {
             const n = i+5*k;
-            const pool = times ? timesTypes : miami ? miamiTypes : types;
+            const pool = miami ? miamiTypes : types;
             const type = pool[n%pool.length];
             const pal = miami ? miamiColors : colors;
             const spd = [170,142,105,126,161,188][k] * (miami ? 1.12 : 1);
@@ -162,9 +181,9 @@
               type==="taxi"?"#ffc12f":pal[(3*n+k)%pal.length],dir*spd));
           }
         });
-        const northCount = times ? 10 : 8;
+        const northCount = 8;
         for (let i=0; i<northCount; ++i) {
-          const nt = times ? ["taxi","taxi","truck","van"][i%4] : ["car","van","truck","car"][i%4];
+          const nt = ["car","van","truck","car"][i%4];
           this.cars.push(car(i%2?-70:-24,-201-74*Math.floor(i/2),Math.PI/2,
             nt, nt==="taxi"?"#ffc12f":(miami?miamiColors:colors)[(i+2)%8]));
         }
@@ -218,6 +237,13 @@
         const aim=chase ? clamp(p.x+p.vx*.12+offset,-125,125) : c.side<0?-28:79;
         const gap=!chase?72:(c.cooldown?94:phase<.45?68:phase<2.33?-27:55);
         const target=clamp(-p.vy+(c.y-p.y-gap)*2.65,60,1510);
+        if(this.map==='highway'&&c.y<660){
+          // The pursuers brake before the drop instead of driving through it.
+          c.vy=Math.min(0,c.vy+3700*h);
+          c.vx*=Math.exp(-h*12);
+          c.y=Math.max(356,c.y);
+          continue;
+        }
         if(this.state==='drive')c.vy+=clamp(-target-c.vy,-520*h,660*h)
         else c.vy=Math.min(-330,c.vy+160*h);
         c.vx+=clamp((aim-c.x)*6-c.vx,-680*h,680*h);
@@ -242,6 +268,32 @@
       if(this.pinned>=1.2){this.caught=true;this.state="done";this.blast=false}
     }
 
+    // Remaining ballistic flight to roof height. The marker and steering
+    // use the same predicted contact point, even when the keys are released.
+    flightTime(){
+      const p=this.player;
+      const roof=this.map==="highway"||this.map==="times"?27:0;
+      return Math.max(0,(p.vz+Math.sqrt(Math.max(0,p.vz*p.vz+3100*(p.z-roof))))/1550);
+    }
+
+    // Drivers see a blocked lane in time to brake unless they are too close.
+    checkTraffic(){
+      for(const c of this.cars){
+        if(!c.cruise||c.hit)continue;
+        let speed=Math.abs(c.cruise);
+        for(const b of this.cars){
+          if(b===c||b.z>25)continue;
+          const dx=b.x-c.x,dy=b.y-c.y;
+          if(Math.abs(dy*c.c-dx*c.s)>28)continue;
+          const d=dx*c.c+dy*c.s;
+          if(d<=0||d>206)continue;
+          const gap=Math.max(0,d-c.l-b.l-14);
+          speed=Math.min(speed,Math.max(0,b.vx*c.c+b.vy*c.s)+gap*1.8);
+        }
+        c.desired=speed;
+      }
+    }
+
     tick(h,steer,reach) {
       const p = this.player;
       if(this.rolling>0){
@@ -262,8 +314,18 @@
         }
       }else if(this.airborne){
         const sp=this.spec;
-        p.vx+=(steer*sp.airSteer-p.vx)*h*24;
-        p.vy+=(-this.speed-reach*sp.airReach-p.vy)*h*19;
+        if(this.map==="highway"){
+          const t=this.flightTime();
+          if(t>.03){
+            // Trim the trajectory instead of snapping back to centre.
+            const trim=h/Math.max(.18,t);
+            p.vx=clamp(p.vx+steer*sp.airSteer*trim,(-300-p.x)/t,(300-p.x)/t);
+            p.vy=clamp(p.vy-reach*sp.airReach*trim,(-142-p.y)/t,(142-p.y)/t);
+          }
+        }else{
+          p.vx+=(steer*sp.airSteer-p.vx)*h*24;
+          p.vy+=(-this.speed-reach*sp.airReach-p.vy)*h*19;
+        }
         // Independent local rotations, with brief momentum after release.
         const ease=1-Math.exp(-h*51)
         p.yawRate+=(this.yaw*22*sp.airSpin-p.yawRate)*ease
@@ -291,7 +353,7 @@
         const reversing=steer*p.vx< -125
         const skidding=this.slide>.29&&Math.abs(this.turn)>.55
         this.risk=clamp(this.risk+h*(skidding||reversing?overload*(reversing?3.7:2.55)*sp.riskMult: -2.35),0,1)
-        const boundary=Math.abs(p.x)>=130&&p.vx*p.x>0
+        const boundary=(p.x<=-130||p.x>=(this.map==="times"&&p.y<335?300:130))&&p.vx*p.x>0
         if(this.risk>=1||boundary&&this.risk>.45&&this.speed>880){
           this.rolling=.98;this.rollDir=Math.sign(p.vx)||1;this.bounced=false
           this.risk=this.slide=this.turn=0;this.tumbles++;p.drifting=false
@@ -307,12 +369,27 @@
       if(this.state!=="ready")this.pursue(h);
       if(this.caught)return;
       if(this.state!=="ready")pursuitStep(this,h);
+      if((this.map==="highway"||this.map==="times")&&this.state==="crash"&&this.chaseTime>=(this.nextTraffic||0)){
+        this.nextTraffic=this.chaseTime+.09;
+        this.checkTraffic();
+      }
       for (const c of this.cars) {
+        if(c.desired!==undefined&&!c.hit){
+          const speed=c.vx*c.c+c.vy*c.s;
+          const next=speed+clamp(c.desired-speed,-395*h,64*h);
+          c.vx=next*c.c;c.vy=next*c.s;
+        }
         c.x += c.vx*h;
         c.y += c.vy*h;
         if (!c.player && !c.hit) {
+          if(c.avenue){
+            const dy=c.y>broadway.mouth?-1080:c.y<broadway.mouth-1080?1080:0;
+            c.y+=dy;
+            if(c.c>.1)c.x-=broadway.pitch*dy;
+            continue;
+          }
           if (this.state==="crash") continue;
-          const span = this.map==="highway" ? 510 : 609;
+          const span = this.map==="highway" ? 1120 : 609;
           if (c.x>span) c.x-=span*2;
           if (c.x< -span) c.x+=span*2;
           continue;
@@ -328,10 +405,29 @@
             c.vz=this.spec.jumpVz+(this.map==="highway"?80:0);this.speed=Math.min(this.spec.airCap,this.speed);c.drifting=false;this.slide=0;
           }
           if (this.airborne) {
-            c.vz-=1550*h;
-            c.z=Math.max(0,c.z+c.vz*h);
+            if(this.map==="highway"){
+              c.z+=h*(c.vz-775*h);
+              c.vz-=1550*h;
+              if(!this.bridgeJump){
+                this.bridgeJump=true;
+                // Aim near the median by default, carrying the run-up drift.
+                c.vx*=.42;
+                c.vy=(22-c.y)/Math.max(.1,this.flightTime());
+              }
+              c.z=Math.max(0,c.z);
+            }else{
+              c.vz-=1550*h;
+              c.z=Math.max(0,c.z+c.vz*h);
+            }
             c.pitch=c.tilt+c.vz*.00072;
-            if (!c.z) {this.airborne=false;c.roll=c.pitch=c.vz=0;}
+            if (!c.z) {
+              this.airborne=false;c.roll=c.pitch=c.vz=0;
+              if(this.map==="highway"||this.map==="times"){
+                // A clean gap is a valid landing. Slide to rest in that lane.
+                this.state="crash";c.hit=true;c.vx*=.36;c.vy*=.16;
+                this.events.push({x:c.x,y:c.y,power:.65,kind:'landing'});
+              }
+            }
           }
         }
         if (c.hit) {
@@ -372,7 +468,7 @@
             c.z = 0;
             c.vz = c.vz< -60 ? -c.vz*0.29 : 0;
           }
-          const offRoad = this.map==="highway" ? Math.abs(c.y)>168 : (Math.abs(c.x)>133 && Math.abs(c.y)>133);
+          const offRoad = this.map==="times" ? c.x< -125||c.x>15 : this.map==="highway" ? Math.abs(c.y)>168 : (Math.abs(c.x)>133 && Math.abs(c.y)>133);
           if(offRoad){
             for(const o of this.props){
               if(o.broken||c.z>o.height||Math.abs(c.x-o.x)>38||Math.abs(c.y-o.y)>38)continue;
@@ -381,22 +477,16 @@
                 this.breakProp(o); c.vx*=.8;c.vy*=.8;
               }
             }
-            if(this.map==="highway" ? Math.abs(c.y)>178 : Math.min(Math.abs(c.x),Math.abs(c.y))>174){
+            if(this.map==="times" ? c.x< -160||c.x>47 : this.map==="highway" ? Math.abs(c.y)>178 : Math.min(Math.abs(c.x),Math.abs(c.y))>174){
               for(const b of this.buildings)wallContact(this,b,c)
             }
           }
-        } else c.x = clamp(c.x,-130,130);
+        } else if(!this.bridgeJump)c.x = clamp(c.x,-130,this.map==="times"&&c.y<335?300:130);
         c.c = Math.cos(c.a);
         c.s = Math.sin(c.a);
       }
-      if (this.state!=="crash" && (this.state==="ready"||p.y>175)) return;
+      if (this.state!=="crash" && (this.state==="ready"||p.y>(this.map==="times"?215:175))) return;
       stepCollapses(this,h)
-      for(let i=this.fuelChain.length-1;i>=0;i--){
-        if((this.fuelChain[i].delay-=h)<=0){
-          const item=this.fuelChain.splice(i,1)[0]
-          if(!item.prop.broken)this.breakProp(item.prop)
-        }
-      }
       this.advanceWaves(h)
       for(let i=this.falls.length-1;i>=0;i--){
         const fall=this.falls[i]
@@ -439,64 +529,21 @@
       }
     }
 
-    detonateGasStation(x,y){
-      if(this.gasStationBlown)return
-      this.gasStationBlown=true
-      if(this.state==="crash")this.timeLeft=Math.max(this.timeLeft,3.8)
-      let hadCanopy=false
-      for(const b of this.buildings){
-        if(b.gasStation&&!b.collapsing&&!b.collapsed){
-          triggerCollapse(this,b,x,y,0);hadCanopy=true
-        }
-      }
-      if(!hadCanopy){
-        this.award({x,y,z:24},300000,true)
-        this.towerBanner={name:'STATION-ESSENCE EXPLOSÉE !',age:0,bonus:300000,icon:'⛽'}
-      }
-      this.events.push({x,y,z:20,power:2,kind:'towerSlam'})
-      this.wave({x:-20,y:-225,z:16},360,1.35)
-      for(const o of this.props)if(!o.broken&&(o.kind==='pump'||o.kind==='tank'||o.kind==='barrel')&&Math.hypot(o.x-x,o.y-y)<260){
-        this.fuelChain.push({prop:o,delay:.12+Math.random()*.28})
-      }
-    }
-
     breakProp(o){
       o.broken=true;this.broken++;
-      if(o.kind==='pump'){
-        this.pumpsBlown++;this.bursts++
-        this.award(o,45000,true)
-        this.events.push({x:o.x,y:o.y,z:12,power:1.65,kind:'fuel'})
-        this.wave(o,190,.92);this.shock(o.x,o.y,170,14)
-        for(const p2 of this.props)if(!p2.broken&&(p2.kind==='pump'||p2.kind==='tank'||p2.kind==='barrel')&&Math.hypot(p2.x-o.x,p2.y-o.y)<125){
-          this.fuelChain.push({prop:p2,delay:.15+Math.random()*.12})
-        }
-        if(this.pumpsBlown>=3)this.detonateGasStation(o.x,o.y)
-        return
-      }
-      if(o.kind==='tank'){
-        this.bursts++
-        this.award(o,75000,true)
-        this.events.push({x:o.x,y:o.y,z:18,power:2,kind:'tower'})
-        this.wave(o,255,1.12);this.shock(o.x,o.y,220,18)
-        this.detonateGasStation(o.x,o.y)
-        return
-      }
       this.score+=1500;
       this.events.push({x:o.x,y:o.y,power:.75,kind:o.kind});
     }
 
     detonate(source){
       source.burnt=true;
-      const bigTank=!!source.tanker;
-      this.bursts++;this.award(source,(bigTank?12000:2500)+300*(this.bursts-1),true);
-      const {x,y}=source;
-      this.shock(x,y,bigTank?185:127,source.z+9)
-      crumple(source,430,x,y,source.z+12);
-      this.events.push({x,y,power:bigTank?1.75:1.26,kind:"fuel"});
-      source.vz=Math.max(source.z>40?55:221,source.vz);
-      source.omega=source.x>0?15:-15;
-      for(const o of this.props)if(!o.broken && Math.hypot(o.x-x,o.y-y)<(bigTank?165:108))this.breakProp(o);
-      this.wave(source,bigTank?205:139,bigTank?.95:.55)
+      this.bursts++;this.award(source,4500+500*(this.bursts-1),true);
+      const {x,y,z}=source;
+      crumple(source,430,x,y,z+12);
+      this.events.push({x,y,z:z+9,power:1.06,kind:"fuel"});
+      source.vz=Math.max(z>40?55:155,source.vz);
+      source.omega=x>0?10:-10;
+      this.wave(source,74,.43)
     }
 
     wave(origin,radius,power){
@@ -514,11 +561,13 @@
           w.seen.add(c)
           const strength=Math.max(0,1-range/(w.radius+15))
           const k=w.power/Math.sqrt(c.mass)
-          const push=(105+295*strength)*k
-          const lift=(126+385*strength)*k
-          this.damage(c,(125+550*strength)*w.power,w.x,w.y,w.z+9)
-          c.vx=c.vx*.74+dx/d*push
-          c.vy=c.vy*.74+dy/d*push
+          const push=400*strength*k
+          const lift=510*strength*k
+          // A secondary shock can dent and shove, but loses energy at its edge.
+          if(push<21)continue
+          this.damage(c,660*strength*w.power,w.x,w.y,w.z+9)
+          c.vx=c.vx*(1-.26*strength)+dx/d*push
+          c.vy=c.vy*(1-.26*strength)+dy/d*push
           c.vz=Math.min(510,Math.max(c.vz,lift)+Math.max(0,c.vz)*.12)
           c.omega=clamp((c.omega*.35+(dx*c.s-dy*c.c>=0?1:-1)*lift*.043),-21,21)
           c.spin=clamp(c.spin*.5+Math.sign(dx)*push*.026,-12,12)
@@ -536,8 +585,13 @@
     damage(c,impact,x=c.x,y=c.y,z=c.z+9) {
       crumple(c,impact,x,y,z)
       c.damage=Math.min(3,c.damage+impact/225);
-      if(!c.player&&!c.burnt&&!c.fuse&&impact>140&&c.damage>=(c.side?1.12:2.18))
-        c.fuse=.24+Math.abs(Math.sin(c.x*2+c.y))*.65;
+      // Dents accumulate, ignition requires a single severe hit. Side swipes
+      // and the small secondary waves cannot set a whole lane alight.
+      if(!c.player&&!c.burnt&&!c.fuse&&impact>410){
+        const longitudinal=Math.abs((x-c.x)*c.c+(y-c.y)*c.s)
+        const threshold=(longitudinal>c.l*.55?475:590)*Math.sqrt(c.mass)
+        if(impact>threshold)c.fuse=.38+Math.abs(Math.sin(c.x*2+c.y))*.67
+      }
       if(impact>205 && Math.abs(c.omega)<2)
         c.omega=(c.x<0?-1:1)*Math.min(14,impact*.033)/Math.sqrt(c.mass);
       if (c.hit) return;
@@ -551,7 +605,7 @@
       const first = this.state==="drive";
       const fresh = !b.hit;
       const {speed,wa,wb}=separate(a,b,{nx,ny,depth});
-      if (speed<=0 && !fresh) return;
+      if (speed<=0 && !first) return;
       if (first) {
         this.state = "crash";
         this.airborne=false;this.rolling=0;
@@ -562,7 +616,7 @@
       const x=(a.x+b.x)/2,y=(a.y+b.y)/2,z=(a.z+b.z)/2+9
       this.damage(a,impact,x,y,z);
       this.damage(b,impact,x,y,z);
-      const impulse = impact*(fresh?1.64:1.26)+(fresh?24:0);
+      const impulse = impact*(first?1.58:fresh?1.32:1.16);
       a.vx -= nx*wa*impulse;
       a.vy -= ny*wa*impulse;
       b.vx += nx*wb*impulse;
@@ -573,7 +627,7 @@
         const spin = (nx*(b.y-a.y)-ny*(b.x-a.x)>=0?1:-1)*power*6;
         a.spin = clamp(a.spin+wa*spin,-8,8);
         b.spin = clamp(b.spin-wb*spin,-8,8);
-        b.vz = Math.max(b.vz,power*(impact>205?155:87));
+        b.vz = Math.max(b.vz,power*Math.min(155,impact*.61));
         if (first) {
           a.vz = this.vehicle==="bus" ? 68 : this.vehicle==="moto" ? 250 : 175;
           a.omega = Math.sign(nx||1)*(this.vehicle==="bus" ? 5 : this.vehicle==="moto" ? 21 : 16);

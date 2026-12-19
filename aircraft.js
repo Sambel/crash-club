@@ -55,6 +55,75 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   b(-2,-29,-2,2,-27,2,gold)
   return v.build({normals:true,pivot:[44,32,14]})
  }
+ // Reverse the same sequence on re-entry. Keep one intermediate volume in
+ // memory. The smaller 2D views share the normal aircraft sprite cache.
+ const folds=20
+ let lastFold,folded
+ function orbiter(step){
+  if(lastFold===step)return folded
+  const f=step/folds,{round,max,min,abs,sqrt}=Math
+  const mix=(a,b)=>round(a+(b-a)*f)
+  const span=mix(43,26),nose=mix(28,42),tail=mix(29,35)
+  const v=createVolume(89,86,39)
+  const b=(x,y,z,X,Y,Z,col)=>v.fillBox(44+x,43+y,14+z,44+X,43+Y,14+Z,col)
+
+  // The pontoons slide aft, the upper wing lowers and locks to the lower
+  // wing. The cream bands and gold leading edges stay on the folding tips.
+  for(const s of [-1,1]){
+   for(let x=3;x<=span;x++){
+    const u=x/span,edge=max(0,x-span+4)
+    const color=u>.92?red:u>.82||u>.66&&u<.74?white:red
+    for(const upper of [false,true]){
+     const z=upper?mix(10,0):mix(-4,-2)
+     const y=mix((upper?-15:-11)+u*3,-11+37*u)+edge
+     const end=mix((upper?-2:2)+u*3,19+19*u)-edge
+     b(s*x,y,z,s*x,end,z+1,color)
+     b(s*x,y,z+1,s*x,y+1,z+1,gold)
+     b(s*x,end-1,z,s*x,end,z,navy)
+     if(upper&&f<.85&&(x===round(span*.76)||x===round(span*.26)))
+      for(const j of [y+4,end-2])b(s*x,j,mix(-4,-2),s*x,j,z,navy)
+    }
+    if(x<=15)b(x*s,20+(x>>2),0,x*s,29,1,x>11?white:red)
+   }
+   const x=mix(14,13)*s,z=mix(-12,0)
+   for(const y of [-10,9])b(x,y+mix(0,14),z,x,y+mix(0,14)+1,-3,metal)
+   for(let y=-23;y<=18;y++){
+    const r=min(3,24+y,19-y),h=z+round((1-f)*max(0,-y-16)/2),j=y+mix(0,16)
+    b(x-r,j,h-2,x+r,j,h,navy)
+    b(x-r,j,h,x+r,j,h+2,white)
+    b(x-r+1,j,h+2,x+r-1,j,h+2,y< -14?gold:red)
+   }
+  }
+  for(let z=1;z<=mix(12,21);z++)
+   b(-1,mix(16,6)+z,z,1,mix(30,35),z,z>mix(10,17)?gold:z>mix(7,13)?white:red)
+
+  // Rounded nose cone, brass collar and a flared nozzle.
+  for(let y=-nose;y<=tail;y++){
+   const base=y<-23?5:7-max(0,y+6)*.136
+   const radius=min(13,sqrt((y+nose+1)*6),15-max(0,y-7)*.36)
+   const r=base*(1-f)+f*(y>25?6+(y-25)*.37:radius)
+   let color=y< -21?navy:y< -18?gold:y>=15&&y<=18?white:red
+   if(f>.18)color=y< -21?red:y< -18?gold:y<9?white:y<21?red:y<25?gold:y<29?navy:y<33?metal:navy
+   for(let z=-Math.floor(r);z<=r;z++){
+    const x=Math.floor(sqrt(r*r-z*z))
+    b(-x,y,z,x,y,z,z===1&&y>-16&&y<20?gold:color)
+    if(y===tail&&f>.45&&abs(z)<r-2)b(-x+2,y,z,x-2,y,z,cyan)
+   }
+  }
+  // Bubble canopy with a dark gasket and a small sun glint.
+  const glass=rgb(0x1571b9)
+  for(let y=-9;y<=9;y++)for(let x=-7;x<=7;x++){
+   const d=(y/10)**2+(x/8)**2
+   if(d>=1)continue
+   const z=mix(6,11),top=z+round(sqrt(1-d)*6),j=y+mix(2,-5)
+   const u=round(x*(.58+.42*f))
+   b(u,j,z-3,u,j,top,d>.73?navy:y< -3?cyan:glass)
+   if(x>=-4&&x<=-2&&y>=-6&&y<0)b(u,j,top,u,j,top,white)
+  }
+  folded=v.build({normals:true,pivot:[44,43,14]})
+  lastFold=step
+  return folded
+ }
  function flagship(){
   const v=createVolume(163,49,71)
   for(let x=-69;x<=69;x++){
@@ -95,12 +164,12 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   const q=[yaw,pitch,roll].map(a=>Math.round(a*n/Math.PI)%(n*2))
   const key=kind+'_'+q.join('_')
   if(cache.has(key))return cache.get(key)
-  const v=models[kind]??=(kind===2?flagship():plane(kind===1,kind===3))
+  const v=kind>3?orbiter(kind-3):(models[kind]??=(kind===2?flagship():plane(kind===1,kind===3)))
   const M=rotZXY(...q.map(a=>a*Math.PI/n)),[x,y,z]=v.pivot
   const offset=i=>-M[i]*x-M[i+1]*y-M[i+2]*z
   stage.clear(0)
   drawVolumeInverse(stage,v,{M,bx:offset(0),by:offset(3),bz:offset(6),partId:1,sliceSpread:1},
-    {originX:96,originY:96,squash:kind===3?.59:.32,lift:kind===3?.81:.96,light})
+    {originX:96,originY:96,squash:kind>=3?.59:.32,lift:kind>=3?.81:.96,light})
   applyOutlines(stage,{outlineCol:0xff321626,creaseDepth:6})
   const cv=document.createElement('canvas'),s=kind===2?192:110
   cv.width=cv.height=s
@@ -114,5 +183,5 @@ const Aircraft=['arcade','sky'].includes(screenId)&&(()=>{
   const size=Math.round(width*cv.width/(kind===2?154:89))
   c.drawImage(cv,Math.round(x-size/2),Math.round(y-size/2),size,size)
  }
- return {draw,sprite}
+ return {draw,sprite,folds}
 })()

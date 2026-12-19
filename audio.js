@@ -191,7 +191,7 @@ function soundtrack(ac){
  }
  function hit(kind,p,pan){
    const t=ac.currentTime,rate=.8+Math.random()*.32
-   if(p===2||kind==='fuel'||kind==='barrel'||kind==='collapse'||kind==='tower'||kind==='towerSlam'){
+   if(p===2||kind==='fuel'||kind==='tower'||kind==='towerSlam'){
      if(p!==2&&kind!=='tower'&&kind!=='towerSlam'&&t-lastBoom<.105)return
      lastBoom=t
      play('mechanical_explosion',p===2||kind==='tower'||kind==='towerSlam'?.96:.5,rate*(kind==='tower'||kind==='towerSlam'?.58:.8),pan)
@@ -200,7 +200,7 @@ function soundtrack(ac){
      crashSound(ac,kind,p,bus)
    }else if(t-lastHit>.09||p>=1.4){
      lastHit=t
-     play(kind==='landing'?'thud2':'crash',.65*p,rate,pan)
+     play(kind==='landing'||kind==='collapse'?'thud2':'crash',.65*p,rate,pan)
      play('bong1',.21*p,rate*.71,pan,.025)
      if(p>.5)play('glass_breaking',.39*p,rate*1.1,pan,.06)
      crashSound(ac,kind,p,bus)

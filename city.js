@@ -1,9 +1,9 @@
 // Fixed isometric scenery, baked once per distinct map architecture.
 window.MAPS = {
   tokyo:   { id:'tokyo',   name:'TOKYO',        icon:'🗼', tag:'SAKURA · CLASSIQUE',        bg:'#202337', accent:'#ff7597' },
-  times:   { id:'times',   name:'TIMES SQUARE', icon:'🗽', tag:'TOURS DESTRUCTIBLES · NYC', bg:'#0d1124', accent:'#1ef0ff' },
+  times:   { id:'times',   name:'TIMES SQUARE', icon:'🗽', tag:'BROADWAY · 7ᵉ AVENUE', bg:'#0d1124', accent:'#1ef0ff' },
   miami:   { id:'miami',   name:'OCEAN DRIVE',  icon:'🌴', tag:'PLAGE MIAMI · FULL NITRO',  bg:'#291c3d', accent:'#ff9f40' },
-  highway: { id:'highway', name:'AUTOROUTE',    icon:'⛽', tag:'PONT · BOUCHON · STATION',  bg:'#192738', accent:'#ff5e2b' }
+  highway: { id:'highway', name:'AUTOROUTE',    icon:'🌉', tag:'VIADUC · 8 VOIES',  bg:'#192738', accent:'#ff5e2b' }
 };
 
 window.drawCity = function drawCity(ctx, theme = 'tokyo') {
@@ -49,7 +49,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
   function add(x,y,fn) {objects.push([x+y,fn]);}
 
   // =========================================================================
-  // MAP 4: ELEVATED HIGHWAY OVERPASS + 8-LANE TRAFFIC JAM + EXPLOSIVE GAS STATION!
+  // MAP 4: ELEVATED HIGHWAY OVERPASS + 8-LANE INTERSTATE
   // =========================================================================
   if(highway){
     // Scenic dusk river canyon & motorway valley floor
@@ -59,12 +59,13 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
       flat(-1200+rand()*2400,-1000+rand()*4600,120+rand()*240,80+rand()*220,pick(['#446e50','#5d8c61','#6a9966','#5a6b5c']));
     }
     // Sparkling deep-blue river winding beneath the overpass viaduct!
-    for(let ry=520;ry<3700;ry+=28){
+    for(let ry=180;ry<3700;ry+=28){
       const rx=-580+Math.sin(ry*.0028)*240;
       flat(rx,ry,760,36,'#8d8678'); // rocky riverbank
       flat(rx+28,ry,704,36,'#1f6c9c');
       flat(rx+54,ry,650,36,'#2d8fc2');
-      if(ry%84===0)flat(rx+110+rand()*420,ry+8,70,5,'#9beeff66');
+      if(ry%84===12)flat(rx+110+rand()*420,ry+8,70,5,'#9beeff66');
+      if(ry<600)for(let i=0;i<13;i++)flat(rx+54+rand()*610,ry+rand()*27,8+rand()*27,2,'#9beeff83');
     }
 
     // ---- LOWER 8-LANE INTERSTATE HIGHWAY (East-West, y in [-170, +170]) ----
@@ -82,28 +83,40 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
     for(const ly of [-124,-84,-44,44,84,124]){
       for(let lx=-1250;lx<1400;lx+=48)flat(lx,ly,24,2.5,'#f0ecd8');
     }
-    // Steel highway guardrails along North & South shoulders (open where Gas Station slip road joins!)
+    // Steel shoulder rails, open at the jump
     for(let gx=-1240;gx<1360;gx+=28){
-      if(gx<-330||gx>195)box(gx,-176,0,26,4,10,'#d4dde8','#8d9bb0','#5b677d');
+      box(gx,-176,0,26,4,10,'#d4dde8','#8d9bb0','#5b677d');
       if(gx<-160||gx>160)box(gx,172,0,26,4,10,'#d4dde8','#8d9bb0','#5b677d');
     }
 
-    // ---- GAS STATION SERVICE FORECOURT (North of highway jam, x in [-330, +210], y in [-395, -172]) ----
-    flat(-335,-400,550,232,'#60687d');
-    flat(-325,-390,530,218,'#7b8294'); // clean concrete service area
-    // Yellow safety hazard border & pump island concrete pads
-    flat(-320,-184,520,5,'#ffcf33');
-    for(let x=-300;x<190;x+=36)flat(x,-180,18,12,'#f2eee0'); // exit/entry chevrons
-    for(const iy of [-246,-210]){
-      flat(-118,iy,205,16,'#d9dee8');
-      flat(-116,iy+2,201,12,'#b8c0cf');
-      flat(-118,iy,205,2,'#ffcb2e');
+    // A bend in the river behind the outer lanes.
+    for(let x=-1280;x<1330;x+=16){
+      const y=-402+Math.round(51*Math.sin(x*.006));
+      flat(x,y-470,18,520,'#847b68');
+      flat(x,y-470,18,500,'#e1ba7d');
+      flat(x,y-470,18,488,'#6dd2d7');
+      flat(x,y-470,18,478,'#268dc1');
+      flat(x,y-470,18,430,'#1f6798');
+      for(let j=0;j<9;j++)flat(x,y-438+rand()*432,4+rand()*12,2,pick(['#e4fffd66','#89e4ff79','#14214a29']));
     }
-
-    // Secondary South-West Roadside Fuel Depot pad (x in [-345, -175], y in [186, 330])
-    flat(-350,184,185,155,'#5e6478');
-    flat(-342,192,169,139,'#757c91');
-    flat(-342,192,169,4,'#ffcf33');
+    for(let i=0;i<220;i++){
+      const x=rand()*2160-1080,y=-190-rand()*104;
+      flat(x,y,8+rand()*26,3,pick(['#9ccc6d','#518a58','#396c51']));
+    }
+    // Bridge fascia and columns beneath the near carriageway.
+    flat(-455,186,795,39,'#14283d61');
+    for(let x=-410;x<345;x+=144){
+      box(x,189,-23,26,10,21,'#d4dde8','#909eb7','#52637d');
+      box(x-6,184,-6,38,16,7,'#c7d0de','#aeb8c9','#576580');
+    }
+    flat(-466,185,813,7,'#53627a');
+    // Painted lane arrows and median reflectors reinforce the two flows.
+    for(let x=-1190;x<1240;x+=340)for(let y of [-142,-62,62,142]){
+      const dx=Math.sign(y);
+      flat(x-15*dx,y-2,28*dx,4,'#abb8ca');
+      poly('#abb8ca',[x+6*dx,y-9],[x+21*dx,y],[x+6*dx,y+9]);
+    }
+    for(let x=-1250;x<1320;x+=60)flat(x,-2,8,4,'#ffb22b');
 
     // ---- ELEVATED OVERPASS BRIDGE / VIADUCT (x in [-148, +148], y = 335 .. 3800) ----
     // Huge deep drop shadow cast far down onto the valley & river below!
@@ -147,7 +160,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
     for(let bx=-144;bx<140;bx+=22){
       poly('#3a4257',[bx,335,0],[bx+22,335,0],[bx+14,322,0],[bx+4,328,0]);
     }
-    // Wide double-lane construction jump ramp launching you OFF the bridge across the gap into the traffic jam!
+    // Wide double-lane construction jump ramp launching you OFF the bridge across the gap into moving traffic!
     function bridgeDeck(c,...pts){poly(c,...pts.map(([x,t])=>[x,435-t,t*.34]));}
     flat(-88,336,176,101,shade);
     poly(ink,[88,435,0],[88,335,0],[88,335,34]);
@@ -165,134 +178,37 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
     }
     bridgeDeck('#fff9e0',[-80,95],[80,95],[80,99],[-80,99]);
 
-    // ---- GAS STATION CANOPY (Destructible & Collapsible Landmark right over the fuel pumps!) ----
-    {
-      const x=-128,y=-290,w=224,d=108,h=78;
-      const centerX=x+w/2,centerY=y+d/2;
-      const block={x:centerX,y:centerY,z:h/2,w,d,h,pop:'#ff2e3b',low:'#a61425',wall:'#fff4db',name:'STATION ⛽',sw:380,sh:320,ox:190,oy:218,floors:7,tall:true,gasStation:true,landmark:true};
-      blocks.push(block);
-      block.render=()=>{
-        if(block.sprite)return block.sprite;
-        const saved=ctx,sprite=document.createElement('canvas');
-        sprite.width=380;sprite.height=320;
-        ctx=sprite.getContext('2d');
-        ctx.translate(190-X(centerX,centerY),218-Y(centerX,centerY));
-        flat(x+12,y-6,w+18,d+14,'#14182a55');
-        // 4 sturdy red & white steel canopy pillars!
-        for(const px of [x+24,x+w-36])for(const py of [y+16,y+d-26]){
-          box(px,py,0,12,12,18,'#ff3644','#d92334','#8f1224');
-          box(px+1,py+1,18,10,10,40,'#fff8e6','#d8dde8','#9fa8bd');
-        }
-        // Bright illuminated overhead Gas Station Canopy fascia!
-        box(x,y,56,w,d,18,'#f5f7fc','#ff2e3b','#b81829');
-        box(x-2,y-2,71,w+4,d+4,5,'#ffffff','#ffe038','#d49e15');
-        box(x+2,y+d,60,w-4,2,6,'#ffe038','#ffe038');
-        box(x+w,y+2,60,2,d-4,6,'#ffe038','#ffbf24');
-        // Glowing under-canopy white light strip
-        box(x+12,y+d,55,w-24,2,2,'#ffffff','#ffffff');
-        // Crisp "STATION 24/7" sign on front fascia
-        ctx.save();
-        ctx.translate(X(x+w/2,y+d+4),Y(x+w/2,y+d+4,64));
-        ctx.transform(.866,.5,0,1,0,0);
-        ctx.font='900 15px monospace';ctx.textAlign='center';
-        ctx.fillStyle='#14182e';ctx.fillText('STATION 24/7',1.5,1.5);
-        ctx.fillStyle='#fffbe8';ctx.fillText('STATION 24/7',0,0);
-        ctx.restore();
-        ctx=saved;
-        return block.sprite=sprite;
-      };
-    }
-
-    // ---- STATION CONVENIENCE SHOP / DINER behind the canopy ----
-    {
-      const x=-312,y=-378,w=146,d=96,h=58;
-      const centerX=x+w/2,centerY=y+d/2;
-      const block={x:centerX,y:centerY,z:h/2,w,d,h,pop:'#ff7824',low:'#b84514',wall:'#fff3d6',name:'FUEL MART',sw:360,sh:306,ox:180,oy:204,floors:7,tall:false};
-      blocks.push(block);
-      block.render=()=>{
-        if(block.sprite)return block.sprite;
-        const saved=ctx,sprite=document.createElement('canvas');
-        sprite.width=360;sprite.height=306;
-        ctx=sprite.getContext('2d');
-        ctx.translate(180-X(centerX,centerY),204-Y(centerX,centerY));
-        flat(x+10,y-8,w+20,d+14,shade);
-        box(x,y,0,w,d,h,'#f5ebd6','#fff3d6','#d9c4ad');
-        box(x,y,0,w,d,6,steel,steel,ink);
-        for(let j=0;j<4;j++){
-          box(x+10+j*32,y+d,6,26,2,24,ink,'#58b8d6');
-          box(x+12+j*32,y+d+1,22,22,2,5,'#b8f4ff','#b8f4ff');
-        }
-        box(x-2,y-2,h-10,w+4,d+4,10,'#fff3d6','#ff3644','#b01c2a');
-        box(x-2,y-2,h-12,w+4,d+4,3,'#ffdf38','#ffdf38','#c48c10');
-        let a=x+w/2-36,b=y+d-10;
-        box(a,b,h+1,72,6,18,snow,ink,'#b01c2a');
-        box(a+2,b+6,h+3,68,1,14,'#ff3644','#ff3644');
-        ctx.save();ctx.translate(X(a+36,b+8),Y(a+36,b+8,h+7));ctx.transform(.866,.5,0,1,0,0);
-        ctx.font='900 12px monospace';ctx.textAlign='center';ctx.fillStyle='#fffbe6';ctx.fillText('FUEL MART',0,0);ctx.restore();
-        ctx=saved;
-        return block.sprite=sprite;
-      };
-    }
-
-    // ---- EXPLOSIVE FUEL PUMPS (6) & GIANT LPG FUEL STORAGE TANKS (5)!! ----
-    function fuelPump(x,y){
-      prop(x,y,'pump',28,11,()=>{
-        flat(x-8,y-7,20,16,shade);
-        box(x-7,y-6,0,14,12,24,'#ff3844','#e62634','#991525');
-        box(x-6,y-5,10,12,10,10,'#fffbe6','#fffbe6','#d8d8e6');
-        box(x-5,y+5,14,10,1.5,5,'#15192e','#3bffb0'); // glowing digital fuel screen
-        box(x-8,y-7,23,16,14,3,'#ffdf38','#ffdf38','#c48b12');
-        box(x+7,y-2,8,3,3,10,'#1b2036','#1b2036','#1b2036'); // black fuel hose
-      });
-    }
-    function fuelTank(x,y){
-      prop(x,y,'tank',40,16,()=>{
-        flat(x-16,y-14,38,32,shade);
-        // Steel cradle legs
-        for(const dx of [-12,8])box(x+dx,y-10,0,5,20,10,'#6d7b94','#4b5770',ink);
-        // Giant white & red pressurized cylindrical LPG fuel tank!
-        box(x-18,y-11,8,36,22,22,'#ffffff','#e5edf7','#b8c4d9');
-        box(x-15,y-12,11,30,24,16,'#ffffff','#edf4fc','#c2cde0');
-        // Red flammable hazard bands!
-        for(const bx of [-10,6])box(x+bx,y-12,8,5,24,23,'#ff2e3d','#e01c2f','#961120');
-        box(x-4,y+12,15,8,1.5,7,'#ffdf38','#ffdf38'); // hazard diamond
-      });
-    }
-    function pricePylon(x,y){
-      prop(x,y,'signal',64,8,()=>{
-        box(x-3,y-3,0,6,6,60,'#7e8ca6','#53607a',ink);
-        box(x-14,y-4,34,28,8,28,'#ff3644','#ff2e3b','#a11525');
-        box(x-12,y+4,38,24,1.5,20,'#14192e','#14192e');
-        for(let r=0;r<3;r++)box(x-10,y+5,41+r*6,20,1.5,3,r===2?'#ffdf38':'#39ffb8',r===2?'#ffdf38':'#39ffb8');
-      });
-    }
-    // 6 explosive pumps right under the gas station canopy!
-    for(const [px,py] of [[-96,-238],[-52,-238],[-8,-238],[36,-238],[-72,-204],[18,-204]])fuelPump(px,py);
-    // 3 giant pressurized LPG storage tanks right next to the station + 2 at the south-west depot!
-    for(const [tx,ty] of [[128,-228],[172,-228],[150,-276],[-295,235],[-235,235]])fuelTank(tx,ty);
-    // Illuminated highway price sign pylon at the station entrance
-    pricePylon(116,-184);
-    // Extra red explosive barrels near the station & south depot
-    for(const [bx,by] of [[-142,-204],[92,-204],[-198,215],[-265,275],[-165,-188],[186,-188]]){
-      prop(bx,by,'barrel',16,7,()=>{
-        flat(bx-6,by-7,20,16,shade);
-        box(bx-6,by-6,0,12,12,16,'#ffb134','#f25430','#a12f36');
-        for(let z of [3,11])box(bx-6,by-6,z,12,12,3,snow,snow,'#dda896');
-        flat(bx-4,by-4,4,4,ink,16);
-      });
-    }
-
-    // Highway valley pine trees & roadside lamp poles
-    for(let i=0;i<36;i++){
-      const side=i%2?1:-1;
-      const tx=side*(240+rand()*520), ty=460+i*92;
-      if(side<0&&tx>-370&&ty<360)continue;
+    // Evergreen clusters frame the traffic without blocking the jump.
+    function pine(tx,ty){
       prop(tx,ty,'tree',48,7,()=>{
         flat(tx-8,ty-10,28,22,shade);
         box(tx-3,ty-3,0,6,6,20,'#8c5c3e','#6b4332','#452b29');
         box(tx-12,ty-12,14,24,24,14,'#4da35c','#34824e','#1f593f');
         box(tx-9,ty-9,26,18,18,12,'#6bc268','#459958','#286947');
         box(tx-5,ty-5,37,10,10,8,'#9ce075','#63b564','#378052');
+      });
+    }
+    for(let i=0;i<36;i++)pine((i%2?1:-1)*(240+rand()*520),460+i*92);
+    for(let x=-940;x<990;x+=107){
+      for(let i=0;i<3;i++)pine(x+rand()*90,-227-rand()*70);
+      if(x>375||x< -530)pine(x+rand()*60,240+rand()*112);
+    }
+    // Keep the near bank populated on tall screens, away from the flight path.
+    for(let i=0;i<94;i++){
+      const y=380+rand()*570,x=640+Math.sin(y*.015)*110+rand()*468;
+      pine(x,y);
+      flat(x-21,y+12,18,3,'#87b865');
+    }
+    for(let x=-930;x<980;x+=275){
+      const y=-194;
+      prop(x,y,'signal',50,5,()=>{
+        for(const d of [-22,22])box(x+d,y,0,4,4,45,'#ccd5de','#788699','#444b64');
+        box(x-31,y,22,66,5,30,snow,snow,steel);
+        box(x-29,y+5,24,62,1,26,'#08a478','#087c69');
+        ctx.save();ctx.translate(X(x+2,y+7),Y(x+2,y+7,33));
+        ctx.transform(.866,.5,0,1,0,0);
+        ctx.fillStyle=snow;ctx.font='bold 14px monospace';ctx.textAlign='center';
+        ctx.fillText('← I-80',0,0);ctx.restore();
       });
     }
     // Bridge light poles along the elevated overpass
@@ -340,7 +256,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
   const roadCol = times ? '#1b2036' : miami ? '#3c3356' : '#505973';
   const curbGutter = times ? '#121629' : miami ? '#2f2745' : '#424d64';
   const tireTrack = times ? '#161b2f' : miami ? '#352c4e' : '#4e566e';
-  for (let i=0;i<2;i++) {
+  for (let i=0;i<(times?1:2);i++) {
     const stripe=(x,y,w,d,c)=>i?flat(y,x,d,w,c):flat(x,y,w,d,c);
     stripe(-149,-1200,298,5200,roadCol);
     for(let s of [-1,1]) {
@@ -352,15 +268,10 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
   // Asphalt grain & Times Square wet neon street reflections
   for(let n=0;n<12600;n++){
     let x=rand()*296-148,y=rand()*4900-1100;
-    if(rand()<.5)[x,y]=[y,x];
+    if(rand()<.5&&!times)[x,y]=[y,x];
     flat(x,y,1+rand()*2,1,pick(times?['#47e8ff20','#ff2a8522','#ffe3471e','#090b1844']:miami?['#ff88c218','#ffe18018','#1e153528']:['#ffffff16','#242c492e']));
   }
   if(times){
-    // Iconic NYC "DON'T BLOCK THE BOX" yellow cross-hatch grid in Times Square junction!
-    for(let k=-128;k<=128;k+=26){
-      poly('#ffcf2855',[k,-130,0],[k+6,-130,0],[130,130-k-6,0],[130,130-k,0]);
-      poly('#ffcf2840',[-130,k,0],[-130,k+6,0],[130-k-6,130,0],[130-k,130,0]);
-    }
     // Red NYC BUS/TAXI outer lane tint along Broadway!
     for(const s of [-1,1]){
       flat(s>0?96:-138,185,42,3500,'#a6223c36');
@@ -373,10 +284,8 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
       flat(gx,gy,30+rand()*56,34+rand()*72,pick(glows));
       if(k<18)flat(gy*.24,gx*1.4,50+rand()*42,28+rand()*42,pick(glows));
     }
-    flat(-135,-135,270,270,'#00e5ff16');
-    flat(-90,-90,180,180,'#ff28881a');
     // Steaming NYC manhole grates along Broadway & the intersection!
-    const vents=[[-52,65],[64,-48],[-88,280],[86,520],[-92,980],[84,1520],[-86,2100],[78,2680]];
+    const vents=[[-165,65],[71,-26],[-88,280],[86,520],[-92,980],[84,1520],[-86,2100],[78,2680]];
     for(const [vx,vy] of vents){
       flat(vx-8,vy-8,16,16,'#2f3954');
       flat(vx-6,vy-6,12,12,'#14192b');
@@ -387,7 +296,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
   }
 
   // Road markings
-  for(let i=0;i<2;i++)for(let s of [-1,1]){
+  for(let i=0;i<(times?1:2);i++)for(let s of times?[1]:[-1,1]){
     let p=(x,y)=>i?[y*s,x*s]:[x*s,y*s];
     let line=(x,y,w,d,c)=>poly(c,p(x,y),p(x+w,y),p(x+w,y+d),p(x,y+d));
     let white = times ? '#edf7ff' : miami ? '#fff3d6' : '#f3efda';
@@ -824,24 +733,118 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
     };
   }
 
+  if(times){
+    const road=window.Broadway, start=road.mouth, end=-1150;
+    // Lay two avenues around the triangular pedestrian plaza. The boarding
+    // ramps are above a short tunnel. Traffic enters/exits beneath the jump.
+    for(const x of [-1200,148]){
+      flat(x,start,1052,3600,'#242c47');
+      flat(x<0?-152:148,start,4,3600,'#647594');
+      for(let y=start;y<3650;y+=22)flat(x<0?-211:152,y,58,1,'#344063');
+    }
+    flat(-1200,end,2400,start-end,'#222c49');
+    for(let i=-950;i<1000;i+=32)flat(i,end,1,start-end,'#354162');
+    for(let j=end;j<start;j+=32)flat(-1200,j,2400,1,'#354162');
+    for(const diagonal of [false,true]){
+      const left=diagonal?road.split:-148, right=diagonal?148:road.split;
+      const at=(x,y)=>[x+(diagonal?road.offset(y):0),y];
+      const strip=(x,y,w,d,col)=>poly(col,at(x,y),at(x+w,y),at(x+w,y+d),at(x,y+d));
+      strip(left,end,right-left,start-end,diagonal?'#222038':'#191f35');
+      strip(diagonal?right-36:left+1,end,35,start-end,'#76293e');
+      for(const edge of [left+2,right-4])strip(edge,end,2,start-end,'#ffcb59');
+      for(let x=left;x<right;x+=road.lane){
+        for(const t of [9,25])strip(x+t,end,5,start-end,'#090d2038');
+        for(let y=-980;y<start-22;y+=43)if(x>left)strip(x-1,y,2,20,snow);
+        for(let y=-960;y<start-32;y+=230){
+          const d=diagonal?1:-1;
+          strip(x+16,y-10,4,20,snow);
+          poly(snow,at(x+18,y-18*d),at(x+28,y-5*d),at(x+8,y-5*d));
+        }
+      }
+      for(const y of [114,-273,-589])for(let x=left+5;x<right-8;x+=13)strip(x,y,8,25,'#eff7ffce');
+      for(let n=0;n<1450;n++){
+        const x=left+rand()*(right-left-5),y=end+rand()*(start-end-10);
+        strip(x,y,1+rand()*3,3+rand()*6,pick(['#00e9ff24','#ff495124','#f1f3ff26']));
+      }
+      for(let i=0;i<6;i++)strip(left,start-65+11*i,right-left,11,'#080e20'+['26','40','56','71','a0','e0'][i]);
+    }
+    flat(-149,start,298,80,roadCol);
+    for(const [x,name] of [[-60,'7 AV'],[92,'BROADWAY']]){
+      ctx.save();
+      ctx.translate(X(x,299),Y(x,299));ctx.transform(.866,.5,-.866,.5,0,0);
+      ctx.textAlign='center';ctx.font='900 20px monospace';ctx.fillStyle='#ffeca1';
+      ctx.fillText(name,0,0);ctx.restore();
+    }
+    for(let i=-145;i<144;i+=12)flat(i,start,8,4,'#ffee83');
+    // Sign reflections, glass bleachers, bronze statue and café terraces.
+    for(const [x,y,tint] of [[74,-237,'#ff227f'],[144,-227,'#1cf1ff'],[-185,8,'#00cbff'],[-183,190,'#ff4c94'],[233,-148,'#e362ff']]){
+      for(let j=0;j<90;j++){
+        const d=rand()*112;
+        flat(x+d*.48+rand()*35,y+d,2+rand()*18,2+rand()*4,tint+(d<46?'34':'1a'));
+      }
+    }
+    for(let i=0;i<9;i++){
+      const y=-145+i*10,h=31-3*i;
+      box(75,y,0,96-i*4,11,h,'#ff2b53','#ba153e','#771733');
+      flat(75,y+8,96-i*4,2,'#ff919e',h+.3);
+    }
+    for(let i=0;i<2;i++){
+      for(let j=0;j<9;j++){
+        const x=i?171-4*j:71;
+        box(x,-145+j*10,0,4,10,38-3*j,'#ffdee6','#c3215a','#ff6192');
+      }
+    }
+    box(75,-18,0,22,22,15,'#abb8cc','#677092','#464364');
+    box(80,-13,15,12,12,19,'#ffcd71','#b6824b','#84543e');
+    box(82,-11,34,8,8,8,'#ffe19a','#ca9555','#945039');
+    for(let i=0;i<8;i++){
+      const x=55+i%2*22,y=29+Math.floor(i/2)*19;
+      box(x,y,0,9,9,6,'#ff4054','#ab294c','#7e2448');
+      if(i%3===0){
+        box(x+3,y+3,6,2,2,10,'#c7d7e9','#727399');
+        box(x-3,y-3,16,14,14,2,'#ff4054','#b51137','#901430');
+        flat(x+3,y-3,2,14,'#ffb9ab',18);
+      }
+      flat(x-4,y+1,3,5,'#ffae84',4);flat(x+10,y+1,3,5,'#ffae84',4);
+    }
+    nycSubway(110,-210);nycSubway(-177,98);hotdogCart(119,4);hotdogCart(-170,-102);
+    for(let y=-700;y<start;y+=87){
+      tree(-166,y);tree(167+road.offset(y),y);
+      if(y<90&&y>-228)tree(49,y);
+    }
+    // A slim, billboard-wrapped One Times Square terminates the plaza.
+    skyscraper(67,-421,140,159,236,0,0,true);
+    for(let j=0;j<3;j++)skyscraper(70,-606-180*j,167,157,211,1+2*j,3-j);
+    // Keep the near side low so the player can read both traffic streams.
+    for(let j=0;j<8;j++){
+      const y=180-j*180;
+      for(let i=0;i<4;i++){
+        const x=-347-i*177;
+        skyscraper(x,y-165,150,155,190+(i*3+j)%4*14,j+2*i,1+(i+j)%3);
+      }
+      const x=216+road.offset(y-165);
+      if(j%2===0)shop(x,y-165,134,144,50,j%6);
+      else hotdogCart(x-26,y-52);
+    }
+  }
+
   for(let sx of [-1,1])for(let sy of [-1,1]){
+    if(times&&sy<0)continue;
     let quad=(x,y,w,d,c)=>flat(x*sx,y*sy,w*sx,d*sy,c);
     const miamiBeach = miami && sx > 0;
-    if(!miamiBeach){
-      quad(148,148,1060,3600, times ? '#13172b' : miami ? '#c49684' : '#93909a');
-      quad(151,151,1057,3597, times ? '#495a80' : miami ? '#fff0d6' : '#fff2d6');
-      quad(154,154,1054,3594, times ? '#242c47' : miami ? '#eccbb0' : '#dbccc0');
+    if(!miamiBeach&&!times){
+      quad(148,148,1060,3600, miami ? '#c49684' : '#93909a');
+      quad(151,151,1057,3597, miami ? '#fff0d6' : '#fff2d6');
+      quad(154,154,1054,3594, miami ? '#eccbb0' : '#dbccc0');
       for(let i=154;i<3700;i+=22){
-        quad(i,154,1,55, times ? '#344063' : miami ? '#d8b49c' : '#bfb3af');
-        quad(154,i,55,1, times ? '#344063' : miami ? '#d8b49c' : '#bfb3af');
+        quad(i,154,1,55, miami ? '#d8b49c' : '#bfb3af');
+        quad(154,i,55,1, miami ? '#d8b49c' : '#bfb3af');
       }
-      quad(178,154,4,3600, times ? '#ff2a85' : miami ? '#32e8d2' : '#f8bc58');
-      quad(154,178,1030,4, times ? '#00e5ff' : miami ? '#ff7ab0' : '#f8bc58');
+      quad(178,154,4,3600, miami ? '#32e8d2' : '#f8bc58');
+      quad(154,178,1030,4, miami ? '#ff7ab0' : '#f8bc58');
     }
-    signal(159*sx,159*sy,sx===sy);
-
-    // Extra explosive fuel barrels near corners (especially in Times Square to trigger domino tower collapses!)
-    const barrelCount = times ? 4 : 2;
+    if(!times)signal(159*sx,159*sy,sx===sy);
+    const barrelCount = times ? 0 : 2;
     for(let i=0;i<barrelCount;i++){
       const bx=[188,166,206,184][i], by=[166,188,186,208][i];
       const x=sx*bx,y=sy*by;
@@ -852,11 +855,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
         flat(x-4,y-4,4,4,ink,16);
       });
     }
-    if(times){
-      // Authentic NYC Subway Entrances & Hot-Dog Carts at the 4 Times Square corners!
-      nycSubway(sx*172, sy*244);
-      hotdogCart(sx*248, sy*172);
-    }else if(!miamiBeach){
+    if(!times&&!miamiBeach){
       for(let i=0;i<2;i++){
         const x=sx*(i?163:251),y=sy*(i?251:163);
         prop(x,y,'kiosk',30,10,()=>{
@@ -868,9 +867,9 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
         });
       }
     }
-    for(let t=208;t<3700;t+=104){
+    for(let t=times?312:208;t<3700;t+=104){
       if(t<1150||sy>0)tree(sx*164,sy*t,t%3===0);
-      if(!miamiBeach && t<1150)tree(sx*t,sy*164,t%4===0&&sy<0);
+      if(!times && !miamiBeach && t<1150)tree(sx*t,sy*164,t%4===0&&sy<0);
     }
 
     // MIAMI EAST BEACH PROPS: Lifeguard towers & colorful beach umbrellas on the golden sand!
@@ -888,22 +887,8 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
       let x=209+i*202,y=209+j*202;
       let w=136+Math.floor(rand()*26),d=128+Math.floor(rand()*28);
       if(times){
-        // TIMES SQUARE:
-        // - Foreground curb row (sx>0 && sy>0 && i===0): keep low-rise plazas, TKTS red glass stairs,
-        //   and sleek 2-story Broadway neon theaters (h=56) so ALL 6 lanes & roadblocks are 100% clear!
-        // - Back side of Broadway (sx<0), North Skyline (sy<0), and 2nd row east (i>=1):
-        //   MASSIVE 185px–232px COLLAPSIBLE MANHATTAN SKYSCRAPERS!
-        if(!i&&!j&&sx+sy===2){
-          // Iconic 3D Glowing Red TKTS Glass Stairs Plaza!
-          quad(x-9,y-9,184,184,'#141a30');
-          quad(x-6,y-6,178,178,'#252f4f');
-          for(let st=0;st<7;st++){
-            box(x+14+st*10,y+16+st*8,st*5,134-st*12,18,6,'#ff4d79','#ff1e4d','#a81036');
-          }
-          box(x+10,y+10,0,144,6,36,'#ff1e4d','#cc143e','#8f0b2a');
-          quad(x+18,y+122,128,36,'#00e5ff30');
-          for(let l of [18,136])for(let m of [20,178])tree(sx*(x+l),sy*(y+m),l===18);
-        }else if(sx>0&&sy>0&&i===0){
+        if(!j)y=251;
+        if(sx>0&&i===0){
           // Foreground East-Broadway edge: alternating neon Broadway plazas & sleek low-rise neon arcades
           if(j%2===1){
             quad(x-9,y-9,184,184,'#141a30');
@@ -923,11 +908,8 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
           hotdogCart(sx*(x+78),sy*(y+78));
           for(let l of [18,136])for(let m of [20,178])tree(sx*(x+l),sy*(y+m),l===18);
         }else{
-          // Unique Landmark ONE TIMES SQUARE (Ball Drop Tower!) right at prime visible north-west corner (i=0, j=0, sx=-1, sy=-1)!
-          const isOneTS = (!i&&!j&&sx===-1&&sy===-1);
-          const arch = isOneTS ? 0 : (!i&&!j&&sx===1&&sy===-1) ? 1 : (!i&&!j&&sx===-1&&sy===1) ? 2 : 1 + ((i+j*2)%3);
-          const h = isOneTS ? 228 : pick([184, 198, 212, 222]);
-          skyscraper(sx*x-(sx<0?w:0),sy*y-(sy<0?d:0),w,d,h,(i+2*j+(sx>0?1:0)+(sy>0?3:0))%shops.length,arch,isOneTS);
+          const arch=1+(i+j*2)%3;
+          skyscraper(sx*x-(sx<0?w:0),y,w,d,pick([184,198,212,222]),i+2*j+(sx>0?4:3),arch);
         }
       }else if((i+j)%4===2||(!i&&!j&&sx+sy===2)){
         if(miami){
@@ -965,7 +947,7 @@ window.drawCity = function drawCity(ctx, theme = 'tokyo') {
 
   // Racing stripes, launch grid and distance boards
   const curbA = times ? '#ff247a' : miami ? '#ff5da2' : '#ff5744';
-  const curbB = times ? '#00e5ff' : miami ? '#3cf0dc' : snow;
+  const curbB = miami ? '#3cf0dc' : snow;
   for(let y=460;y<3600;y+=22)for(let x of [-147,137])
     flat(x,y,10,22,y%44===20?curbA:curbB);
   for(let i=0;i<24;i++)for(let j=0;j<3;j++)

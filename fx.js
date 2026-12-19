@@ -34,12 +34,12 @@ function crashSound(ac,kind,p,bus){
     layer(.12,2.1,79,31,.38)
     for(let i=0;i<6;i++)layer(.12+i*.115,.79,1100,120,.35/(1+i*.25),true,1.6)
     for(let i=0;i<15;i++)layer(.17+Math.random()*1.25,.12,8500,1100,.11,true)
-  }else if(kind==='fuel'||kind==='barrel'||kind==='collapse'){
+  }else if(kind==='fuel'){
     layer(0,.49,135,39,.32)
     layer(.01,.95,4500,95,.64,true,1.7)
     layer(.045,1.22,72,29,.22)
   }else{
-    const wood=kind==='tree'||kind==='pink',heavy=kind==='landing'||kind==='wall'
+    const wood=kind==='tree'||kind==='pink',heavy=kind==='landing'||kind==='wall'||kind==='collapse'
     layer(0,.31,heavy?105:178,44,.16*p)
     layer(0,.32,wood?1800:5300,260,.44*p,true,1.7)
     if(!heavy&&!wood){
@@ -59,15 +59,15 @@ function createFX(){
     const X=.866*(x-y),Y=.5*(x+y),big=p===2
     const colors=palettes[kind]||['#25263b','#a1b3c2','#99e7ff','#f2fdff']
     const mega=kind==='tower'||kind==='towerSlam'
-    if(big||mega||kind==='barrel'||kind==='fuel'){
-      const size=mega?1.55:kind==='collapse'?1.2:big?1:kind==='fuel'?.51:.32
+    if(big||mega||kind==='fuel'){
+      const size=mega?.87:big?1:.43
       marks.push({x:X,y:Y,r:80*size})
-      for(let i=0;i<(mega?62:kind==='collapse'?28:big?49:12);i++){
+      for(let i=0;i<(mega?21:big?49:8);i++){
         const a=i*2.4,r=rnd()*68*size
         clouds.push({x:X+Math.cos(a)*r,y:Y+Math.sin(a)*r*.58,t:-rnd()*.22,r:(18+rnd()*30)*size,life:.75+rnd()*.85})
       }
     }
-    for(let i=0;i<(mega?115:kind==='collapse'?80:big?85:kind?22:8);i++){
+    for(let i=0;i<(mega?87:kind==='collapse'?21:big?85:kind?22:8);i++){
       const a=rnd()*6.28,s=(55+rnd()*175)*p
       bits.push({x:X,y:Y,z,u:s*Math.cos(a),v:s*.58*Math.sin(a),w:60+rnd()*175*p,c:colors[i%colors.length],r:2+Math.floor(rnd()*(mega?11:kind==='collapse'?10:kind?5:3)),t:2.2+rnd()})
     }

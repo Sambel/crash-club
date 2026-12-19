@@ -358,7 +358,7 @@ function runAction(){
 }
 function pause(){
  if(g.state==='done')return
- paused=!paused;syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
+ paused=!paused;syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':g.map==='highway'?'En vol, ← → pour te décaler, ↑ pour aller plus loin et ↓ pour raccourcir le saut. Relâche pour garder la cible. Le cercle devient doré si un véhicule arrive.':g.map==='times'?'Vise la 7ᵉ Avenue à gauche ou Broadway à droite. En vol, ajuste ta portée avec ↑ et ↓. Le cercle doré annonce une collision.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
 }
 $('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=$('#heatRoute').onclick=pause
 let musicOn=true
@@ -509,6 +509,10 @@ function hud(){
  $('#rotate').hidden=!g.airborne
  if(g.airborne)$('#tips').innerHTML=touch?'Glisse pour pivoter · ↶ ↷ Tonneau':'<kbd>Flèches</kbd> Viser <kbd>J L</kbd> Pivoter <kbd>I K</kbd> Cabrer <kbd>U O</kbd> Tonneau'
  if(s==='drive'&&!g.airborne&&!touch&&g.player.y<1450)$('#tips').innerHTML='<kbd>J L</kbd> Pivoter <kbd>I K</kbd> Cabrer <kbd>U O</kbd> Tonneau'
+ if(g.map==='highway'&&s==='drive'&&(g.airborne||g.player.y<1450))
+   $('#tips').innerHTML=touch?'← → Décaler · ↑ Plus loin · ↓ Plus près':'<kbd>← →</kbd> Décaler <kbd>↑ ↓</kbd> Portée <kbd>J L</kbd> Pivoter <kbd>I K</kbd> Cabrer <kbd>U O</kbd> Tonneau'
+ if(g.map==='times'&&s==='drive'&&(g.airborne||g.player.y<1450))
+   $('#tips').innerHTML='← 7ᵉ Avenue · Broadway →'+(touch?'':' <kbd>↑ ↓</kbd> Portée')
  if(g.risk>.26)$('#tips').innerHTML='<b class="warning risk">⚠ RELÂCHE LA DIRECTION</b>'
  if(s==='drive'&&g.heli.aim){
    const q=g.heli.aim
@@ -532,7 +536,7 @@ function hud(){
  if(end&&previous!==s){
  $('#modal').hidden=false;$('h1').textContent=g.caught?'ARRÊTÉ !':g.score>best?'RECORD !':g.count?'BILAN':'RATÉ !'
  $('#summary').style.setProperty('--rc',r.color)
- $('#summary').innerHTML='<div class="modalRank"><b>'+r.grade+'</b><span>'+r.word+'</span><em>'+r.emoji+'</em></div><br><small class="resultMap">'+g.spec.name+' · '+MAPS[g.map].icon+' '+MAPS[g.map].name+'</small><br>'+g.count+' véhicules touchés<br>'+g.bursts+' explosions en chaîne<br>'+g.broken+' objets détruits · '+g.damagedShops+' bâtiments touchés'+(g.gasStationBlown?' · <strong>⛽ Station explosée</strong>':g.collapsedTowers?' · <strong>'+g.collapsedTowers+' tour'+(g.collapsedTowers>1?'s':'')+' effondrée'+(g.collapsedTowers>1?'s':'')+'</strong>':'')+'<br><strong>'+cash(g.score)+'</strong>'
+ $('#summary').innerHTML='<div class="modalRank"><b>'+r.grade+'</b><span>'+r.word+'</span><em>'+r.emoji+'</em></div><br><small class="resultMap">'+g.spec.name+' · '+MAPS[g.map].icon+' '+MAPS[g.map].name+'</small><br>'+g.count+' véhicules touchés<br>'+g.bursts+' explosions en chaîne<br>'+g.broken+' objets détruits'+(g.buildings.length?' · '+g.damagedShops+' bâtiments touchés':'')+(g.collapsedTowers?' · <strong>'+g.collapsedTowers+' tour'+(g.collapsedTowers>1?'s':'')+' effondrée'+(g.collapsedTowers>1?'s':'')+'</strong>':'')+'<br><strong>'+cash(g.score)+'</strong>'
  if(g.caught)$('#summary').textContent=g.strikes>=3?'Trois rafales encaissées ! Change de voie dès que le viseur devient rouge.':'Évite de rester coincé contre le trottoir.'
  else $('#summary').innerHTML+='<br>Patrouilles détruites · '+g.patrol.filter(c=>c.burnt).length+' / 2 · Esquives · '+g.dodges+(g.barriersCleared?' · Barrages · '+g.barriersCleared:'')+(g.heli.phase==='wreck'?'<br>Hélico détruit · +50 000 $':'')
  $('#resume').textContent='REJOUER';if(!g.caught)best=Math.max(best,g.score);$('#best').textContent=cash(best)
@@ -939,14 +943,21 @@ function frame(now){
      g.spread=Math.max(g.spread,Math.min(1,reach))
    }
  }
- const target=ratio*(ready?.86:g.state==='drive'?.94-.37*Math.min(1,g.speed/1240):(portrait?.54:.62)-g.spread*(portrait?.19:.20)-(g.collapsedTowers>0?.055:0))
+ const plaza=g.map==='times'&&p.y<740
+ const aiming=g.airborne&&(g.map==='highway'||plaza)
+ const bridge=g.map==='highway'&&g.state==='drive'&&p.y<740
+ const target=ratio*(plaza&&g.state==='drive'?(portrait?.39:.54):bridge?(portrait?.43:.61):ready?.86:g.state==='drive'?.94-.37*Math.min(1,g.speed/1240):(portrait?.54:.62)-g.spread*(portrait?.19:.20)-(g.collapsedTowers>0?.055:0))
  zoom=zoom===null?target:zoom+(target-zoom)*(1-Math.exp(-dt*4))
  const W=Math.round(w/zoom),H=Math.round(h/zoom)
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false}
  const px=.866*(p.x-p.y),py=.5*(p.x+p.y)
  const k=1-Math.exp(-dt*9)
- const tx=ready?px+W*.105:g.state==='drive'?px+Math.min(W*.28,g.airborne?76:68+g.speed*.108):Math.max(-130,Math.min(130,px*.13))
- const ty=ready?py+H*.045:g.state==='drive'?py-(g.airborne?68:56+g.speed*.076):Math.max(-90,Math.min(90,py*.13))
+ const t=g.airborne?g.flightTime():0
+ const ax=g.map==='highway'?p.x+p.vx*t:Math.max(-130,Math.min(g.map==='times'?300:130,p.x+p.vx*t))
+ const ay=p.y+p.vy*t
+ const markX=.866*(ax-ay),markY=.5*(ax+ay)
+ const tx=aiming?(px+markX)*.5:ready?px+W*.105:g.state==='drive'?px+Math.min(W*.28,g.airborne?76:68+g.speed*.108):(plaza?86:0)+Math.max(-130,Math.min(130,px*.13))
+ const ty=aiming?(py-p.z+markY)*.5:ready?py+H*.045:g.state==='drive'?py-(g.airborne?68:56+g.speed*.076):Math.max(-90,Math.min(90,py*.13))
  cx=cx===null?tx:cx+(tx-cx)*k;cy=cy===null?ty:cy+(ty-cy)*k
  drawAwards(dt,w,h,W,H)
  // Live lane-aligned roadblock warning arrow at the exact incoming lane edge!
@@ -996,6 +1007,12 @@ function frame(now){
    ctx.closePath();ctx.clip()
    ctx.drawImage(map,-3300-Math.round(.866*1818*i),-940+909*i)
    ctx.restore()
+ }
+ // Distant cabs on Seventh Avenue pass behind One Times Square.
+ const behindTower=c=>c.avenue&&!c.hit&&c.x<37&&c.y< -192
+ if(plaza)for(const c of g.cars)if(behindTower(c)){
+   ctx.save();ctx.translate(Math.round(.866*(c.x-c.y)),Math.round(.5*(c.x+c.y)))
+   drawCar(ctx,c);ctx.restore()
  }
  for(const b of g.buildings){
    const x=Math.round(.866*(b.x-b.y)),y=Math.round(.5*(b.x+b.y))
@@ -1064,6 +1081,7 @@ function frame(now){
  for(let c of [...g.cars,...g.props,...g.people,...(g.roadblocks||[])].sort((a,b)=>a.x+a.y+(a.z||0)-b.x-b.y-(b.z||0))){
  let x=.866*(c.x-c.y),y=.5*(c.x+c.y)
  if(Math.abs(x-cx)>W/2+120||Math.abs(y-cy)>H/2+140+(c.z||0))continue
+ if(plaza&&behindTower(c))continue
  if(c.halfW){drawRoadblock(ctx,c,g,now);continue}
  if(c.axis){ctx.save();ctx.translate(Math.round(x),Math.round(y));drawWalker(ctx,c,now);ctx.restore();continue}
  if(c.sprite){
@@ -1072,6 +1090,14 @@ function frame(now){
    continue
  }
  ctx.save();ctx.translate(Math.round(x),Math.round(y))
+ if(c.cruise&&!c.hit&&Math.abs(c.vx)>80){
+   // Short trailing highlights keep both flows legible during slow motion.
+   const dir=Math.sign(c.vx)
+   ctx.save();ctx.transform(.866*dir,.5*dir,-.866,.5,0,-6)
+   ctx.fillStyle='#ffe2a872'
+   for(const side of [-8,8])ctx.fillRect(-c.l,side,-Math.abs(c.vx)*.082,1.8)
+   ctx.restore()
+ }
  if(c.player&&g.boost&&g.state==='drive'){
    ctx.transform(.866,-.5,.866,.5,0,-5)
    const jets=c.type==='moto'?[-1]:c.type==='bus'?[-10,8]:[-8,6]
@@ -1089,6 +1115,7 @@ function frame(now){
      ctx.beginPath();ctx.moveTo(i,-c.z);ctx.lineTo(i-.866*(c.vx-c.vy)*r,-c.z+(c.vz-.5*(c.vx+c.vy))*r);ctx.stroke()
    }
  }
+ if(c.avenue&&!c.hit)ctx.globalAlpha=Math.min(1,(Broadway.mouth-c.y)/58)
  drawCar(ctx,c);ctx.restore()
  }
  drawHeli(ctx,g,now,false)
@@ -1096,12 +1123,28 @@ function frame(now){
    ctx.save();ctx.translate(Math.round(px),Math.round(py));drawCar(ctx,p);ctx.restore()
  }
  if(g.airborne){
-   const t=(p.vz+Math.sqrt(p.vz*p.vz+3100*p.z))/1550
-   const ax=Math.max(-130,Math.min(130,p.x+p.vx*t)),ay=p.y+p.vy*t
-   ctx.save();ctx.translate(.866*(ax-ay),.5*(ax+ay));ctx.scale(1,.58);
-   ctx.fillStyle='#ff45284d';ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.fill()
+   if(aiming){
+     // Keep the airborne car easy to find against brightly coloured traffic.
+     ctx.save();ctx.translate(px,py-p.z-40)
+     for(const [color,y] of [['#171933',3],['#ffdf48',0]]){
+       ctx.fillStyle=color;ctx.beginPath()
+       ctx.moveTo(-12,y-8);ctx.lineTo(0,y);ctx.lineTo(12,y-8)
+       ctx.lineTo(12,y-2);ctx.lineTo(0,y+6);ctx.lineTo(-12,y-2);ctx.fill()
+     }
+     ctx.restore()
+   }
+   const landing={...p,x:ax,y:ay,z:0}
+   const linedUp=aiming&&g.cars.some(c=>c.cruise&&!c.hit&&Math.abs(c.x+c.vx*t-ax)<75&&ClubPhysics.contact(landing,{...c,x:c.x+c.vx*t,y:c.y+c.vy*t}))
+   const color=aiming&&!linedUp?'#89edff':'#ffdf48'
+   ctx.save();ctx.translate(markX,markY);ctx.scale(1,.58)
+   ctx.fillStyle=aiming&&!linedUp?'#2cdcff33':'#ff45284d'
+   ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.fill()
+   ctx.strokeStyle='#151932dc';ctx.lineWidth=7;ctx.stroke()
+   ctx.strokeStyle=color;ctx.lineWidth=linedUp?5:3
+   if(!linedUp)ctx.setLineDash([6,4])
+   ctx.stroke()
    ctx.fillStyle='#fff9dc';ctx.fillRect(-10,-2,20,4);ctx.fillRect(-2,-10,4,20)
-   ctx.strokeStyle='#ffdf48';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.stroke();ctx.restore()
+   ctx.restore()
  }
  if(ready){
  ctx.save();ctx.translate(Math.round(px),Math.round(py-36+Math.sin(now/230)*2))

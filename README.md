@@ -45,16 +45,20 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 | [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrows. Hold Space to boost and press R to roll. Shift glides in Free Flight or fires in Mission. In Free Flight, press E to land on water and E near a buoy to explore on foot. | [sky.js](sky.js), [glide.js](glide.js), [shore.js](shore.js), [cumulus.js](cumulus.js), [aircraft.js](aircraft.js) |
 | [Super Strike](https://sambel.github.io/crash-club/#foot) | Six-a-side football. Move with the arrows and sprint with Shift. X passes or switches players, V lobs, and C charges a shot or tackles. | [foot.js](foot.js), [foot.html](foot.html) |
 | [HEAT](https://sambel.github.io/crash-club/#heat) | Place reinforcements on the + markers, start the wave, and protect the convoy until it reaches the bridge. Press D to call the drone, then aim at the sniper. | [heat.js](heat.js), [crew.js](crew.js), [heat-radio.js](heat-radio.js) |
-| [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← → and cycle maps with M. Press Space to launch and again to detonate. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
+| [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← → and cycle maps with M. Press Space to launch and again to detonate. Use the arrows to aim your landing. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
 | [Salon GP](https://sambel.github.io/crash-club/#salon) | Hold ↑ to accelerate, use ↓ while turning to drift, and press Space to bump a rival. Stay on screen to survive. | [salon.js](salon.js), [play.js](play.js) |
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Race for three laps. Drive with the arrows, drift with Space, and press Shift for an emergency boost when prompted. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
 | [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or F to fire, press Space to jump, and slide with Shift. Press M or tap the minimap to pause and see your objective. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
 **Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway)
 
+On **Highway**, watch for openings between the moving groups of cars. Use ← → to move across the bridge and ↑ ↓ to aim farther or closer. Release to keep your target. A gold marker predicts a vehicle under you. In **New York**, choose between the oncoming taxis on Seventh Avenue and the diagonal flow along Broadway. The red steps mark the plaza between them. Heavy impacts can start a fire, while lighter hits crumple metal.
+
 ### Your first stop in Sky Bandits
 
-Choose **Vol libre**. Hold ↑ to climb through the clouds to 500 m. Press **E** (Y on a gamepad, **AMERRIR** on touch) to descend to the water. Use ↑ to taxi, ↓ to slow down, and ← → to turn. A red buoy marks a nearby island. Press **E** again or tap **ACCOSTER** to go ashore.
+Choose **Vol libre**. Each departure generates a new archipelago. The diamond chart records your discoveries for this flight. Look for little harbours, lighthouses and whales. Hold ↑ or push the stick up for about 13 seconds to fly through the clouds and watch the wings fold into a rocket. Hold ↓ to return at your own pace. The plane unfolds automatically.
+
+Press **E** (Y on a gamepad, **REDESCENDRE** or **AMERRIR** on touch) to descend all the way to the water. Press again to cancel the approach. Use ↑ to taxi, ↓ to slow down, and ← → to turn. A red buoy marks a nearby island. Press **E** again or tap **ACCOSTER** to go ashore.
 
 Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The three shells on each beach play a melody. Take your time. When the jetty is out of view, follow the little plane at the edge of the screen. Return to the jetty and press **E** or tap **EMBARQUER**. Hold Space, RT, or **DÉCOLLER** to take off.
 

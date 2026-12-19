@@ -12,7 +12,7 @@ function masonry(b){
   }
 }
 function triggerCollapse(g,b,ix,iy,depth=0){
-  if(b.collapsing||b.collapsed||!b.tall||(g.collapsedTowers||0)>=6)return
+  if(b.collapsing||b.collapsed||!b.tall||(g.collapsedTowers||0)>=2)return
   b.collapsing=true;b.collapseT=0;b.nextDust=0;b.dominoDepth=depth
   // Topple toward the main intersection / Broadway!
   const tx=-b.x,ty=-b.y,td=Math.max(1,Math.hypot(tx,ty))
@@ -23,11 +23,11 @@ function triggerCollapse(g,b,ix,iy,depth=0){
   const screenDx=.866*(ux-uy)
   b.leanDir=screenDx>=0?1:-1
   g.collapsedTowers=(g.collapsedTowers||0)+1
-  const bonus=b.gasStation?300000:b.landmark?250000:150000
+  const bonus=b.landmark?250000:150000
   g.award({x:b.x,y:b.y,z:b.h*.55,building:b},bonus,true)
   g.events.push({x:b.x,y:b.y,z:b.h*.3,power:2,kind:'tower'})
   if(g.state==='crash')g.timeLeft=Math.max(g.timeLeft,3.2)
-  g.towerBanner={name:b.gasStation?'STATION-ESSENCE EXPLOSÉE !':b.landmark?'ONE TIMES SQUARE EFFONDRÉE !':'TOUR EFFONDRÉE !',age:0,bonus,icon:b.gasStation?'⛽':'🏢'}
+  g.towerBanner={name:b.landmark?'ONE TIMES SQUARE EFFONDRÉE !':'TOUR EFFONDRÉE !',age:0,bonus,icon:'🏢'}
 }
 function stepCollapses(g,h){
   for(const b of g.buildings){
@@ -44,8 +44,8 @@ function stepCollapses(g,h){
     if(f>=1){
       b.collapsing=false;b.collapsed=true;b.dirty=true
       g.events.push({x:b.fallX,y:b.fallY,z:12,power:2,kind:'towerSlam'})
-      g.wave({x:b.fallX,y:b.fallY,z:10},245,1.08)
-      for(const o of g.props)if(!o.broken&&Math.hypot(o.x-b.fallX,o.y-b.fallY)<185)g.breakProp(o)
+      g.wave({x:b.fallX,y:b.fallY,z:10},133,.67)
+      for(const o of g.props)if(!o.broken&&Math.hypot(o.x-b.fallX,o.y-b.fallY)<108)g.breakProp(o)
       // Domino impact into adjacent skyscrapers (1 crisp domino hop so focal towers collapse dramatically!)
       if(b.dominoDepth<1){
         for(const other of g.buildings){
@@ -90,7 +90,7 @@ function strikeShop(g,b,x,y,z,energy,depth=0){
   g.events.push({x,y,z,power:Math.min(1.1,.28+energy/480),kind:'wall'})
   if(broken>=8)g.falls.push({x,y,z,delay:.19,force:Math.min(1,broken/65)})
   // If enough structural base is blown out of a tall skyscraper, bring the whole tower down!
-  if(b.tall&&(b.baseLoss>=22||b.removed>=44)){
+  if(b.tall&&(b.baseLoss>=49||b.removed>=104)){
     triggerCollapse(g,b,x,y,depth)
   }
 }
