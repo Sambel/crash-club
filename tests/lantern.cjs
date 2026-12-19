@@ -6,6 +6,7 @@ world.window=world
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../lantern.js'),'utf8'),world)
 const {Night,need,describe,BOSS_AT,SKILLS,PASSIVES}=world.Lantern
 const still={x:0,y:0}
+const {hypot,abs}=Math
 
 // Une nuit vide : les apparitions sont repoussées pour isoler une scène.
 function quiet(seed=1){
@@ -166,6 +167,36 @@ console.log('OK le Roi des Ombres arrive à 6:00 et sa chute fait lever l’aube
  assert.equal(g.gems.reduce((s,x)=>s+x.value,0),300)
 }
 console.log('OK 260 gemmes au sol au plus, aucune expérience perdue')
+
+// 9 bis. Aspiration : un héros immobile attire les gemmes et les objets à sa portée,
+// sans jamais dépasser le héros ni avaler ce qui reste hors du rayon.
+for(const hz of [30,60,144]){
+ const g=quiet(),h=g.hero
+ h.x=300;h.y=0;h.hp=50 // loin de la lanterne, qui soigne
+ g.addGem(h.x+g.reach-2,h.y,3)
+ g.addGem(h.x,h.y-g.reach*.6,1)
+ g.addGem(h.x+g.reach+30,h.y,9)
+ g.items.push({kind:'chicken',x:h.x-g.reach+4,y:h.y,pull:false,vx:0,vy:0})
+ const start=h.x,seen=[]
+ for(let i=0;i<hz*1.5;i++){
+  g.step(1/hz,still)
+  for(const gm of g.gems)if(gm.pull)seen.push(hypot(gm.x-h.x,gm.y-h.y))
+ }
+ assert.equal(h.x,start,'le héros n’a pas bougé')
+ assert.equal(g.xp,4,`les deux gemmes proches sont avalées à ${hz} Hz`)
+ assert.equal(g.gems.length,1,'la gemme lointaine reste au sol')
+ assert.equal(g.gems[0].pull,false)
+ assert.equal(g.items.length,0,'le poulet est aspiré lui aussi')
+ assert.equal(h.hp,80)
+ assert.ok(seen.every(d=>d<=g.reach+8),'une gemme aspirée ne s’envole pas loin')
+}
+{
+ const g=quiet()
+ const base=g.reach
+ g.passives.aimant=2
+ assert.ok(abs(g.reach-base*1.7)<1e-9,'l’aimant élargit le rayon')
+}
+console.log('OK les gemmes et les objets sont aspirés par le héros')
 
 // 10. Équilibre : un gardien qui garde ses distances et revient chercher les gemmes voit l'aube.
 // Le pilote s'écarte des ombres collées, marche vers les autres, évite le roi et ses impacts.

@@ -76,7 +76,7 @@ class Night{
  // ---- Statistiques dérivées des améliorations passives ----
  get might(){return 1+.1*(this.passives.force||0)}
  get haste(){return 1-.07*(this.passives.entrainement||0)}
- get reach(){return 26*(1+.35*(this.passives.aimant||0))}
+ get reach(){return 48*(1+.35*(this.passives.aimant||0))}
  get armor(){return this.passives.armure||0}
  get speed(){return this.hero.speed*(1+.08*(this.passives.bottes||0))}
  stats(id){return SKILLS[id].stats(this.skills[id])}
@@ -242,11 +242,11 @@ class Night{
    this.emit('victory',{x:f.x,y:f.y})
    return
   }
-  if(f.elite)this.items.push({kind:'chest',x:f.x,y:f.y})
+  if(f.elite)this.items.push({kind:'chest',x:f.x,y:f.y,pull:false,vx:0,vy:0})
   else{
    const r=this.random()
-   if(r<.006)this.items.push({kind:'chicken',x:f.x,y:f.y})
-   else if(r<.009)this.items.push({kind:'horn',x:f.x,y:f.y})
+   if(r<.006)this.items.push({kind:'chicken',x:f.x,y:f.y,pull:false,vx:0,vy:0})
+   else if(r<.009)this.items.push({kind:'horn',x:f.x,y:f.y,pull:false,vx:0,vy:0})
   }
   this.addGem(f.x,f.y,f.elite?f.xp*6:f.xp)
  }
@@ -416,20 +416,23 @@ class Night{
  // ---- Ramassage ----
  collect(dt){
   const h=this.hero,reach=this.reach
-  for(const g of this.gems){
-   const dx=h.x-g.x,dy=h.y-g.y,d=hypot(dx,dy)
-   if(d<reach)g.pull=true
-   if(g.pull){
-    const v=hypot(g.vx,g.vy)+dt*420
-    g.vx=dx/(d||1)*v;g.vy=dy/(d||1)*v
-    g.x+=g.vx*dt;g.y+=g.vy*dt
-    if(d<h.r+3){g.taken=true;this.gain(g.value)}
-   }
+  // Aspiration : dès qu'une gemme ou un objet entre dans le rayon, il fait un petit saut en arrière
+  // puis file vers le héros de plus en plus vite, jusqu'à être avalé.
+  const suck=(g,grab)=>{
+   const dx=h.x-g.x,dy=h.y-g.y,d=hypot(dx,dy),ux=dx/(d||1),uy=dy/(d||1)
+   if(!g.pull&&d<reach){g.pull=true;g.vx=-ux*70;g.vy=-uy*70}
+   if(!g.pull)return
+   const toward=g.vx*ux+g.vy*uy,v=toward+dt*900
+   g.vx=ux*v;g.vy=uy*v
+   const stepLen=hypot(g.vx,g.vy)*dt
+   if(v>0&&stepLen>=d-h.r){g.x=h.x;g.y=h.y}else{g.x+=g.vx*dt;g.y+=g.vy*dt}
+   if(hypot(h.x-g.x,h.y-g.y)<h.r+grab)g.taken=true
   }
+  for(const g of this.gems){suck(g,3);if(g.taken)this.gain(g.value)}
   this.gems=this.gems.filter(g=>!g.taken)
   for(const it of this.items){
-   if(hypot(h.x-it.x,h.y-it.y)>h.r+7)continue
-   it.taken=true
+   suck(it,7)
+   if(!it.taken)continue
    if(it.kind==='chicken'){h.hp=min(h.maxHp,h.hp+30);this.emit('heal')}
    else if(it.kind==='horn'){for(const g of this.gems)g.pull=true;this.emit('horn')}
    else if(it.kind==='chest'){const up=this.upgrades()[0];if(up){this.apply(up);this.emit('chest',{up})}}
