@@ -2,6 +2,18 @@
 
 Notable changes to Pixel Club. The game guide for Robo Raid is [docs/ROBO-RAID.md](docs/ROBO-RAID.md).
 
+## Unreleased — Gardiens de la Lanterne
+
+### Added
+
+- **A tenth cartridge, Gardiens de la Lanterne** (`#lanterne`). It is a top-down survival game set in a heroic-fantasy village at night. See the [game guide](docs/LANTERNE.md).
+  - The guardian is a warrior whose skills strike on their own: sword, whirling axes, throwing knives, war cry, seismic hammer, spiked shield, javelin and fire flask. Seven passives complete the set.
+  - Shadows drop experience gems. Each level offers three cards, with at least one skill while one can still be learned or improved.
+  - The night brings ombrelins, zigzagging bats, tough ghouls and charging boars. Elites drop chests, and rings of shadows close in. At 6:00 the Shadow King summons his minions and slams the ground. Defeating him brings dawn.
+  - The night is dark except around the guardian, the lantern and the flames. Hits show damage numbers, particles and screen shake, and each sound is short and rate-limited.
+  - Keyboard (WASD, ZQSD, arrows), a touch stick that appears under the finger, and gamepad. Records are saved in `lanternRecord`.
+  - `tests/lantern.cjs` tests the simulation without a browser. `tests/arcade.cjs` now opens ten games.
+
 ## Unreleased — Robo Raid loot and recoil
 
 ### Changed

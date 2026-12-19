@@ -9,7 +9,8 @@ const games=[
  ['pocket','POCKET','GP','COURSE  ·  3 TOURS','Pocket GP'],
  ['raid','ROBO','RAID','TIR  ·  6 ÉTAGES','Robo Raid'],
  ['monster','MONSTER','TRUCK','FREESTYLE  ·  ARÈNE','Monster Truck'],
- ['slide','SPLASH','WORLD','TOBOGGAN  ·  8 PAYS','Splash World']
+ ['slide','SPLASH','WORLD','TOBOGGAN  ·  8 PAYS','Splash World'],
+ ['lanterne','GARDIENS','LANTERNE','SURVIE  ·  UNE NUIT','Lanterne']
 ]
 const ink='#14132e',white='#fffbe7',gold='#ffd433',pink='#ff3864'
 let ctx,seed
@@ -238,6 +239,7 @@ function paint(canvas,id,card=false){
    ctx.restore();return
  }
  if(id===6){Robots.cover(ctx,W,H,card);return}
+ if(id===9){Lantern.cover(ctx,W,H,card);return}
  id--
  ctx.translate(Math.round(W*(card?.5:narrow?.58:.71)-63),card?-3:0)
  if(narrow&&!card&&id){rect(-330,128,760,85,'#252044')}
