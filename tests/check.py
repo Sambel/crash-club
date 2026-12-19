@@ -17,7 +17,7 @@ def require(condition, message):
 
 
 def verify(html):
-    for screen in ['arcade', 'sky', 'foot', 'club', 'pocket', 'raid', 'monster']:
+    for screen in ['arcade', 'sky', 'foot', 'club', 'pocket', 'raid', 'monster', 'lanterne']:
         require(html.count(f'<template id="tpl-{screen}">') == 1, screen)
     for marker in ('/*BANK*/{}', '<!-- BUILD_CSP -->', '<script src=', 'Derniere-Sortie.mp3'):
         require(marker not in html, f'Ressource non assemblée : {marker}')
@@ -93,7 +93,7 @@ raid_levels()
 with tempfile.TemporaryDirectory() as temp:
     target = Path(temp)
     for pattern in ('*.js', '*.woff2', '*LICENSE.txt', '*.mp3', 'build*.py',
-                    'shell.html', 'arcade.html', 'foot.html', 'sky.html', 'pocket.html', 'raid.html', 'monster.html'):
+                    'shell.html', 'arcade.html', 'foot.html', 'sky.html', 'pocket.html', 'raid.html', 'monster.html', 'lantern.html'):
         for file in ROOT.glob(pattern):
             shutil.copyfile(file, target / file.name)
     for folder in ('vendor', 'sounds'):
