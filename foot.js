@@ -63,6 +63,7 @@ function stop(done){
 let beforePause
 function pause(){
  if(phase==='end')return
+ MenuSound.pause(phase!=='paused')
  if(phase==='paused'){
   $('#overlay').hidden=true;phase=beforePause
   music();return
@@ -170,9 +171,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&moving())p
 $('#intro button').onclick=start;$('#pause').onclick=pause
 $('#resume').onclick=()=>{if(phase==='end'){reset();start()}else pause()}
 $('#audio').onclick=e=>{
- sound=!sound
+ sound=!sound;MenuSound.setMuted(!sound)
  e.currentTarget.setAttribute('aria-pressed',String(sound));e.currentTarget.textContent=sound?'♫':'×'
- if(!sound)ac?.suspend();else{music();sfx(440,880,.2)}
+ if(!sound)ac?.suspend();else music()
 }
 const joystick=$('#stick')
 let pointer

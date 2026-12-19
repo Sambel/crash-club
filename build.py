@@ -61,6 +61,7 @@ s += template('pocket','<style>'+pocket)
 for f in ['press-start-2p', 'barlow-condensed']:
     name = f + '.woff2'
     s = s.replace(name, 'data:font/woff2;base64,' + encode(name))
+s += script('vendor/cuelume/cuelume')+script('menu-sound')
 s += script('router')+script('cars')+script('audio')
 for f in ['city','pursuit','damage','physics','fx','salon','crew','heat','heat-radio','play']:
     s += script(f,('club','monster') if f == 'physics' else 'club')
@@ -72,7 +73,7 @@ s += '</body></html>'
 # Keep unrelated files from the workspace out of the public release.
 sounds = ['bong1','crash','glass_breaking','mechanical_explosion','midnight','neon','skid','thud2','yell']
 s = s.replace('/*BANK*/{}',json.dumps({name:encode('sounds/'+name+'.mp3') for name in sounds}))
-for license in ['vendor/ply2d/LICENSE','press-start-2p-LICENSE.txt','barlow-condensed-LICENSE.txt']:
+for license in ['vendor/cuelume/LICENSE','vendor/ply2d/LICENSE','press-start-2p-LICENSE.txt','barlow-condensed-LICENSE.txt']:
     s += '\n<!-- '+Path(license).read_text(encoding='utf-8')+' -->'
 bundle = secure(s)
 Path('index.html').write_bytes(bundle.encode('utf-8'))

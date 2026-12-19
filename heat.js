@@ -84,7 +84,7 @@ class Heat{
   if(this.state!=='drive'||this.escape!==null)return
   if(i===4){
    if(!this.prep)return
-   if(!this.sites.some(s=>s.level)){this.note('Appelle un équipage avant de lancer la vague');return}
+   if(!this.sites.some(s=>s.level)){this.note('Appelle un équipage avant de lancer la vague');this.onRefusal?.();return}
    if(!this.preview?.level)this.preview=null
    this.prep=false;this.wave++;this.left=waves[this.wave-1].count;this.timer=0
    this.roofsLeft=this.wave===1?0:this.wave<4?1:2
@@ -95,7 +95,7 @@ class Heat{
   }
   if(this.prep)return
   if(i===2&&this.escort<=0){
-   if(this.money<65){this.note('Escorte • 65 $ nécessaires');return}
+   if(this.money<65){this.note('Escorte • 65 $ nécessaires');this.onRefusal?.();return}
    this.money-=65;this.escort=9;this.support={lane:55,row:105,unit:units[0],level:2,cd:0,joined:this.chaseTime};this.note('Escorte • 9 secondes');this.sound?.pickup('nitro')
   }
   if(i===3&&this.emp<=0&&this.enemies.length){
@@ -116,8 +116,8 @@ class Heat{
   this.money-=offer.price
   if(!site.level){site.joined=this.chaseTime;site.entering=true}
   site.unit=offer.unit;site.level=offer.level;site.flash=site.entering?mergeTime+.65:1.2
-  this.tone(350,1200,.22,.16)
   this.note(site.unit.name+(site.entering?' • renfort appelé':' • niveau '+site.level))
+  return true
  }
  spawn(){
   const wave=waves[this.wave-1],n=wave.count-this.left--

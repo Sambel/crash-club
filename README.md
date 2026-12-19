@@ -1,6 +1,6 @@
 # Pixel Club
 
-Eight pixel art arcade games in a single HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
+Pixel Club is an offline arcade and a starting point for making new games. Eight pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
 
 **[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
@@ -33,6 +33,8 @@ python3 build.py
 ```
 
 On Windows, run `py -3 build.py`. The build uses only the Python standard library. It also creates `Pixel-Club.html`, a portable copy of `index.html`. Neither the game nor the build requires npm, a server, or an API key.
+
+**Menu sounds.** Use the speaker at the top of the arcade to switch interface sounds on or off across games. Try the arrows in the library, then change a vehicle, paint and map in Crash Club. [Cuelume](vendor/cuelume/README.md) synthesizes the feedback locally. Game music and action effects have their own controls.
 
 **Try a first edit.** Find `const thrust` in [glide.js](glide.js) and change the boost speed from 155 to 175. Rebuild, open Sky Bandits, choose **Vol libre** (Free Flight), and hold Space. For a visual change, try [repainting the biplane](vendor/ply2d/README.md#repaint-the-biplane).
 
@@ -76,6 +78,8 @@ Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The thre
 ## Make a game in the same style
 
 Crash Club aims for a Hollywood stunt. Sky Bandits captures the freedom of flying inches above the waves. Both draw on the miniature silhouettes of [Sprite Stacking](https://sprite-stacking.dev/). Each uses camera movement, sound, and the way the world reacts to give players a different feeling.
+
+Start with the [reusable game patterns](docs/GAME-PATTERNS.md) for an example of each mechanic, shared menu sounds, and the complete cartridge checklist.
 
 1. Explore the [art direction guide](docs/DIRECTION-ARTISTIQUE.md) for palettes, effects, and the code behind them.
 2. Browse the [original prompts and reusable briefs](docs/PROMPTS.md), including [a first-person shooter concept](docs/PROMPTS.md#a-first-person-shooter).

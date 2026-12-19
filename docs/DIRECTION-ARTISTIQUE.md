@@ -30,6 +30,10 @@ These colors come directly from the games. Choose the combination that suits the
 
 Use **Press Start 2P** for a prominent number or a short command. **Barlow Condensed** leaves more room for labels, speech bubbles, and controls. Pair a warning color with a shape or motion that points toward the threat.
 
+## Menu feedback
+
+A cartridge clicks into place, a paint change makes a small pop, and a circuit slides into view. Give each decision a distinct sound and keep continuous motion quiet. The [interaction guide](GAME-PATTERNS.md#give-each-menu-action-one-sound) maps these sounds to the shared helper.
+
 ## Crash Club — a Hollywood stunt
 
 [See the pileup](images/crash-autoroute.jpg) · [Play the highway map](https://sambel.github.io/crash-club/#highway)

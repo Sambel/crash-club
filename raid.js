@@ -2794,6 +2794,7 @@ let lockMisses=0
 function lockPointer(){if(!touch&&document.pointerLockElement!==view)view.requestPointerLock?.()?.catch?.(()=>{})}
 document.addEventListener('pointerlockerror',()=>lockMisses++)
 function pause(){
+ if(state==='live'||state==='paused')MenuSound.pause(state==='live')
  if(state==='paused'){
   $('#plan').hidden=true;$('#stars').hidden=false
   state='live';$('#report').hidden=$('#back').hidden=true;$('#hud').hidden=$('#pause').hidden=false
@@ -2812,6 +2813,7 @@ function pause(){
  $('#again').textContent='REPRENDRE';$('#again').onclick=pause
 }
 function toTitle(){
+ MenuSound.play('back')
  $('#plan').hidden=true;$('#stars').hidden=false
  record();state='title';load(0);score=0
  $('#report').hidden=$('#hud').hidden=$('#pause').hidden=true;$('#opening').hidden=$('#back').hidden=false
@@ -2821,7 +2823,7 @@ $('#go').onclick=()=>begin(0)
 $('#pause').onclick=pause
 $('#radar').onclick=pause
 $('#sound').onclick=()=>{
- sound=!sound;$('#sound').setAttribute('aria-pressed',sound);$('#sound').style.opacity=sound?1:.5
+ sound=!sound;MenuSound.setMuted(!sound);$('#sound').setAttribute('aria-pressed',sound);$('#sound').style.opacity=sound?1:.5
  if(musicGain)musicGain.gain.value=sound?.5:0
  if(sound)initSound()
 }

@@ -107,7 +107,9 @@ function start(){
  if(mode==='race'&&!paused)return
  if(mode==='finish')init()
  ac??=new AudioContext();ac.resume();if(!muted)music.play().catch(()=>{})
- paused=false;mode='race';menu('','','');beep(540)
+ if(paused&&window.MenuSound)MenuSound.pause(false)
+ else beep(540)
+ paused=false;mode='race';menu('','','')
 }
 function saveMe(){
  if(!rescue||mode!=='race'||paused||time-lastRisk>.5)return
@@ -117,9 +119,10 @@ function saveMe(){
 $('#warning').onpointerdown=saveMe
 function pause(){if(mode!=='race')return
  if(paused)return start()
+ window.MenuSound?.pause(true)
  paused=true;keys.clear();music.pause();menu('PAUSE','GRAND PRIX DU SALON','REPRENDRE ▶')}
 $('#pause').onclick=pause;$('#go').onclick=start;$('#reset').onclick=()=>{init();start()}
-$('#sound').onclick=()=>{muted=!muted;music.muted=muted;$('#sound').textContent=muted?'♫ OFF':'♫ ON'}
+$('#sound').onclick=()=>{muted=!muted;window.MenuSound?.setMuted(muted);music.muted=muted;$('#sound').textContent=muted?'♫ OFF':'♫ ON'}
 onkeydown=e=>{
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
  if(!e.repeat){

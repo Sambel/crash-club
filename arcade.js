@@ -239,15 +239,7 @@ function paint(canvas,id,card=false){
   ball(142,46,1.22);shine(124,29,5);shine(158,65,4)
  }
 }
-let selected=0,ac,sound=true
-function chirp(){
- if(!sound)return
- ac??=new AudioContext();ac.resume()
- const o=ac.createOscillator(),v=ac.createGain()
- o.type='square';o.frequency.value=470+selected*84;v.gain.value=.028
- o.connect(v).connect(ac.destination);o.start();o.frequency.setValueAtTime(o.frequency.value*1.5,ac.currentTime+.05)
- v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.15);o.stop(ac.currentTime+.16)
-}
+let selected=0
 const boxes=games.map((game,i)=>{
  const btn=document.createElement('button')
  btn.className='box'
@@ -260,7 +252,8 @@ const boxes=games.map((game,i)=>{
  }
  $('#library').append(btn);return btn
 })
-function select(i,beep=true){
+function select(i,step=i-selected){
+ if(step)MenuSound.play('game',step)
  selected=i
  const [hash,a,b,tag]=games[i]
  $('#bill h1 span').textContent=a;$('#bill h1 span+span').textContent=b
@@ -268,18 +261,30 @@ function select(i,beep=true){
  $('#play').href='#'+hash
  boxes.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
  paint($('#scene'),i)
- if(beep)chirp()
 }
-$('#sfx').onclick=()=>{sound=!sound;$('#waves').style.opacity=sound?1:.15;$('#sfx').setAttribute('aria-pressed',sound);chirp()}
+function showSound(){
+ $('#waves').style.opacity=MenuSound.enabled?1:.15
+ $('#sfx').setAttribute('aria-pressed',String(MenuSound.enabled))
+}
+showSound()
+$('#sfx').onclick=()=>{MenuSound.toggle();showSound()}
 $('#full').hidden=!document.fullscreenEnabled
-$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})
+$('#full').onclick=async()=>{
+ const exit=!!document.fullscreenElement
+ try{
+  if(exit)await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()
+  MenuSound.play('toggle',exit?-1:1)
+ }catch{MenuSound.play('error')}
+}
 onkeydown=e=>{
  if(['ArrowRight','ArrowLeft'].includes(e.code)){
-  e.preventDefault();select((selected+(e.code==='ArrowRight'?1:games.length-1))%games.length)
+  const step=e.code==='ArrowRight'?1:-1
+  e.preventDefault();select((selected+step+games.length)%games.length,step)
   boxes[selected].focus({preventScroll:true})
  }else if(e.key==='Enter'&&e.target===document.body)$('#play').click()
 }
-select(0,false)
+select(0)
 const resize=new ResizeObserver(()=>{paint($('#scene'),selected);boxes.forEach((b,i)=>paint(b.querySelector('canvas'),i,true))})
 resize.observe($('#show'));resize.observe($('#library'))
 })()

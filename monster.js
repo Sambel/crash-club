@@ -454,6 +454,7 @@ function draw(dt){
 }
 function toggle(){
  active=!active
+ if(started)MenuSound.pause(!active)
  if(active){
    if(!started){car.a=car.pitch=0}
    if(!muted&&window.AudioContext){sound??=makeSound();sound.unlock()}
@@ -471,7 +472,7 @@ const rampTip='Prends le mur de face pour un looping, en biais pour un saut lat�
 $('#playPanel p').textContent=(touch?'Touche FLIP en vol pour un salto. ':'↑ Gaz · ↓ Frein / recul · ← → Tourner · Espace Turbo. ')+rampTip
 $('#go').onclick=$('#pause').onclick=toggle
 $('#audio').onclick=()=>{
- muted=!muted
+ muted=!muted;MenuSound.setMuted(muted)
  $('#audio').textContent=muted?'MUET':'SON'
  $('#audio').setAttribute('aria-pressed',String(!muted))
  if(active&&!muted&&window.AudioContext){sound??=makeSound();sound.unlock()}

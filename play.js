@@ -229,9 +229,10 @@ const mapPills={}
   mapPills[id]={btn,fx:btn.querySelector('.vfx'),m}
  })
 }
-function selectMap(id,withFx=false){
+function selectMap(id,withFx=false,step=mapOrder.indexOf(id)-mapOrder.indexOf(selectedMap)){
  if(!mapOrder.includes(id))return
  const lastKey=vehicleKey()
+ if(withFx&&id!==selectedMap)MenuSound.play('circuit',step)
  crossing=withFx&&inCrash()&&circuits.includes(id)&&id!==selectedMap&&!matchMedia('(prefers-reduced-motion:reduce)').matches?{old:map,t:0}:null
  selectedMap=id
  const changeGarage=lastKey!==vehicleKey()
@@ -265,12 +266,8 @@ function selectMap(id,withFx=false){
  }
  syncPaint()
  if(withFx){
-  ensureAudio()
   const c=mapPills[id]
   burstFx(c.fx,c.m.accent,14)
-  const root=({mars:165,docks:247,nova:392,times:520,miami:440})[id]||360
-  tone(root,root*2,.24,.13)
-  if(crossing){tone(0,0,.37,.075,true);setTimeout(()=>tone(root*1.5,root*3,.21,.08),166)}
  }
 }
 const pickerCards={}
@@ -311,8 +308,9 @@ const pickerCards={}
 function fillStats(card){
  for(const el of card.querySelectorAll('[data-fill]'))el.style.width=el.dataset.fill+'%'
 }
-function selectVehicle(id,withFx=false,center=true){
+function selectVehicle(id,withFx=false,center=true,step=vehicleOrder.indexOf(id)-vehicleOrder.indexOf(selectedVehicle)){
  if(!availableVehicles().includes(id))return
+ if(withFx&&id!==selectedVehicle)MenuSound.play('vehicle',step)
  selectedVehicle=id
  try{localStorage.setItem(vehicleKey(),id)}catch{}
  vehicleOrder.forEach(k=>{
@@ -325,23 +323,19 @@ function selectVehicle(id,withFx=false,center=true){
  }
  syncPaint(center)
  if(withFx){
-  ensureAudio()
   const c=pickerCards[id]
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
    c.card.animate([{transform:'translateY(-10px) scale(.92)'},{transform:'translateY(-16px) scale(1.16) rotate(-3deg)',offset:.35},{transform:'translateY(-10px) scale(1.08) rotate(-1.5deg)'}],{duration:340})
   }
   burstFx(c.fx,c.v.accent,18)
-  if(c.v.lean<0){tone(340,940,.22,.16);setTimeout(()=>tone(620,1280,.18,.14),70)}
-  else if(id==='bus'||id==='vault'){tone(82,58,.36,.22);tone(164,158,.24,.15);setTimeout(()=>tone(198,190,.2,.14),120)}
-  else{tone(140,340,.24,.18);setTimeout(()=>tone(440,760,.18,.14),60)}
  }
 }
-for(const [id,d] of [['#modelPrev',-1],['#modelNext',1]]){
- $(id).onclick=()=>{
-   const ids=availableVehicles()
-   selectVehicle(ids[(ids.indexOf(selectedVehicle)+ids.length+d)%ids.length],true)
- }
+function stepVehicle(step){
+ const ids=availableVehicles()
+ selectVehicle(ids[(ids.indexOf(selectedVehicle)+ids.length+step)%ids.length],true,true,step)
 }
+$('#modelPrev').onclick=()=>stepVehicle(-1)
+$('#modelNext').onclick=()=>stepVehicle(1)
 function syncPaint(center=true){
  const crash=inCrash()
  for(const [id,finishes] of Object.entries(ClubPaint)){
@@ -371,8 +365,7 @@ function cyclePaint(id,step){
  else syncPaint(false)
  pickPop=.28
  burstFx(pickerCards[id].fx,paintColor(finishes[index].body),10)
- ensureAudio()
- tone(460+index*110,950,.15,.1)
+ MenuSound.play('paint',step)
 }
 function drawPicker(now){
  availableVehicles().forEach((id,idx)=>{
@@ -476,7 +469,7 @@ function runAction(){
  if(g.state==='done'){reset();return}
  if(paused){pause();return}
  if(g.map==='heat'){
-  if(g.state==='ready'){g.state='drive';g.sound=mix;g.tone=tone}
+  if(g.state==='ready'){g.state='drive';g.sound=mix;g.tone=tone;g.onRefusal=()=>MenuSound.play('error')}
   else g.select(4)
   return
  }
@@ -496,7 +489,7 @@ function runAction(){
 }
 function pause(){
  if(g.state==='done')return
- paused=!paused;syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE'
+ paused=!paused;MenuSound.pause(paused);syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE'
  if(g.map==='heat')$('#summary').textContent='Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.'
  else if(g.map==='salon')$('#summary').textContent='↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.'
  else {
@@ -507,7 +500,7 @@ function pause(){
 }
 $('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=$('#heatRoute').onclick=pause
 let musicOn=true
-$('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn));syncRadio();syncMobileMusic()}
+$('#music').onclick=()=>{$('#music').setAttribute('aria-pressed',String(musicOn=!musicOn));MenuSound.play('toggle',musicOn?1:-1);syncRadio();syncMobileMusic()}
 let drag
 canvas.onpointerdown=e=>{
  if(g.map==='salon'||!g.airborne)return
@@ -520,7 +513,7 @@ canvas.onpointermove=e=>{
  g.player.tilt=drag.b+(drag.y-e.clientY)*.028
 }
 canvas.onlostpointercapture=()=>drag=null
-$('#sound').onclick=()=>{muted=!muted;$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted));syncRadio();syncMobileMusic()}
+$('#sound').onclick=()=>{muted=!muted;MenuSound.setMuted(muted);$('#waves').style.opacity=muted?.15:1;$('#sound').setAttribute('aria-pressed',String(muted));syncRadio();syncMobileMusic()}
 onkeydown=e=>{
  if(arm.open||e.target.closest?.('.siteBtn,#heatRoute,#modal aside button,#heatRadio button')&&['Space','Enter'].includes(e.code))return
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape','KeyR','KeyP'].includes(e.code))e.preventDefault()
@@ -529,13 +522,13 @@ onkeydown=e=>{
  if(g.map==='heat'&&g.state==='drive'&&!paused&&/^Digit[34]$/.test(e.code)){g.select(+e.code[5]-1);return}
  if(g.state==='ready'&&!paused){
   const choices=availableVehicles()
-  if(['ArrowLeft','KeyA','KeyQ'].includes(e.code)){selectVehicle(choices[(choices.indexOf(selectedVehicle)+choices.length-1)%choices.length],true);return}
-  if(['ArrowRight','KeyD'].includes(e.code)){selectVehicle(choices[(choices.indexOf(selectedVehicle)+1)%choices.length],true);return}
+  if(['ArrowLeft','KeyA','KeyQ'].includes(e.code)){stepVehicle(-1);return}
+  if(['ArrowRight','KeyD'].includes(e.code)){stepVehicle(1);return}
   if(/^Digit[1-7]$/.test(e.code)){selectVehicle(choices[Number(e.code[5])-1],true);return}
   if(e.code==='KeyC'&&inCrash()){cyclePaint(selectedVehicle,1);return}
   if(e.code==='KeyM'){
     const order=inCrash()?circuits:mapOrder.slice(0,6)
-    selectMap(order[(order.indexOf(selectedMap)+1)%order.length],true);return
+    selectMap(order[(order.indexOf(selectedMap)+1)%order.length],true,1);return
   }
  }
  if(g.map==='salon'&&g.state==='ready'&&!paused&&['ArrowUp','KeyZ','KeyW'].includes(e.code)){action();keys.add(e.code);return}
@@ -756,8 +749,10 @@ function impact({x,y,z,power:p,kind}){
 }
 const arm=$('#armory'),shop=Array.from(document.querySelectorAll('#heatShop button'))
 shop.forEach((b,i)=>b.onclick=()=>{if(!paused&&g.map==='heat'){g.select(i+2);syncRadio()}})
-$('#armClose').onclick=()=>arm.close()
-arm.onclick=e=>{if(e.target===arm)arm.close()}
+function dismissArmory(){arm.close();MenuSound.play('close')}
+$('#armClose').onclick=dismissArmory
+arm.oncancel=()=>MenuSound.play('close')
+arm.onclick=e=>{if(e.target===arm)dismissArmory()}
 function openArmory(site){
  if(!site||arm.open||g.state!=='drive'||(!g.prep&&!site.level))return
  const offers=g.offers(site),maxed=site.level===3
@@ -783,13 +778,13 @@ function openArmory(site){
     (site.level?'<b>'+old+(maxed?'':' → '+next)+'</b>':'<span class="vtrack"><span class="vfill" data-fill="'+Math.round(val*100)+'"></span></span>')+'</span>').join('')+'</span>'+
    '<span class="buy">'+action+'</span>'
   fillStats(card)
-  card.onclick=()=>{g.buy(site,offer);arm.close()}
+  card.onclick=()=>{if(g.buy(site,offer)){MenuSound.play('confirm');arm.close()}}
   cards.append(card)
   const cv=card.querySelector('canvas'),c=cv.getContext('2d')
   cv.unit=unit;c.translate(48,65);c.imageSmoothingEnabled=false
  }
  arm.showModal()
- tone(390,640,.14,.12)
+ MenuSound.play('open')
 }
 function animateArmory(now){
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,t=still?.62:now/1000

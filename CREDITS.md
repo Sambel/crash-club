@@ -11,6 +11,8 @@
 
 ## Music and sound effects
 
+- [Cuelume 0.2.10](https://github.com/danielwh2/cuelume) by Daniel Belyi, [MIT license](vendor/cuelume/LICENSE). [Integration notes](vendor/cuelume/README.md) cover the vendored Web Audio synthesizer used in arcade menus.
+
 - [midnight.py](midnight.py) and [neon.py](neon.py) generate **Dernière sortie** and **Neon Vice**. Free Flight also synthesizes ambient audio in [glide.js](glide.js).
 - [Car Brake Crash](https://soundbible.com/1757-Car-Brake-Crash.html) by Cam Martinez, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The game uses trimmed and remixed excerpts.
 - The in-game credits in [shell.html](shell.html) also list CC0 sound effects by Spring Spring, Brian MacIntosh, and Till Behrend, plus a scream by NeoPhyTe credited as public domain. The archive lacks individual source links for some of these samples.

@@ -2,6 +2,8 @@
 
 [README](../README.md) · [Art direction](DIRECTION-ARTISTIQUE.md) · [Prompts](PROMPTS.md) · [Sprites](../vendor/ply2d/README.md) · [Credits](../CREDITS.md)
 
+[Reusable game patterns](GAME-PATTERNS.md) covers the simulation loop, controls, sound, and cartridge registration with examples from all eight games.
+
 ## Local workflow
 
 Open the repository root in your editor. Both builds use the Python standard library. Run the following commands from the root with Python 3.9 or newer.
@@ -23,7 +25,7 @@ Open `index.html` in a browser and launch a game. After each edit, rerun the bui
 ## From the menu to gameplay
 
 1. [build.py](../build.py) extracts the document header from [shell.html](../shell.html) and assembles seven HTML templates. Crash Club, HEAT, and Salon GP share the `club` template.
-2. [router.js](../router.js) selects a template from the URL fragment. Unknown routes open the menu. Changing the fragment reloads the document and resets the simulation and event listeners.
+2. The build loads the [Cuelume bundle](../vendor/cuelume/README.md) and [menu sound helper](../menu-sound.js) before the game scripts. [router.js](../router.js) selects a template from the URL fragment. Unknown routes open the menu. Changing the fragment reloads the document and resets the simulation and event listeners.
 3. [arcade.js](../arcade.js) defines the cartridges in `games`, draws cover art in `paint`, and picks the destination in `select`. Some artwork depends on the cartridge index. [arcade.html](../arcade.html) contains the menu markup and styles.
 4. The build embeds the fonts and MP3 bank, then computes hashes for inline scripts and styles. The order of these classic scripts matters. The build also splits templates at markers such as `<style>` and `<script src=`. Check the generated output if you move them.
 
@@ -67,6 +69,7 @@ On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe`. After li
 ## Tests
 
 - `python3 tests/check.py` rebuilds in a temporary directory, compares the result with index.html, and checks templates, Content Security Policy hashes, and offline outputs. It also checks that the player can reach the keycard and exit on each Robo Raid floor.
+- Run `node tests/menu-sound.cjs` for direction, repeat suppression, mute persistence, focus and silent fallback. Check the [interaction scenarios](GAME-PATTERNS.md#give-each-menu-action-one-sound) by ear on the target device.
 - Run `node tests/flight.cjs` to check seeded terrain, orbital ascent and return, landing clearances, docking and takeoff without a browser.
 - Run `node tests/expansion.cjs` to test all 49 vehicle and circuit combinations. Run `node tests/monster.cjs` for tricks, combo scoring and wall loops.
 - Run `node tests/chase.cjs` to test throttle, brakes, patrol dodges and jump controls across the original four Crash Club maps.

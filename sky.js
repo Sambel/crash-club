@@ -92,7 +92,7 @@ function begin(free=freeFlight){
  $('#opening').hidden=$('#report').hidden=$('#back').hidden=true
  $('#hud').hidden=$('#pause').hidden=false
  showBindings()
- if(free)return
+ if(free){MenuSound.play('open');return}
  tell('TRAVERSE LES ANNEAUX !',2.2);note(260,1040,.36,.19,'triangle')
 }
 function finish(win){
@@ -106,6 +106,7 @@ function finish(win){
  ac?.suspend()
 }
 function pause(){
+ if(state==='live'||state==='paused')MenuSound.pause(state==='live')
  if(state==='paused'){
   state='live';$('#report').hidden=true
   if(sound)initSound()
@@ -120,14 +121,14 @@ function pause(){
 $('#launch').onclick=()=>begin(true)
 $('#combat').onclick=()=>begin(false)
 $('#music').onclick=e=>{
- musicOn=!musicOn;e.currentTarget.textContent=musicOn?'♫':'♫ ×'
+ musicOn=!musicOn;MenuSound.play('toggle',musicOn?1:-1);e.currentTarget.textContent=musicOn?'♫':'♫ ×'
  e.currentTarget.setAttribute('aria-pressed',String(musicOn))
 }
 $('#again').onclick=()=>state==='paused'?pause():begin()
 $('#pause').onclick=pause
 $('#menu').onclick=()=>location.reload()
 $('#sound').onclick=e=>{
- sound=!sound;e.currentTarget.textContent=sound?'SON':'MUET';e.currentTarget.setAttribute('aria-pressed',String(sound))
+ sound=!sound;MenuSound.setMuted(!sound);e.currentTarget.textContent=sound?'SON':'MUET';e.currentTarget.setAttribute('aria-pressed',String(sound))
  if(!sound)ac?.suspend();else if(state==='live')initSound()
 }
 function roll(){
