@@ -2,6 +2,18 @@
 
 Notable changes to Pixel Club. The game guide for Robo Raid is [docs/ROBO-RAID.md](docs/ROBO-RAID.md).
 
+## Unreleased — Robo Raid loot and recoil
+
+### Changed
+
+- **One dropped weapon at a time.** A destroyed robot drops a special weapon only when no other weapon dropped by a robot is waiting on the floor. Hordes no longer bury the floor in weapons. Bosses, crates, chests and mini-bosses keep their loot.
+- **Stronger recoil.** Every shot kicks the view and the weapon 35% harder, so heavy weapons hit harder.
+
+### Tests
+
+- `tests/raid.cjs` checks that three robots destroyed in a row leave a single weapon.
+- The weapon tests in `tests/raid.cjs` now walk until the weapon is in hand, for at least 330 ms. With a fixed walk, a slow first frame left the player short of the weapon, and the shot came from the blaster.
+
 ## 2026-12-19 — Sky Bandits Free Flight
 
 ### Added
