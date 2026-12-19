@@ -89,7 +89,19 @@ async function run() {
       } else {
         await page.waitForSelector('#go')
         assert.equal(await page.getAttribute('#mapPicker .selected', 'data-map'), route)
+        if (route === 'highway') {
+          for (const type of ['sport','moto','bus']) {
+            await page.click('#models [data-vehicle="' + type + '"]')
+            assert.equal(await page.locator('#paint button').count(), 3)
+            await page.locator('#paint button').nth(1).click()
+            await page.keyboard.press('KeyC')
+            assert.equal(await page.locator('#paint button').nth(2).getAttribute('aria-pressed'), 'true')
+          }
+          await page.reload()
+          assert.equal(await page.locator('#paint button').nth(2).getAttribute('aria-pressed'), 'true')
+        }
         await page.click('#go')
+        await page.waitForSelector('#paint', { state: 'hidden' })
         if (route === 'heat') {
           await page.click('.siteBtn:nth-child(3)')
           await page.click('#armCards button:first-child')

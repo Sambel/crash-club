@@ -65,6 +65,7 @@ On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe`. After li
 
 - `python3 tests/check.py` rebuilds in a temporary directory, compares the result with index.html, and checks templates, Content Security Policy hashes, and offline outputs. It also checks that the player can reach the keycard and exit on each Robo Raid floor.
 - Run `node tests/flight.cjs` to check seeded terrain, orbital ascent and return, landing clearances, docking and takeoff without a browser.
+- Run `node tests/chase.cjs` to test throttle, brakes, patrol dodges and jump controls across all four Crash Club maps.
 - Run `node tests/highway.cjs` and `node tests/times.cjs` to check traffic movement, landing predictions, ignition and the Broadway fork.
 - For navigation tests, install **Node.js 20+** and **Google Chrome**, then run `npm ci --ignore-scripts` and `npm test`. The test opens the local file, runs all seven games, visits all four Crash Club maps, returns to the menu, and checks for console errors and unexpected HTTP requests. [tests/raid.cjs](../tests/raid.cjs) then uses test floors to check robot destruction, cover, barrels, heat and overheating, level progression, high scores, defeat, simulated gamepad input, and multitouch controls.
 - Check game feel manually on desktop and touch devices. Test audio after the first gesture, pause and resume, portrait and landscape controls, and the return to the arcade. A physical controller needs a separate playtest.

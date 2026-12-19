@@ -7,6 +7,19 @@ const world = {window: {}}
 for (const name of ['physics', 'damage', 'pursuit']) {
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../'+name+'.js'), 'utf8'), world)
 }
+// Check the projected view on both sides of the aspect ratio breakpoint.
+for (const [w,h] of [[1440,810],[812,375],[375,812]]) {
+  let prev = world.roadView(80, 3200, w, h)
+  for (const speed of [400,800,1200,1450,1620]) {
+    const view = world.roadView(speed, 3200, w, h)
+    const ramp = world.roadView(speed, 510, w, h)
+    assert.ok(view.scale < prev.scale && view.lead > prev.lead)
+    assert.ok(ramp.scale <= view.scale && ramp.lead > view.lead)
+    assert.ok(view.scale >= .3 && ramp.lead < .3)
+    assert.ok(world.warningDistance(speed) >= speed * 1.5)
+    prev = view
+  }
+}
 const idle = new Set()
 function approach(vehicle) {
   const g = new world.window.Game(vehicle, 'highway')

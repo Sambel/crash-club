@@ -13,7 +13,7 @@
       driftThresh:0.48, riskSpeed:720, riskMult:1.0, lean:0, wheelie:0,
       jumpVz:270, airCap:955, airSteer:545, airReach:350, airSpin:1.0,
       blastRadius:164, blastPower:1.0, shockRadius:179, propRadius:158, selfVz:395,
-      patrolSlow:0.93, patrolPush:64, patrolBounce:112, pinRate:1.0,
+      patrolSlow:0.95, patrolPush:64, patrolBounce:112, pinRate:1.0,
       shotSlow:0.74, hitWidth:14, dodgeBonus:25000,
       rpmScale:1.0, gearStep:175, filterBase:270
     },
@@ -25,7 +25,7 @@
       driftThresh:0.62, riskSpeed:880, riskMult:1.15, lean:-0.52, wheelie:0.24,
       jumpVz:375, airCap:1120, airSteer:740, airReach:440, airSpin:1.55,
       blastRadius:171, blastPower:1.08, shockRadius:186, propRadius:170, selfVz:470,
-      patrolSlow:0.87, patrolPush:92, patrolBounce:96, pinRate:1.15,
+      patrolSlow:0.92, patrolPush:92, patrolBounce:96, pinRate:1.15,
       shotSlow:0.66, hitWidth:11, dodgeBonus:35000,
       rpmScale:1.82, gearStep:155, filterBase:460
     },
@@ -141,8 +141,11 @@
       this.waves=[];this.falls=[];this.damagedShops=0;this.spread=0;
       this.patrol=[-1,1].map(side=>Object.assign(
         car(24+side*46,10322+(side<0?86:121),-Math.PI/2,"police","#202941"),
-        {side,cooldown:0,mass:1.28}))
+        {side,mass:1.28}))
       this.cars.push(...this.patrol)
+      this.charge=null;
+      this.nextCharge=1.2;
+      this.attacker=0;
       this.pinned=0;
       this.chaseTime=0;
       const times = this.map === "times", miami = this.map === "miami", highway = this.map === "highway";
@@ -225,46 +228,82 @@
     pursue(h){
       const p=this.player;
       this.chaseTime+=h;
-      let pinned=false;
+      const chase=this.state==="drive" && p.y>570 && !this.airborne;
+      if(!chase||this.rolling){
+        this.charge=null;
+        this.nextCharge=this.chaseTime+1;
+      }
+      // A single cruiser commits to the lane it saw at the siren. Leave
+      // room for the dodge and for steering back before the next barricade.
+      if(!this.charge&&this.chaseTime>=this.nextCharge&&!this.heli.aim&&
+         p.y>1450+this.speed*1.3 && !this.roadblocks.some(r=>
+           p.y>r.y-190 && p.y-r.y<Math.max(1120,this.speed*1.65+340))){
+        const car=this.patrol[this.attacker];
+        this.attacker=1-this.attacker;
+        if(!car.hit){
+          this.charge={car,x:p.x,age:0};
+          this.events.push({kind:"patrolWarn"});
+        }
+      }
+      if(this.charge){
+        this.charge.age+=h;
+        this.charge.clear=Math.abs(p.x-this.charge.x)>p.w+this.charge.car.w+6;
+      }
       for(const c of this.patrol){
         if(c.hit)continue;
-        c.cooldown=Math.max(0,c.cooldown-h);
-        // Alternate between flanking, cutting across the nose and falling back.
-        const chase=this.state==="drive" && p.y>570;
-        const phase=(this.chaseTime-(c.side<0?0:1.82))%6;
-        const cutting=chase && phase>1.45 && phase<2.33 && !c.cooldown;
-        const offset=cutting ? 0 : c.side*43;
-        const aim=chase ? clamp(p.x+p.vx*.12+offset,-125,125) : c.side<0?-28:79;
-        const gap=!chase?72:(c.cooldown?94:phase<.45?68:phase<2.33?-27:55);
-        const target=clamp(-p.vy+(c.y-p.y-gap)*2.65,60,1510);
         if(this.map==='highway'&&c.y<660){
-          // The pursuers brake before the drop instead of driving through it.
           c.vy=Math.min(0,c.vy+3700*h);
           c.vx*=Math.exp(-h*12);
           c.y=Math.max(356,c.y);
           continue;
         }
-        if(this.state==='drive')c.vy+=clamp(-target-c.vy,-520*h,660*h)
-        else c.vy=Math.min(-330,c.vy+160*h);
-        c.vx+=clamp((aim-c.x)*6-c.vx,-680*h,680*h);
+        const q=this.charge?.car===c?this.charge:null;
+        const dy=c.y-p.y;
+        const side=c.side;
+        if(chase){
+          const flank=clamp(p.x+side*54,-121,121);
+          let aim=flank, gap=side<0?108:135;
+          if(q){
+            aim=q.x;
+            // Line up first, then commit. The passive cruiser stays back.
+            gap=q.age<.68?118:-106;
+          }else if(dy<70){
+            // After a miss, peel away on the same side before falling back.
+            aim=clamp(p.x+(Math.sign(c.x-p.x)||side)*67,-129,129);
+          }
+          c.vy=Math.min(0,p.vy+clamp((gap-dy)*4,-240,dy<0?115:185));
+          c.vx+=clamp((aim-c.x)*7-c.vx,-900*h,900*h);
+        }else{
+          const aim=side<0?-28:79;
+          const target=clamp(-p.vy+(dy-72)*2.65,60,1510);
+          if(this.state==="drive")c.vy+=clamp(-target-c.vy,-520*h,660*h)
+          else c.vy=Math.min(-330,c.vy+160*h);
+          c.vx+=clamp((aim-c.x)*6-c.vx,-680*h,680*h);
+        }
         c.vx=clamp(c.vx,-245,245);
         c.x=clamp(c.x,-129,129);
         c.a=Math.atan2(c.vy,c.vx);c.c=Math.cos(c.a);c.s=Math.sin(c.a);
-        if(!chase)continue;
+        if(!q||q.age<.68)continue;
         const impact=contact(p,c);
-        if(!impact)continue;
-        const side=Math.sign(c.x-p.x)||c.side;
-        if(Math.abs(p.x)>110 && side*p.x<0)pinned=true;
-        c.x+=side*Math.min(impact.depth,5);
-        if(c.cooldown)continue;
+        if(!impact&&dy>-(p.l+c.l+5))continue;
+        this.charge=null;
+        this.nextCharge=this.chaseTime+2.35;
+        this.heli.wait=Math.max(this.heli.wait,.55);
+        if(!impact){
+          this.dodges++;
+          this.award(p,15000,true);
+          this.events.push({kind:"patrolDodge"});
+          continue;
+        }
+        const push=Math.sign(c.x-p.x)||side;
         this.events.push({x:c.x,y:c.y,power:.56,kind:"wall"});
         this.speed*=this.spec.patrolSlow;
-        p.vx-=side*this.spec.patrolPush;
-        c.vx=side*this.spec.patrolBounce;c.vy*=.8;c.cooldown=.82;
+        p.vx-=push*this.spec.patrolPush;
+        c.vx=push*this.spec.patrolBounce;c.vy*=.8;
       }
       const trapped=Math.abs(p.x)>121 && this.speed<370 &&
         this.patrol.some(c=>!c.hit&&Math.hypot(c.x-p.x,c.y-p.y)<105);
-      this.pinned=clamp(this.pinned+h*(trapped||pinned?this.spec.pinRate:-2),0,1.2);
+      this.pinned=clamp(this.pinned+h*(trapped?this.spec.pinRate:-2),0,1.2);
       if(this.pinned>=1.2){this.caught=true;this.state="done";this.blast=false}
     }
 
@@ -272,7 +311,7 @@
     // use the same predicted contact point, even when the keys are released.
     flightTime(){
       const p=this.player;
-      const roof=this.map==="highway"||this.map==="times"?27:0;
+      const roof=27;
       return Math.max(0,(p.vz+Math.sqrt(Math.max(0,p.vz*p.vz+3100*(p.z-roof))))/1550);
     }
 
@@ -314,17 +353,16 @@
         }
       }else if(this.airborne){
         const sp=this.spec;
-        if(this.map==="highway"){
-          const t=this.flightTime();
-          if(t>.03){
-            // Trim the trajectory instead of snapping back to centre.
-            const trim=h/Math.max(.18,t);
-            p.vx=clamp(p.vx+steer*sp.airSteer*trim,(-300-p.x)/t,(300-p.x)/t);
-            p.vy=clamp(p.vy-reach*sp.airReach*trim,(-142-p.y)/t,(142-p.y)/t);
-          }
-        }else{
-          p.vx+=(steer*sp.airSteer-p.vx)*h*24;
-          p.vy+=(-this.speed-reach*sp.airReach-p.vy)*h*19;
+        // Trim the landing point in both axes. With no input, the same
+        // point stays under the sight for the rest of the ballistic arc.
+        const t=this.flightTime();
+        if(t>.03){
+          const trim=h/Math.max(.12,t);
+          const left=this.map==="highway"?-300:-130;
+          const right=this.map==="highway"||this.map==="times"?300:130;
+          const lateral=sp.airSteer*(this.map==="times"?1.5:1);
+          p.vx=clamp(p.vx+steer*lateral*trim,(left-p.x)/t,(right-p.x)/t);
+          p.vy=clamp(p.vy-reach*sp.airReach*trim,(-142-p.y)/t,(142-p.y)/t);
         }
         // Independent local rotations, with brief momentum after release.
         const ease=1-Math.exp(-h*51)
@@ -339,7 +377,11 @@
       } else if (this.state==="drive") {
         const sp=this.spec;
         this.lateral=p.vx;
-        p.a=-Math.PI/2+drive(this,sp,h,steer);
+        // Auto-throttle keeps a one-thumb run playable. Both pedals override it.
+        this.braking=reach<0;
+        if(this.braking)this.boost=0;
+        const gas=reach>0?1.65:this.braking?-3.2:1;
+        p.a=-Math.PI/2+drive(this,sp,h,steer,1,gas);
         p.vx=this.lateral;
         p.vy=-Math.sqrt(Math.max(0,this.speed**2-p.vx**2));
         p.drifting=this.slide>.22 && p.z===0;
@@ -362,7 +404,7 @@
           this.events.push({x:p.x,y:p.y,power:1.15,kind:'wall'})
         }else if(boundary){
           p.vx*=-.4;
-          this.speed=Math.max(280,this.speed*.94);
+          this.speed=Math.max(80,this.speed*.94);
           this.events.push({x:p.x,y:p.y,power:.45,kind:'wall'});
         }
       } else if (this.state==="crash") p.vx += steer*(p.z>0?380:94)*h*Math.max(0,this.timeLeft-5)/2;
@@ -402,23 +444,18 @@
           } else if (!this.jumped && c.z>0 && c.y<500) {
             this.airborne=this.jumped=this.blast=true;this.risk=0;
             c.azimuth=c.twist=c.tilt=c.yawRate=c.flipRate=c.bankRate=0
-            c.vz=this.spec.jumpVz+(this.map==="highway"?80:0);this.speed=Math.min(this.spec.airCap,this.speed);c.drifting=false;this.slide=0;
+            this.bridgeJump=this.map==="highway";
+            c.vz=this.spec.jumpVz+(this.bridgeJump?80:0);
+            c.drifting=false;this.slide=0;
+            // Keep some range in reserve for corrections in either direction.
+            const landing=clamp(22+(this.spec.airCap-this.speed)*.18,-55,90);
+            c.vx*=.42;
+            c.vy=(landing-c.y)/Math.max(.1,this.flightTime());
+            this.speed=Math.min(this.spec.airCap,this.speed);
           }
           if (this.airborne) {
-            if(this.map==="highway"){
-              c.z+=h*(c.vz-775*h);
-              c.vz-=1550*h;
-              if(!this.bridgeJump){
-                this.bridgeJump=true;
-                // Aim near the median by default, carrying the run-up drift.
-                c.vx*=.42;
-                c.vy=(22-c.y)/Math.max(.1,this.flightTime());
-              }
-              c.z=Math.max(0,c.z);
-            }else{
-              c.vz-=1550*h;
-              c.z=Math.max(0,c.z+c.vz*h);
-            }
+            c.z=Math.max(0,c.z+h*(c.vz-775*h));
+            c.vz-=1550*h;
             c.pitch=c.tilt+c.vz*.00072;
             if (!c.z) {
               this.airborne=false;c.roll=c.pitch=c.vz=0;

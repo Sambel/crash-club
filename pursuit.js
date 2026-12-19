@@ -1,3 +1,21 @@
+// Size the visible road in world units. The isometric road runs up and
+// right, so a narrow screen needs extra distance along its short axis.
+function roadView(speed,y,w,h){
+  const narrow=Math.max(0,Math.min(1,(1.28-w/h)/.82))
+  const pace=Math.max(0,Math.min(1,(speed-80)/1540))
+  const approach=Math.max(0,Math.min(1,(1660-y)/1110))
+  const reveal=approach*approach*(3-2*approach)
+  const scale=.86/(1+pace*(1.05+.81*narrow))
+  const wide=.51-.16*narrow
+  return {
+    scale:scale+Math.min(0,wide-scale)*reveal,
+    lead:.09+.15*pace+.045*reveal
+  }
+}
+function warningDistance(speed){
+  return Math.max(1460,speed*1.52)
+}
+
 function setupPursuit(g){
   g.strikes=g.dodges=g.hits=g.feedback=0
   g.roadblockBanner=null
@@ -42,6 +60,7 @@ function pursuitStep(g,h){
   g.boost=Math.max(0,g.boost-h)
   if(g.state==='drive')for(const b of g.pickups){
     if(b.taken||Math.abs(p.y-b.y)>p.l+6||Math.abs(p.x-b.x)>p.w+14)continue
+    if(b.n&&g.braking)continue
     b.taken=true
     if(b.n){g.boost=.86;g.speed=Math.min(g.spec.nitroMax,g.speed+g.spec.nitroAdd)}
     else g.award(b,15000,true)
@@ -220,7 +239,7 @@ function updateGunner(g,h){
   g.feedback=Math.max(0,g.feedback-h)
   if(!a.aim){
     const nearBlock=g.roadblocks&&g.roadblocks.some(r=>!r.broken&&p.y>r.y-40&&p.y-r.y<960)
-    if(nearBlock||p.y<2600||(a.wait-=h)>0)return
+    if(g.charge||nearBlock||p.y<2600||(a.wait-=h)>0)return
     a.aim={x:p.x,age:0,rounds:0,hit:false}
     g.events.push({kind:'target'})
   }
@@ -302,7 +321,7 @@ function updateRoadblocks(g,h){
     }
     if(g.state!=='drive')continue
     const dist=p.y-rb.y
-    if(!rb.warned&&dist>60&&dist<1450){
+    if(!rb.warned&&dist>60&&dist<warningDistance(g.speed)){
       rb.warned=true
       g.events.push({kind:'roadwarn',x:rb.x,y:rb.y})
     }
@@ -344,7 +363,7 @@ function updateRoadblocks(g,h){
 function drawRoadblockGround(ctx,rb,g,t){
   if(rb.broken)return
   const dist=g.player.y-rb.y
-  if(dist<-120||dist>1550)return
+  if(dist<-120||(!rb.warned&&dist>warningDistance(g.speed)+100))return
   const X=(x,y)=>Math.round(.866*(x-y)),Y=(x,y)=>Math.round(.5*(x+y))
   // Glowing red danger zone strip stretching ahead of the blocked lane + flashing open-lane chevrons!
   const pulse=.36+.22*Math.sin(t*.018)
@@ -421,4 +440,33 @@ function drawRoadblock(ctx,rb,g,t){
     ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(tx,ty);ctx.stroke()
     ctx.restore()
   }
+}
+
+// Both the painted lane and the cruiser use the position at the siren.
+function drawPatrolLane(ctx,g){
+  const q=g.charge
+  if(!q)return
+  const p=g.player,half=p.w+q.car.w
+  const color=q.age<.68?'#ff8b40':'#ff354c'
+  ctx.save()
+  ctx.translate(.866*(q.x-p.y),.5*(q.x+p.y))
+  ctx.transform(.866,-.5,.866,.5,0,0)
+  ctx.fillStyle='#ff16394d';ctx.fillRect(-120,-half,220,half*2)
+  ctx.fillStyle=color
+  for(const d of [-1,1])ctx.fillRect(-120,d*half-2,220,4)
+  for(let i=0;i<5;i++){
+    const x=-114+i*43+(q.age*115)%43
+    ctx.beginPath();ctx.moveTo(x,-12);ctx.lineTo(x+10,0);ctx.lineTo(x,12)
+    ctx.lineWidth=5;ctx.strokeStyle=color;ctx.stroke()
+  }
+  // Point to open asphalt. Hide the hints once the player is clear.
+  if(!q.clear)for(const d of [-1,1]){
+    if(Math.abs(q.x+d*50)>128)continue
+    ctx.save();ctx.translate(6,d*(half+20));ctx.scale(1,d)
+    ctx.beginPath();ctx.moveTo(-14,-6);ctx.lineTo(0,6);ctx.lineTo(14,-6)
+    ctx.strokeStyle='#101735';ctx.lineWidth=14;ctx.stroke()
+    ctx.strokeStyle='#52ffca';ctx.lineWidth=8;ctx.stroke()
+    ctx.restore()
+  }
+  ctx.restore()
 }

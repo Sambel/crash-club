@@ -6,6 +6,14 @@ if(location.hostname==='sambel.github.io'&&window.top!==window.self){
 }
 const $=s=>document.querySelector(s), canvas=$('canvas'),ctx=canvas.getContext('2d')
 const mapCache=Object.create(null)
+const paintChoice={}
+for(const [id,paints] of Object.entries(ClubPaint)){
+ let index=0
+ try{index=Number(localStorage.getItem('clubPaint.'+id))}catch{}
+ paintChoice[id]=Number.isInteger(index)&&paints[index]?index:0
+}
+const inCrash=()=>selectedMap!=='heat'&&selectedMap!=='salon'
+const paintColor=n=>'#'+n.toString(16).padStart(6,'0')
 const mapOrder=['heat','salon','tokyo','times','miami','highway']
 let map=null, selectedMap='heat'
 try{const sm=localStorage.crashclubMap;if(mapOrder.includes(sm))selectedMap=sm}catch{}
@@ -186,6 +194,7 @@ function selectMap(id,withFx=false){
  if(g&&g.state==='ready'&&g.map!==id){
   g=newGame();pickPop=.28
  }
+ syncPaint()
  if(withFx){
   ensureAudio()
   const c=mapPills[id]
@@ -195,7 +204,7 @@ function selectMap(id,withFx=false){
 }
 const pickerCards={}
 {
- const picker=$('#picker')
+ const picker=$('#models')
  vehicleOrder.forEach((id,idx)=>{
   const v=HEAT_VEHICLES[id]
   const btn=document.createElement('button')
@@ -225,6 +234,7 @@ function selectVehicle(id,withFx=false){
  if(g&&g.state==='ready'&&g.vehicle!==id){
   g=newGame();pickPop=.38
  }
+ syncPaint()
  if(withFx){
   ensureAudio()
   const c=pickerCards[id]
@@ -237,6 +247,41 @@ function selectVehicle(id,withFx=false){
   else{tone(140,340,.24,.18);setTimeout(()=>tone(440,760,.18,.14),60)}
  }
 }
+const paintBar=$('#paint')
+const swatches=Array.from({length:3},(_,i)=>{
+ const btn=document.createElement('button')
+ btn.type='button'
+ btn.onclick=()=>choosePaint(i)
+ paintBar.append(btn)
+ return btn
+})
+function syncPaint(){
+ paintBar.hidden=!inCrash()
+ for(const id of Object.keys(ClubPaint)){
+  const {btn,v}=pickerCards[id],skin=inCrash()?paintChoice[id]:0
+  btn.style.setProperty('--vc',skin?paintColor(ClubPaint[id][skin].body):v.accent)
+ }
+ if(paintBar.hidden)return
+ const index=paintChoice[selectedVehicle]
+ g.player.skin=index
+ swatches.forEach((btn,i)=>{
+  const finish=ClubPaint[selectedVehicle][i]
+  btn.textContent=finish.name
+  btn.style.setProperty('--body',paintColor(finish.body))
+  btn.style.setProperty('--trim',paintColor(finish.trim))
+  btn.setAttribute('aria-pressed',String(index===i))
+ })
+}
+function choosePaint(index){
+ if(g.state!=='ready'||paused||!inCrash()||index===paintChoice[selectedVehicle])return
+ paintChoice[selectedVehicle]=index
+ try{localStorage.setItem('clubPaint.'+selectedVehicle,String(index))}catch{}
+ syncPaint()
+ pickPop=.28
+ const finish=ClubPaint[selectedVehicle][index]
+ burstFx(pickerCards[selectedVehicle].fx,paintColor(finish.body),10)
+ tone(460+index*110,950,.15,.1)
+}
 function drawPicker(now){
  availableVehicles().forEach((id,idx)=>{
   const {pctx,v}=pickerCards[id],on=id===selectedVehicle
@@ -245,7 +290,7 @@ function drawPicker(now){
   const z=on?6+Math.sin(now*.013)*3.5:2
   const roll=on&&id==='moto'?Math.sin(now*.0064)*.24:0
   pctx.save();pctx.translate(52,66)
-  drawCar(pctx,{type:id,color:v.color,a:angle,roll,pitch:on&&id==='moto'?.14:0,z,hit:false,player:true,damage:0})
+  drawCar(pctx,{type:id,skin:inCrash()?paintChoice[id]:0,color:v.color,a:angle,roll,pitch:on&&id==='moto'?.14:0,z,hit:false,player:true,damage:0})
   pctx.restore()
  })
 }
@@ -358,7 +403,14 @@ function runAction(){
 }
 function pause(){
  if(g.state==='done')return
- paused=!paused;syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE';$('#summary').textContent=g.map==='heat'?'Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.':g.map==='salon'?'↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.':g.map==='highway'?'En vol, ← → pour te décaler, ↑ pour aller plus loin et ↓ pour raccourcir le saut. Relâche pour garder la cible. Le cercle devient doré si un véhicule arrive.':g.map==='times'?'Vise la 7ᵉ Avenue à gauche ou Broadway à droite. En vol, ajuste ta portée avec ↑ et ↓. Le cercle doré annonce une collision.':'Vise le trafic et enchaîne les collisions.';$('#resume').textContent='REPRENDRE'
+ paused=!paused;syncRadio();syncMobileMusic();$('#modal').classList.toggle('paused',paused);keys.clear();$('#modal').hidden=!paused;$('h1').textContent='PAUSE'
+ if(g.map==='heat')$('#summary').textContent='Rejoins le pont en cinq vagues. Seul le drone (D) peut arrêter les snipers sur les toits.'
+ else if(g.map==='salon')$('#summary').textContent='↑ accélérer · ← → piloter · ↓ + virage pour drifter · relâche au bleu pour le turbo · Espace pour éjecter un rival.'
+ else {
+   const route=g.map==='times'?'Vise la 7ᵉ Avenue à gauche ou Broadway à droite. ':''
+   $('#summary').innerHTML=route+'Départ automatique · ↑ accélérer · ↓ freiner · ← → changer de voie.<br>Sors de la bande rouge pour esquiver la patrouille.<br>En vol, ↑ plus loin · ↓ plus court · ← → décaler. Relâche pour garder la cible.'+(g.state==='ready'?'<br>C pour changer la peinture au garage.':'')
+ }
+ $('#resume').textContent='REPRENDRE'
 }
 $('#go').onclick=$('#resume').onclick=action;$('#pause').onclick=$('#heatRoute').onclick=pause
 let musicOn=true
@@ -387,6 +439,7 @@ onkeydown=e=>{
   if(['ArrowLeft','KeyA','KeyQ'].includes(e.code)){selectVehicle(choices[(choices.indexOf(selectedVehicle)+choices.length-1)%choices.length],true);return}
   if(['ArrowRight','KeyD'].includes(e.code)){selectVehicle(choices[(choices.indexOf(selectedVehicle)+1)%choices.length],true);return}
   if(['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){selectVehicle(choices[Number(e.code[5])-1],true);return}
+  if(e.code==='KeyC'&&inCrash()){choosePaint((paintChoice[selectedVehicle]+1)%swatches.length);return}
   if(e.code==='KeyM'){selectMap(mapOrder[(mapOrder.indexOf(selectedMap)+1)%mapOrder.length],true);return}
  }
  if(g.map==='salon'&&g.state==='ready'&&!paused&&['ArrowUp','KeyZ','KeyW'].includes(e.code)){action();keys.add(e.code);return}
@@ -495,7 +548,11 @@ function hud(){
  const meter=$('#speed')
  meter.hidden=ready||end
  meter.style.setProperty('--fill',Math.round(Math.min(1,g.speed/g.spec.maxSpeed)*100)+'%')
- meter.innerHTML=s==='drive'?'<b>'+Math.round(g.speed*.36)+'</b> KM/H<i></i><small>'+(g.rolling?'TONNEAU !':g.airborne?'EN VOL':g.boost?'NITRO !':g.player.drifting?'DÉRAPAGE':Math.max(0,Math.round((g.player.y-435)/10))+' M AVANT LE TREMPLIN')+'</small>':'<b>'+g.bursts+'</b><br><small>EXPLOSIONS</small>'
+ const pedal=Number(keys.has('ArrowUp'))-Number(keys.has('ArrowDown'))
+ $('#touch').classList.toggle('aiming',!!g.airborne)
+ const throttle=pedal<0?'FREINAGE':g.boost?'NITRO !':pedal>0?'PLEIN GAZ':'AUTO'
+ const distance=Math.max(0,Math.round((g.player.y-435)/10))
+ meter.innerHTML=s==='drive'?'<b>'+Math.round(g.speed*.36)+'</b> KM/H<i></i><small>'+(g.rolling?'TONNEAU !':g.airborne?'↑ PLUS LOIN · ↓ PLUS COURT':throttle+' · '+distance+' M AVANT LE TREMPLIN')+'</small>':'<b>'+g.bursts+'</b><br><small>EXPLOSIONS</small>'
  const tier=gauge(g.score)
  const r=updateRank(g.score,s)
  dial.classList.toggle('driving',s==='drive')
@@ -505,29 +562,35 @@ function hud(){
  $('#brand').hidden=!ready;$('#touch').hidden=s!=='drive';$('#actions').hidden=end
  $('#go').hidden=!ready&&!g.blast;$('#label').textContent=ready?'FONCER':g.airborne?'EXPLOSER EN VOL':'EXPLOSER'
  const touch=matchMedia('(pointer:coarse)').matches
- $('#tips').innerHTML=(s==='crash'?g.timeLeft.toFixed(1)+' S  ':'')+(touch?(ready?'Choisis ta map & ton véhicule !':''):(ready||g.blast?'<kbd>ESPACE</kbd> '+(ready?'Foncer':'Exploser'):'')+(ready?'<kbd>←</kbd><kbd>→</kbd> Véhicule <kbd>M</kbd> Map':s!=='crash'?'<kbd>←</kbd><kbd>→</kbd> Diriger':'')+(!ready?'<kbd>R</kbd> Rejouer':''))
+ const tips=$('#tips')
  $('#rotate').hidden=!g.airborne
- if(g.airborne)$('#tips').innerHTML=touch?'Glisse pour pivoter · ↶ ↷ Tonneau':'<kbd>Flèches</kbd> Viser <kbd>J L</kbd> Pivoter <kbd>I K</kbd> Cabrer <kbd>U O</kbd> Tonneau'
- if(s==='drive'&&!g.airborne&&!touch&&g.player.y<1450)$('#tips').innerHTML='<kbd>J L</kbd> Pivoter <kbd>I K</kbd> Cabrer <kbd>U O</kbd> Tonneau'
- if(g.map==='highway'&&s==='drive'&&(g.airborne||g.player.y<1450))
-   $('#tips').innerHTML=touch?'← → Décaler · ↑ Plus loin · ↓ Plus près':'<kbd>← →</kbd> Décaler <kbd>↑ ↓</kbd> Portée <kbd>J L</kbd> Pivoter <kbd>I K</kbd> Cabrer <kbd>U O</kbd> Tonneau'
- if(g.map==='times'&&s==='drive'&&(g.airborne||g.player.y<1450))
-   $('#tips').innerHTML='← 7ᵉ Avenue · Broadway →'+(touch?'':' <kbd>↑ ↓</kbd> Portée')
- if(g.risk>.26)$('#tips').innerHTML='<b class="warning risk">⚠ RELÂCHE LA DIRECTION</b>'
+ if(ready){
+   tips.innerHTML=touch?'Départ auto · GAZ pour accélérer · FREIN pour ralentir':'<kbd>ESPACE</kbd> Foncer <kbd>← →</kbd> Véhicule <kbd>M</kbd> Carte'
+ }else if(s==='drive'){
+   if(g.airborne)tips.textContent='← → Décaler · ↑ Plus loin · ↓ Plus court'+(touch?' · Glisse pour pivoter':innerWidth<700?'':' · J L Pivoter · I K Cabrer · U O Tonneau')
+   else if(g.player.y<1450)tips.textContent=g.map==='times'?'← 7ᵉ Avenue · Broadway →':'Au saut · ↑ Plus loin · ↓ Plus court'
+   else tips.innerHTML=touch?'Accélération auto · Maintiens GAZ pour accélérer':'<kbd>← →</kbd> Diriger <kbd>↑</kbd> Accélérer <kbd>↓</kbd> Freiner <kbd>R</kbd> Rejouer'
+ }else if(s==='crash'){
+   tips.innerHTML=g.timeLeft.toFixed(1)+' S '+(touch?'':(g.blast?'<kbd>ESPACE</kbd> Exploser ':'')+'<kbd>R</kbd> Rejouer')
+ }
+ if(g.risk>.26)tips.innerHTML='<b class="warning risk">⚠ RELÂCHE LA DIRECTION</b>'
  if(s==='drive'&&g.heli.aim){
    const q=g.heli.aim
-   $('#tips').innerHTML=q.lock?'<b class="warning lock">← ESQUIVE ! →</b>':'<b class="warning heli">⚠ HÉLICO EN VISÉE</b>'
+   tips.innerHTML=q.lock?'<b class="warning lock">← ESQUIVE ! →</b>':'<b class="warning heli">⚠ HÉLICO EN VISÉE</b>'
  }else if(s==='drive'&&g.roadblocks&&!g.airborne){
-   const ahead=g.roadblocks.find(rb=>!rb.broken&&g.player.y>rb.y+30&&g.player.y-rb.y<1420)
+   const ahead=g.roadblocks.find(rb=>!rb.broken&&g.player.y>rb.y+30&&(rb.warned||g.player.y-rb.y<warningDistance(g.speed)))
    if(ahead){
      const dir=ahead.x>0?'← RESTE À GAUCHE':'RESTE À DROITE →'
-     $('#tips').innerHTML='<b class="warning block">⚠ BARRAGE POLICE · '+dir+'</b>'
+     tips.innerHTML='<b class="warning block">⚠ BARRAGE POLICE · '+dir+'</b>'
    }else if(g.roadblockBanner){
-     $('#tips').innerHTML='<b class="warning '+(g.roadblockBanner.good?'clear':'hit')+'">'+g.roadblockBanner.text+'</b>'
-   }else if(g.feedback>0)$('#tips').textContent=g.missed?'ESQUIVE ! +'+cash(g.spec.dodgeBonus):'TOUCHÉ ! '+g.strikes+' / 3 · −'+Math.round((1-g.spec.shotSlow)*100)+' %'
- }else if(s==='drive'&&g.feedback>0&&!g.airborne)$('#tips').textContent=g.missed?'ESQUIVE ! +'+cash(g.spec.dodgeBonus):'TOUCHÉ ! '+g.strikes+' / 3 · −'+Math.round((1-g.spec.shotSlow)*100)+' %'
- if(s==='drive'&&g.strikes===2&&!g.heli.aim&&!g.airborne)$('#tips').textContent='DERNIÈRE CHANCE · Esquive la prochaine rafale !'
- if(g.pinned>.12)$('#tips').textContent='INTERCEPTION ! Éloigne-toi du bord'
+     tips.innerHTML='<b class="warning '+(g.roadblockBanner.good?'clear':'hit')+'">'+g.roadblockBanner.text+'</b>'
+   }else if(g.feedback>0)tips.textContent=g.missed?'ESQUIVE ! +'+cash(g.spec.dodgeBonus):'TOUCHÉ ! '+g.strikes+' / 3 · −'+Math.round((1-g.spec.shotSlow)*100)+' %'
+ }else if(s==='drive'&&g.feedback>0&&!g.airborne)tips.textContent=g.missed?'ESQUIVE ! +'+cash(g.spec.dodgeBonus):'TOUCHÉ ! '+g.strikes+' / 3 · −'+Math.round((1-g.spec.shotSlow)*100)+' %'
+ if(s==='drive'&&g.strikes===2&&!g.heli.aim&&!g.airborne)tips.textContent='DERNIÈRE CHANCE · Esquive la prochaine rafale !'
+ if(g.charge){
+   tips.innerHTML=g.charge.clear?'<b class="warning clear">GARDE TA LIGNE !</b>':'<b class="warning lock">PATROUILLE · SORS DU ROUGE !</b>'
+ }
+ if(g.pinned>.12)tips.textContent='INTERCEPTION ! Éloigne-toi du bord'
  const tc=$('#towerCallout')
  if(g.towerBanner&&s==='crash'){
    tc.hidden=false
@@ -549,6 +612,14 @@ function hud(){
 function impact({x,y,z,power:p,kind}){
  if(kind==='lock'||kind==='target'){
    tone(kind==='lock'?1040:570,kind==='lock'?1680:750,.18,.14)
+   return
+ }
+ if(kind==='patrolWarn'){
+   tone(420,930,.24,.14);setTimeout(()=>tone(930,440,.22,.12),220)
+   return
+ }
+ if(kind==='patrolDodge'){
+   tone(680,1360,.15,.13);tone(0,0,.2,.08,true)
    return
  }
  if(kind==='roadwarn'){
@@ -944,11 +1015,18 @@ function frame(now){
    }
  }
  const plaza=g.map==='times'&&p.y<740
- const aiming=g.airborne&&(g.map==='highway'||plaza)
- const bridge=g.map==='highway'&&g.state==='drive'&&p.y<740
- const target=ratio*(plaza&&g.state==='drive'?(portrait?.39:.54):bridge?(portrait?.43:.61):ready?.86:g.state==='drive'?.94-.37*Math.min(1,g.speed/1240):(portrait?.54:.62)-g.spread*(portrait?.19:.20)-(g.collapsedTowers>0?.055:0))
- zoom=zoom===null?target:zoom+(target-zoom)*(1-Math.exp(-dt*4))
- const W=Math.round(w/zoom),H=Math.round(h/zoom)
+ const aiming=g.airborne
+ const drive=g.state==='drive'
+ const view=roadView(g.speed,p.y,w,h)
+ // Hold the view at takeoff when physics limits air speed. Ease back in
+ // more slowly after a hit so that braking doesn't hide the next obstacle.
+ if(drive&&!g.airborne)g.takeoffScale=view.scale
+ const roadScale=g.airborne?Math.min(view.scale,g.takeoffScale??view.scale):view.scale
+ const wreckScale=(portrait?.54:.62)-g.spread*(portrait?.19:.20)-(g.collapsedTowers>0?.055:0)
+ const target=ready?.86:drive?roadScale:wreckScale
+ zoom=zoom===null?target:zoom+(target-zoom)*(1-Math.exp(-dt*(target<zoom?6:3)))
+ const pixelScale=ratio*zoom
+ const W=Math.round(w/pixelScale),H=Math.round(h/pixelScale)
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false}
  const px=.866*(p.x-p.y),py=.5*(p.x+p.y)
  const k=1-Math.exp(-dt*9)
@@ -956,13 +1034,17 @@ function frame(now){
  const ax=g.map==='highway'?p.x+p.vx*t:Math.max(-130,Math.min(g.map==='times'?300:130,p.x+p.vx*t))
  const ay=p.y+p.vy*t
  const markX=.866*(ax-ay),markY=.5*(ax+ay)
- const tx=aiming?(px+markX)*.5:ready?px+W*.105:g.state==='drive'?px+Math.min(W*.28,g.airborne?76:68+g.speed*.108):(plaza?86:0)+Math.max(-130,Math.min(130,px*.13))
- const ty=aiming?(py-p.z+markY)*.5:ready?py+H*.045:g.state==='drive'?py-(g.airborne?68:56+g.speed*.076):Math.max(-90,Math.min(90,py*.13))
- cx=cx===null?tx:cx+(tx-cx)*k;cy=cy===null?ty:cy+(ty-cy)*k
+ // Limit both projected axes so the car stays clear of the HUD.
+ const lead=Math.min(W/.866,H*1.68)*view.lead
+ const tx=aiming?(px+markX)*.5:ready?px+W*.105:drive?px+.866*lead:(plaza?86:0)+Math.max(-130,Math.min(130,px*.13))
+ const ty=aiming?(py-p.z+markY)*.5:ready?py+H*(portrait?.15:.19):drive?py-.5*lead:Math.max(-90,Math.min(90,py*.13))
+ const travel=drive&&!g.airborne?-p.vy*dt:0
+ cx=cx===null?tx:tx+(cx+.866*travel-tx)*(1-k)
+ cy=cy===null?ty:ty+(cy-.5*travel-ty)*(1-k)
  drawAwards(dt,w,h,W,H)
  // Live lane-aligned roadblock warning arrow at the exact incoming lane edge!
  const rbWarn=$('#rbWarn')
- const upcoming=g.state==='drive'&&!g.airborne&&g.roadblocks&&g.roadblocks.find(rb=>!rb.broken&&p.y>rb.y+35&&p.y-rb.y<1460)
+ const upcoming=g.state==='drive'&&!g.airborne&&g.roadblocks&&g.roadblocks.find(rb=>!rb.broken&&p.y>rb.y+35&&(rb.warned||p.y-rb.y<warningDistance(g.speed)))
  if(upcoming){
    const dist=p.y-upcoming.y
    const sx=u=>w/2+(u-cx)*w/W, sy=v=>h/2+(v-cy)*h/H
@@ -1071,6 +1153,7 @@ function frame(now){
    }
    ctx.restore()
  }
+ drawPatrolLane(ctx,g)
  drawPickups(ctx,g,now)
  drawHeli(ctx,g,now,true)
  if(ready){
@@ -1116,28 +1199,44 @@ function frame(now){
    }
  }
  if(c.avenue&&!c.hit)ctx.globalAlpha=Math.min(1,(Broadway.mouth-c.y)/58)
- drawCar(ctx,c);ctx.restore()
+ drawCar(ctx,c)
+ if(c.player&&drive&&g.braking&&!g.airborne&&!g.rolling){
+   const u=c.c-c.s,v=c.c+c.s
+   for(const side of c.type==='moto'?[0]:[-8,8]){
+     const x=Math.round(.866*(-(c.l-1)*u-side*v))
+     const y=Math.round(.5*(-(c.l-1)*v+side*u)-c.z-(side?7:12))
+     ctx.fillStyle='#ff102955';ctx.fillRect(x-7,y-5,14,10)
+     ctx.fillStyle='#ff2835';ctx.fillRect(x-4,y-3,8,6)
+     ctx.fillStyle='#ffec9d';ctx.fillRect(x-2,y-1,4,2)
+   }
+ }
+ ctx.restore()
  }
  drawHeli(ctx,g,now,false)
  if(g.airborne&&g.heli.phase==='fall'&&p.z>=g.heli.z-14){
    ctx.save();ctx.translate(Math.round(px),Math.round(py));drawCar(ctx,p);ctx.restore()
  }
- if(g.airborne){
-   if(aiming){
-     // Keep the airborne car easy to find against brightly coloured traffic.
-     ctx.save();ctx.translate(px,py-p.z-40)
+ // A fixed-size chevron keeps even a bike legible at maximum zoom-out.
+ if(aiming||drive&&!g.airborne&&zoom<.61){
+     ctx.save();ctx.translate(px,py-p.z-(g.vehicle==='bus'?51:39))
+     if(!aiming){
+       const marker=Math.max(1,13/(24*pixelScale))
+       ctx.scale(marker,marker)
+       ctx.globalAlpha=Math.min(1,(.61-zoom)*10)
+     }
      for(const [color,y] of [['#171933',3],['#ffdf48',0]]){
        ctx.fillStyle=color;ctx.beginPath()
        ctx.moveTo(-12,y-8);ctx.lineTo(0,y);ctx.lineTo(12,y-8)
        ctx.lineTo(12,y-2);ctx.lineTo(0,y+6);ctx.lineTo(-12,y-2);ctx.fill()
      }
      ctx.restore()
-   }
+ }
+ if(g.airborne){
    const landing={...p,x:ax,y:ay,z:0}
-   const linedUp=aiming&&g.cars.some(c=>c.cruise&&!c.hit&&Math.abs(c.x+c.vx*t-ax)<75&&ClubPhysics.contact(landing,{...c,x:c.x+c.vx*t,y:c.y+c.vy*t}))
-   const color=aiming&&!linedUp?'#89edff':'#ffdf48'
+   const linedUp=g.cars.some(c=>!c.player&&!c.side&&!c.hit&&Math.abs(c.x+c.vx*t-ax)<75&&ClubPhysics.contact(landing,{...c,x:c.x+c.vx*t,y:c.y+c.vy*t}))
+   const color=!linedUp?'#89edff':'#ffdf48'
    ctx.save();ctx.translate(markX,markY);ctx.scale(1,.58)
-   ctx.fillStyle=aiming&&!linedUp?'#2cdcff33':'#ff45284d'
+   ctx.fillStyle=!linedUp?'#2cdcff33':'#ff45284d'
    ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.fill()
    ctx.strokeStyle='#151932dc';ctx.lineWidth=7;ctx.stroke()
    ctx.strokeStyle=color;ctx.lineWidth=linedUp?5:3

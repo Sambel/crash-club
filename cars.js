@@ -1,4 +1,23 @@
 (() => {
+  // The first swatch keeps the original sprite. The other two also change
+  // the livery, wheel geometry and model-specific accessories.
+  window.ClubPaint={
+    sport:[
+      {name:'Origine',body:0xf02e3a,trim:0xfff9df},
+      {name:'Rallye',body:0x2556ff,trim:0xffdc46},
+      {name:'Sakura',body:0xffeddb,trim:0xff327d}
+    ],
+    moto:[
+      {name:'Origine',body:0x16d7f5,trim:0xff334e},
+      {name:'Frelon',body:0xffaf12,trim:0x26233a},
+      {name:'Venin',body:0x9dfa32,trim:0x973bff}
+    ],
+    bus:[
+      {name:'Origine',body:0xffb31b,trim:0xfff9df},
+      {name:'Lagune',body:0x0dc7b6,trim:0xffedba},
+      {name:'Disco',body:0x6e35d7,trim:0xff4caa}
+    ]
+  }
   let nextId=0
   const cache = new Map(), W = 104, H = 96, CX = 52, CY = 64;
   const ink = 0x182137, tire = 0x242838, rim = 0x97a8b7, white = 0xfff9df;
@@ -9,7 +28,7 @@
     return v;
   }
   // Rasterize horizontal sprite slices into one reusable, depth-tested pixel sprite.
-  function build(type, color, angle, hit, player,roll,dents,burnt,pitch,passenger) {
+  function build(type, color, angle, hit, player,roll,dents,burnt,pitch,passenger,skin) {
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d'), img = ctx.createImageData(W,H);
@@ -59,12 +78,27 @@
     const muscle=type==='muscle', wagon=type==='wagon', pickup=type==='pickup', relay=type==='relay'
     const crew=muscle||wagon||pickup||relay
     const L = pickup?26:wagon||relay?24:muscle?23:bus ? 32 : truck ? 30 : van ? 24 : moto ? 18 : 21, B = crew?12:bus ? 12 : truck ? 12 : moto ? 5 : 11;
-    const paint = moto ? 0x16d7f5 : bus ? 0xffb31b : player ? 0xf02e3a : type==='taxi' ? 0xffb71b : parseInt(color.slice(1),16);
+    const style=player&&skin&&ClubPaint[type]?.[skin]
+    const paint = style ? style.body : moto ? 0x16d7f5 : bus ? 0xffb31b : player ? 0xf02e3a : type==='taxi' ? 0xffb71b : parseInt(color.slice(1),16);
     const base = burnt ? tint(paint,.43,12) : paint;
     const hi = tint(base,.83,43), gleam=tint(base,.61,98), side=tint(base,.76), dark=tint(base,.52,6);
     const belt = pickup||relay?13:wagon?11:bus ? 11 : truck ? 13 : van ? 12 : moto ? 10 : sport ? 9 : 10;
     const top = relay?24:pickup?22:wagon?20:muscle?16:bus ? 25 : truck ? 24 : van ? 23 : moto ? 16 : sport ? 15 : 18;
-    const stripe = y => player && sport && Math.abs(y)>=1 && Math.abs(y)<=3;
+    const trim=style?(burnt?tint(style.trim,.43,12):style.trim):white
+    function panel(x,y,col){
+      if(!player||!sport)return col
+      const ay=Math.abs(y)
+      if(!style)return ay>=1&&ay<=3?white:col
+      if(skin===1)return ay<=2?trim:ay===4?ink:col
+      if(y>=1&&y<=6)return y===5?ink:trim
+      return x<0&&y< -2&&((x>>2)+(y>>2))%2===0?0xff86ad:col
+    }
+    function wheel(x,z,r,original){
+      if(!style||r>12)return original
+      if(r<=1)return ink
+      if(skin===1)return r>=9?trim:x===0||z===0?white:dark
+      return r>=9?white:Math.abs(x)===Math.abs(z)?ink:trim
+    }
     if(type==='vault'){
       // Cash-in-transit truck. Coordinates run from the open tailgate to the cab.
       function block(x0,x1,y0,y1,z0,z1,col){
@@ -160,7 +194,7 @@
           if(r>26)continue;
           for(let y=-2;y<=2;y++){
             const hub=r<=7;
-            voxel(wx+x,y,5+dz,Math.abs(y)===2&&hub?(r<=1?ink:dz>0?white:0x54f0ff):hub?rim:dz>2?tire:ink);
+            voxel(wx+x,y,5+dz,Math.abs(y)===2?wheel(x,dz,r,hub?(r<=1?ink:dz>0?white:0x54f0ff):dz>2?tire:ink):hub?rim:dz>2?tire:ink);
           }
         }
       }
@@ -178,6 +212,10 @@
         const zHi=nose?14-Math.floor((x-6)/4):tail?13:12;
         for(let z=zLo;z<=zHi;z++)for(let y=-w;y<=w;y++){
           let col=z===zHi?(Math.abs(y)<=1?white:gleam):y>0?side:base;
+          if(style&&(Math.abs(y)===w||z===zHi)){
+            if(skin===1&&((x+z+40)%7)<3)col=trim
+            if(skin===2&&(z===zHi-1||x<-9))col=trim
+          }
           if(x>=13&&z>=10&&z<=12&&Math.abs(y)<=2)col=0xfffad0;
           if(x<=-14&&z>=11&&Math.abs(y)<=1)col=0xff2a44;
           if(x>=-4&&x<=2&&z===zHi)col=0x23263a; // seat
@@ -189,23 +227,24 @@
       for(let y=-7;y<=7;y++)voxel(6,y,14,Math.abs(y)>5?0xff364c:ink);
       // Front forks
       for(let z=5;z<=14;z++)for(const d of [-2,2])voxel(11-Math.floor((z-5)*.5),d,z,0xc9d7e3);
+      const suit=style?trim:0xff334e,helmet=style?base:white
       // Crouched racer (suit, arms, legs, glossy visor helmet)
       if(!burnt){
         for(let x=-6;x<=3;x++)for(let y=-4;y<=4;y++)for(let z=12;z<=18;z++){
           if(Math.abs(y)===4&&(x<-3||x>1||z>16))continue;
           if(z===18&&Math.abs(y)>2)continue;
-          let col=z>=16?(Math.abs(y)<=1?0xff334e:white):0x222940;
+          let col=z>=16?(Math.abs(y)<=1?suit:helmet):0x222940;
           if(x<-3&&z<15)col=0x1b2034;
           voxel(x,y,z,col);
         }
         // Arms to grips
-        for(let t=0;t<=5;t++)for(const d of [-1,1])voxel(1+t,d*(4+Math.round(t*.4)),15-Math.round(t*.2),t>3?0xff334e:0x2b334f);
+        for(let t=0;t<=5;t++)for(const d of [-1,1])voxel(1+t,d*(4+Math.round(t*.4)),15-Math.round(t*.2),t>3?suit:0x2b334f);
         // Legs on pegs
-        for(let z=7;z<=12;z++)for(const d of [-4,4])voxel(-3+Math.floor((12-z)*.6),d,z,z<9?0xff334e:0x222940);
+        for(let z=7;z<=12;z++)for(const d of [-4,4])voxel(-3+Math.floor((12-z)*.6),d,z,z<9?suit:0x222940);
         // Racing helmet with cyan-tinted visor
         for(let x=0;x<=7;x++)for(let y=-3;y<=3;y++)for(let z=18;z<=24;z++){
           if((x-3.5)**2+y*y+(z-21)**2>12.5)continue;
-          let col=x>=5&&z>=20&&z<=22?(Math.abs(y)<=2?0x243b5e:ink):z>=23?white:Math.abs(y)<=1&&x<5?0xff334e:white;
+          let col=x>=5&&z>=20&&z<=22?(Math.abs(y)<=2?0x243b5e:ink):z>=23?helmet:Math.abs(y)<=1&&x<5?suit:helmet;
           if(x>=6&&z===21&&Math.abs(y)<=1)col=0x78e8ff;
           voxel(x,y,z,col);
         }
@@ -232,6 +271,10 @@
           else col=dark;
         }
         if(end&&z===4&&ay<10)col=0x394356;
+        if(style&&!end&&ay===B&&z>=5){
+          if(skin===1&&z>=8+Math.round(1.7*Math.sin(x*.15)))col=trim
+          if(skin===2&&((x+z+48)%12)<5)col=trim
+        }
         if(y===B&&x>=14&&x<=22&&z>=4)col=x===18?ink:0x2b3650; // entry door lower
         voxel(x,y,z,col);
       }
@@ -245,6 +288,7 @@
           const edge=ax>=L-1||ay>=w-1;
           if(!edge&&!roof)continue;
           let col=roof?(ax>=L-2||ay>=w-1?0xd8dce3:white):band?(ax>=L-1&&x>0&&ay<=7&&z===top-2?0xffa824:base):y>0?side:base;
+          if(style&&roof)col=ay>=w-1?trim:base
           if(band&&x>L-2&&ay<=6&&z===top-2)col=(ay+10)%2?0xffdf49:ink; // route sign
           if(!roof&&!band){
             const isWin=z>=belt+2&&z<=top-3;
@@ -260,9 +304,23 @@
           voxel(x,y,z,col);
         }
       }
-      // Roof AC pods & amber clearance lights
-      for(const rx of [-14,4])for(let x=rx-5;x<=rx+5;x++)for(let y=-6;y<=6;y++)for(let z=top+1;z<=top+3;z++)
-        voxel(x,y,z,z===top+3?0xe9eef2:Math.abs(y)===6||Math.abs(x-rx)===5?0x8996a8:0xc5cfd9);
+      // Twin surfboards or a lightning bolt on the roof.
+      if(style&&skin===1){
+        for(const d of [-1,1])for(let x=-22;x<=18;x++){
+          const r=Math.min(3,Math.floor((21-Math.abs(x+2))/2))
+          for(let y=-r;y<=r;y++)voxel(x,d*5+y,top+2,Math.abs(y)===r?ink:y===0?0xff6642:trim)
+        }
+      }else if(style){
+        for(let x=-27;x<=26;x++)for(let d=0;d<6;d++){
+          const y=Math.round(x*.28)+(x<0?2:-6)+d
+          voxel(x,y,top+1,d<2?white:trim)
+        }
+        for(const x of [-21,16])for(let y=-8;y<=8;y+=4)voxel(x,y,top+1,0x52fff5)
+      }else{
+        // Roof AC pods
+        for(const rx of [-14,4])for(let x=rx-5;x<=rx+5;x++)for(let y=-6;y<=6;y++)for(let z=top+1;z<=top+3;z++)
+          voxel(x,y,z,z===top+3?0xe9eef2:Math.abs(y)===6||Math.abs(x-rx)===5?0x8996a8:0xc5cfd9);
+      }
       for(const ly of [-8,0,8])voxel(L-1,ly,top+1,0xffc938);
       for(const ly of [-8,8])voxel(-L+1,ly,top+1,0xff3048);
       // 3 axles (front + twin rear) + big side mirrors
@@ -272,7 +330,7 @@
             const r=x*x+dz*dz;
             if(r>19)continue;
             for(let w=B-3;w<=B+1;w++)
-              voxel(wx+x,w*dir,4+dz,w===B+1&&r<=5?(r===0?ink:dz>0?white:rim):dz>2?tire:ink);
+              voxel(wx+x,w*dir,4+dz,w===B+1?wheel(x,dz,r,r<=5?(r===0?ink:dz>0?white:rim):dz>2?tire:ink):dz>2?tire:ink);
           }
         }
         for(let z=belt+2;z<=belt+6;z++)voxel(L+1,dir*(B+1),z,ink);
@@ -292,7 +350,7 @@
         if(y===4&&x<8)col=0xb6aba1
         if(x<4-L&&y>=3&&y<=6)col=0x878b92
       }
-      if(z===belt) col=stripe(y)?white:ay===B-1?gleam:hi;
+      if(z===belt) col=panel(x,y,ay===B-1?gleam:hi);
       else if(z===belt-1 && !end) col=base;
       if(end && z>=belt-4 && z<=belt-2) {
         if(ay>=6) col=x<0?(z===belt-3?0xff7350:0xc71b38):z===belt-4?0xffc04b:0xfffcd3;
@@ -309,6 +367,10 @@
       }
       if(type==='police' && ay>=B-1 && ax<11 && z>=5)col=z===6?0x1762b9:ax<3&&z>=7?0xf9ba33:white;
       if(type==='taxi' && ay===B && z>=6 && z<=7) col=((x+24>>1)+z)%2?white:ink;
+      if(style&&sport&&ay===B&&z>=5&&z<=7){
+        if(skin===1&&ax<6)col=x===1||x===2?ink:trim
+        if(skin===2&&((x+23)>>2)%2===(z>>1)%2)col=trim
+      }
       if(player && z===belt && x>=13 && x<=15 && ay>=6 && ay<=8) col=dark;
       voxel(x,y,z,col);
     }
@@ -325,7 +387,7 @@
         if(ay<width && (y+h===1 || y+h===2 || y+h===5)) col=0x75b9cc;
         if(h===1 || h===top-belt-1) col=ink;
         if(ay===width && van && x<6) col=x===-11?dark:side;
-        if(roof) col=stripe(y)?white:ay===width||x===front?gleam:hi;
+        if(roof) col=panel(x,y,ay===width||x===front?gleam:hi);
         if(crew){
           if(relay&&x<-7&&!roof)col=z===top-3?0x2adce1:side
           if(!roof&&ay===width&&x>=-2&&x<6)col=ink
@@ -412,7 +474,7 @@
     if(type==='taxi') for(let x=-5;x<=0;x++) for(let y=-4;y<=4;y++)
       for(let z=top+1;z<=top+3;z++) voxel(x,y,z,z===top+3?white:ink);
     if(player) for(let y=-11;y<=11;y++) {
-      for(let x=-21;x<=-19;x++) voxel(x,y,13,x===-21?ink:base);
+      for(let x=-21;x<=-19;x++) voxel(x,y,13,x===-21?ink:style?trim:base);
       if(Math.abs(y)===7) for(let z=9;z<13;z++) voxel(-20,y,z,ink);
     }
     for(const dir of [-1,1]){
@@ -421,7 +483,7 @@
           const r=x*x+dz*dz;
           if(r>19) continue;
           for(let w=B-3;w<=B+1;w++)
-            voxel(wx+x,w*dir,4+dz,w===B+1 && r<=5?(r===0?ink:dz>0?white:rim):dz>2?tire:ink);
+            voxel(wx+x,w*dir,4+dz,w===B+1?wheel(x,dz,r,r<=5?(r===0?ink:dz>0?white:rim):dz>2?tire:ink):dz>2?tire:ink);
         }
       }
       for(let x=0;x<=2;x++) for(let w=B;w<=B+1;w++) voxel((truck?23:van?14:7)+x,dir*w,belt+2,base);
@@ -453,11 +515,11 @@
     const pitch=Math.round((car.pitch||0)*16/Math.PI)%32
     const damage=car.hit?Math.min(3,1+Math.floor(car.damage)):0;
     if(car.dents&&!car.spriteId)car.spriteId=++nextId
-    const key=[pitch,car.spriteId,car.revision,car.burnt,car.type,car.color,frame,roll,damage,!!car.player,car.passenger].join('/');
+    const key=[pitch,car.spriteId,car.revision,car.burnt,car.type,car.color,frame,roll,damage,!!car.player,car.passenger,car.skin].join('/');
     let sprite=cache.get(key);
     const a=frame*Math.PI/32, z=Math.round(car.z||0);
     if(!sprite){
-      sprite=build(car.type,car.color,a,damage,car.player,roll*Math.PI/8,car.dents,car.burnt,pitch*Math.PI/16,car.passenger);
+      sprite=build(car.type,car.color,a,damage,car.player,roll*Math.PI/8,car.dents,car.burnt,pitch*Math.PI/16,car.passenger,car.skin);
       if(cache.size>=768) cache.delete(cache.keys().next().value);
       cache.set(key,sprite);
     }

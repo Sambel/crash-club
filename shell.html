@@ -41,6 +41,16 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 #touch{position:absolute;bottom:24%;width:100%;display:flex;justify-content:space-between;padding:0 4%;pointer-events:none}
 #touch button{width:58px;height:58px;pointer-events:auto;font:24px pixel}
 @media(pointer:fine){#touch{display:none}}
+main:not(.salon) #touch{gap:8px;bottom:19%}
+main:not(.salon) #touch button{flex-direction:column;gap:4px;padding:0}
+main:not(.salon) #touch [data-key=ArrowRight]{order:1}
+main:not(.salon) #touch [data-key=ArrowDown]{order:2;margin-left:auto;background:#bb2e47}
+main:not(.salon) #touch [data-key=ArrowUp]{order:3;background:#087863}
+main:not(.salon) #touch button:after{font:14px bar}
+main:not(.salon) #touch [data-key=ArrowUp]:after{content:'GAZ'}
+main:not(.salon) #touch [data-key=ArrowDown]:after{content:'FREIN'}
+main:not(.salon) #touch.aiming [data-key=ArrowUp]:after{content:'LOIN'}
+main:not(.salon) #touch.aiming [data-key=ArrowDown]:after{content:'COURT'}
 @media(max-width:760px),(max-height:530px){#brand{width:26%}aside{transform:scale(.74);transform-origin:top right}#actions{transform:translateX(-50%) scale(.8);bottom:2%}}
 @media(max-width:520px){aside{transform:scale(.64);display:grid;grid-template-columns:1fr 1fr}#brand{width:40%}#tips{font-size:16px}}
 #speed{position:absolute;left:2.5%;top:5%;font:16px pixel;text-shadow:2px 3px #151630;color:#ffdd49;line-height:1.55}
@@ -448,6 +458,31 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 #brand[hidden]+#clubBack{display:none}
 #clubBack:hover,.toHub:hover{color:#ffdc47}
 @media(max-width:600px){#clubBack{font-size:13px;padding:7px;bottom:4%}}
+#models{display:contents}
+#paint{position:absolute;bottom:calc(100% + 28px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:4px 5px;background:#181930f5;box-shadow:0 4px #101126,inset 0 1px #fff3;border-radius:10px;white-space:nowrap;letter-spacing:.5px}
+#paint span{font-size:14px;padding:0 7px}
+#paint kbd{font-size:13px;margin-right:3px}
+#paint button{position:relative;font-size:16px;gap:7px;min-width:94px;height:36px;border:2px solid transparent;box-shadow:none;background:#303253;border-radius:6px;transition:background .14s,transform .14s}
+#paint button:before{content:'';width:23px;height:16px;border:2px solid #121632;border-radius:4px;box-shadow:inset 0 2px #fff5;background:linear-gradient(120deg,var(--body) 40%,var(--trim) 40% 60%,var(--body) 60%)}
+#paint button:hover{background:#444775;transform:translateY(-2px)}
+#paint button[aria-pressed=true]{color:#181930;background:#ffdd4b;box-shadow:inset 0 -3px #f6a32e,inset 0 2px #fff599}
+#paint button:focus-visible{outline:2px solid #fff}
+@media(pointer:coarse){#paint kbd{display:none}#paint button{height:42px}}
+@media(max-width:520px){
+ #picker:has(#paint:not([hidden])){gap:5px}
+ #picker:has(#paint:not([hidden])) .vcard{width:min(30vw,116px)}
+ #picker:has(#paint:not([hidden])) .vstage{max-width:25vw}
+ #paint{bottom:calc(100% + 20px)}
+ #paint span{display:none}
+ #paint button{min-width:0;width:min(28vw,98px);padding:0 3px;gap:4px;font-size:15px}
+ main:has(#paint:not([hidden])) #mapPicker{bottom:calc(2% + 327px)}
+}
+@media(max-height:520px) and (min-width:521px){
+ #picker:has(#paint:not([hidden])){bottom:70px;scale:.67}
+ #paint{bottom:calc(100% + 23px)}
+ #paint button{height:48px;font-size:20px;min-width:112px}
+}
+@media(max-height:320px) and (min-width:521px){#picker:has(#paint:not([hidden])) .vstats{display:none}}
 </style>
 <main><canvas></canvas><div id="shade"></div><div id="raceInfo" hidden></div><div id="racePop" hidden></div><button id="raceSOS" hidden></button><div id="payouts"></div><div id="brand"></div><a id="clubBack" href="#arcade">‹ ARCADE</a>
 <div id="speed" hidden></div>
@@ -467,7 +502,10 @@ h1{font:22px pixel;margin:0;color:var(--gold)}#summary{line-height:1.6}
 <div id="mapPicker" role="radiogroup" aria-label="Choix de la map"></div>
 <div id="towerCallout" hidden></div>
 <div id="rbWarn" hidden><div class="rbBox"><div class="rbTri">⚠</div><div class="rbMeta"><span class="rbTitle">BARRAGE</span><span class="rbDist">120 M</span></div><svg class="rbArrow" viewBox="0 0 28 28"><polygon points="2,9 15,9 15,2 27,14 15,26 15,19 2,19" fill="#ffdf38" stroke="#14162c" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
-<div id="picker" role="radiogroup" aria-label="Choix du véhicule"></div>
+<div id="picker">
+<div id="models" role="radiogroup" aria-label="Choix du véhicule"></div>
+<div id="paint" role="group" aria-label="Peinture du véhicule" hidden><span><kbd>C</kbd> PEINTURE</span></div>
+</div>
 <div id="actions"><button id="go" class="primary"><span id="label">FONCER</span><svg viewBox="0 0 20 16"><path d="M0 0h6l6 8-6 8H0l6-8zm9 0h5l6 8-6 8H9l6-8z"/></svg></button><div id="tips"></div></div>
 <div id="rotate" hidden><button data-key="KeyU">↶</button><button data-key="KeyO">↷</button></div><div id="touch" hidden><button data-key="ArrowLeft">←</button><button data-key="ArrowUp">↑</button><button data-key="ArrowDown">↓</button><button data-key="ArrowRight">→</button></div>
 <div id="heatHud" hidden>
