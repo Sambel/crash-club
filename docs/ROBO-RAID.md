@@ -30,7 +30,7 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 - **Weak spots.** Hits on glowing robot parts such as eyes, visors, sensors, and gun muzzles deal triple damage. The crosshair turns gold over a weak spot. A shot hits the visible sprite at the center of the screen, with a tolerance of 3 pixels (7 on touchscreens). A crate in front of a robot shields it.
 - **Plasma shots.** A cyan ball leaves the muzzle and bursts on impact. The game locks in the aimed pixel as you fire, so you can turn toward the next robot while the shot travels. The cannon kicks up and settles without moving your aim. A hit knocks a drone back farther than a sentry. The guardian barely moves.
 - **Jumping.** A jump lifts your view above crates so you can shoot over them. Landing kicks up dust and jolts the camera.
-- **Shot feel.** Every shot kicks the view upward. Confetti and firecrackers hit hard and the zapper buzzes. The blaster and most special weapons eject a casing. Robots stagger back from hits, except the guardian. A red chevron at the screen edge points toward incoming damage. A slide briefly widens the field of view.
+- **Shot feel.** Every shot kicks the view upward and jolts the weapon back, harder for heavy weapons. Confetti and firecrackers hit hard and the zapper buzzes. The blaster and most special weapons eject a casing. Robots stagger back from hits, except the guardian. A red chevron at the screen edge points toward incoming damage. A slide briefly widens the field of view.
 - **Cannon heat.** Each shot heats up the weapon. In the gold zone between 60% and 92% heat, shots deal double damage. At 100%, the cannon overheats and locks up for about 1.3 seconds. Its cells change from cyan to gold to red.
 - **Sliding.** A quick burst of speed makes you briefly invulnerable. A near miss from an enemy shot during a slide earns 25 dodge points and a short slow-motion. A slide in mid-air (an air dash) keeps you aloft for a moment. Sliding into a robot knocks it away and stuns it for 1.2 seconds (2 damage, stars over its head). Bosses are too heavy to ram.
 - **Slow motion.** Time slows for 1.5 seconds on the 4th and 7th robots destroyed in a row, for 1.2 seconds on the last robot of a floor and after a horde, and for 1.6 seconds when a boss falls. Black cinema bars and a warm tint mark the moment.
@@ -48,7 +48,7 @@ Watch the portrait beside the health bar. The pilot flinches toward incoming fir
 | 6 · Le Cœur | The Guardian | Fires fans of shots and calls drones at half health. | Use cover and hit its sensors. |
 
 - **Alarm.** On the server floor, picking up the keycard triggers an alarm. Drones emerge from vents at least three tiles away from you.
-- **Special weapons.** Find them lying on floors, inside crates, or dropped by destroyed robots. Use them until the last round, then you go back to the blaster. They never heat up, fire even while the blaster is overheated, and deal half damage to chrome without needing a weak spot.
+- **Special weapons.** Find them lying on floors, inside crates, or dropped by destroyed robots. Only one weapon dropped by a robot lies on the floor at a time: until you pick it up, other robots drop none. Bosses always drop theirs. Use them until the last round, then you go back to the blaster. They never heat up, fire even while the blaster is overheated, and deal half damage to chrome without needing a weak spot.
 
 | Weapon | Ammo | Effect |
 | --- | --- | --- |

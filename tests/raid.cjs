@@ -34,6 +34,8 @@ const cover = fixture('cover.html', [['###', '#w#', '#.#', '#x#', '#.#', '#.#', 
 const barrel = fixture('barrel.html', [['###', '#w#', '#b#', '#.#', '#.#', '#P#', '###']])
 // Armes posées juste devant le départ (f confettis, r pétards, z zappeur).
 const confetti = fixture('confetti.html', [['###', '#w#', '#.#', '#x#', '#.#', '#f#', '#P#', '###']])
+// Trois sentinelles en file : avec un hasard forcé, chacune voudrait lâcher une arme.
+const loot = fixture('loot.html', [['###', '#w#', '#w#', '#w#', '#.#', '#.#', '#.#', '#P#', '###']])
 const petard = fixture('petard.html', [['###', '#w#', '#.#', '#.#', '#r#', '#P#', '###']])
 const zappeur = fixture('zappeur.html', [['#######', '#.....#', '#.www.#', '#.....#', '#.....#', '###z###', '###P###', '#######']])
 // Ennemis de renfort et armes du deuxième bloc.
@@ -189,6 +191,24 @@ async function run() {
     const left = Number((await page.textContent('#arm')).split('· ')[1])
     assert.ok(left >= 9, `trop de tirs pour la caisse et le robot (${14 - left})`)
     console.log('OK confettis')
+
+    // Butin : une seule arme lâchée par les robots reste au sol à la fois. Le hasard est forcé
+    // pour que chaque sentinelle veuille lâcher des confettis : en ramassant tout ce qui traîne
+    // ensuite, le joueur n'a qu'une recharge (14), pas trois (le plafond de 28).
+    const lootPage = watch(await browser.newPage({ viewport: { width: 960, height: 540 } }))
+    await lootPage.addInitScript(() => { Math.random = () => .01 })
+    await lootPage.goto(loot)
+    await lootPage.click('#go')
+    await lootPage.keyboard.down('KeyF')
+    await lootPage.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: 30000 })
+    await lootPage.keyboard.up('KeyF')
+    await lootPage.keyboard.down('KeyW')
+    await lootPage.waitForSelector('#arm:not([hidden])')
+    await lootPage.waitForTimeout(2000)
+    await lootPage.keyboard.up('KeyW')
+    assert.equal(await lootPage.textContent('#arm'), 'CONFETTIS · 14', 'une seule arme lâchée doit rester au sol')
+    await lootPage.close()
+    console.log('OK une arme lâchée à la fois')
 
     // Pétards : une seule bombe suffit à détruire le robot du bout du couloir.
     await page.goto(petard)
@@ -558,6 +578,14 @@ async function run() {
     }
     const hp = () => fun.evaluate(() => parseFloat(document.querySelector('#life i').style.width))
     const walk = async ms => { await fun.keyboard.down('KeyW'); await fun.waitForTimeout(ms); await fun.keyboard.up('KeyW') }
+    // Avance vers l'arme posée devant le départ : au moins 330 ms comme avant, et toujours jusqu'à
+    // l'avoir en main. Quand les images sont lentes, une durée fixe laisse le joueur avant l'arme
+    // et le tir part au blaster.
+    const grab = async () => {
+      await fun.keyboard.down('KeyW')
+      await Promise.all([fun.waitForTimeout(330), fun.waitForSelector('#arm:not([hidden])')])
+      await fun.keyboard.up('KeyW')
+    }
     const cleared = t => fun.waitForFunction(() => /SECTEUR NETTOYÉ/.test(document.querySelector('#floor').textContent), null, { timeout: t })
 
     // Dash percutant : sans tirer, foncer en glissade dans un drone le détruit (2 dégâts).
@@ -609,7 +637,7 @@ async function run() {
 
     // Canon à bulles : une seule bulle enferme le marcheur, qui monte puis s'écrase (6 dégâts).
     await play(bubbleGun)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /BULLES/)
     await fun.keyboard.press('KeyF')
     await cleared(5000)
@@ -618,7 +646,7 @@ async function run() {
     // Laser ricochet : il traverse les robots ; celui de derrière tombe en même temps que celui
     // de devant, alors que le blaster ne l'atteint qu'ensuite.
     await play(pierce)
-    await walk(330)
+    await grab()
     await fun.evaluate(() => { window.seen = new Set(); const tick = () => { window.seen.add(document.querySelector('#floor').textContent.match(/\d+ ROBOTS?|NETTOYÉ/)?.[0]); requestAnimationFrame(tick) }; tick() })
     await fun.keyboard.down('KeyF')
     await cleared(6000)
@@ -633,7 +661,7 @@ async function run() {
 
     // Lance-trou-noir : un seul tir aspire les trois marcheurs puis implose.
     await play(holeMap)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /TROU NOIR · 3/)
     await fun.keyboard.press('KeyF')
     await cleared(6000)
@@ -687,7 +715,7 @@ async function run() {
     const listen = () => fun.evaluate(() => { window.calls = []; new MutationObserver(() => window.calls.push(document.querySelector('#call').textContent)).observe(document.querySelector('#call'), { childList: true, characterData: true, subtree: true }) })
     // Lance-tartes : la sentinelle aveuglée ne tire plus ; elle a pris 2 dégâts sans tomber.
     await play(pieMap)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /LANCE-TARTES/)
     assert.match(await fun.textContent('#tip'), /Aveugle le robot/, 'la description de l’arme doit s’afficher au ramassage')
     await fun.keyboard.press('KeyF')
@@ -696,7 +724,7 @@ async function run() {
     assert.match(await fun.textContent('#floor'), /1 ROBOT/)
     // Boule de bowling : une seule boule renverse les trois sentinelles alignées : STRIKE !
     await play(bowlMap)
-    await walk(330)
+    await grab()
     await listen()
     await fun.keyboard.press('KeyF')
     await cleared(4000)
@@ -707,7 +735,7 @@ async function run() {
     // Rafale bornée à 2 s : les grains seuls doivent suffire, l'arme est encore en main ensuite
     // (sinon le blaster, repris une fois les 60 grains vidés, ferait le travail).
     await play(cornMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.down('KeyF')
     await fun.waitForTimeout(2000)
     await fun.keyboard.up('KeyF')
@@ -715,12 +743,12 @@ async function run() {
     assert.match(await fun.textContent('#arm'), /POP-CORN/, 'le pop-corn doit avoir suffi sans vider ses grains')
     // Feux d'artifice : une seule fusée, sa gerbe et ses étincelles détruisent les trois drones.
     await play(rocketMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(3000)
     // Canards-mines : le kamikaze qui fonce sur le joueur fait exploser le canard posé devant.
     await play(duckMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(5000)
     console.log('OK armes lot 1')
@@ -728,13 +756,13 @@ async function run() {
     // Armes, lot 2.
     // Tornade : un seul tourbillon aspire, fait tourner puis projette les deux sentinelles.
     await play(tornadoMap)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /TORNADE/)
     await fun.keyboard.press('KeyF')
     await cleared(6000)
     // Rétrécisseur : la sentinelle rétrécie s'écrase sous les pieds du joueur.
     await play(shrinkMap)
-    await walk(330)
+    await grab()
     await listen()
     await fun.keyboard.press('KeyF')
     await walk(1800)
@@ -742,24 +770,24 @@ async function run() {
     assert.ok((await fun.evaluate(() => window.calls)).includes('ÉCRASÉ !'), 'le robot rétréci doit être écrasé')
     // Fusil à gravité : un seul puits soulève les deux sentinelles, qui retombent détruites.
     await play(gravityMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(4000)
     // Tir direct sur une sentinelle (6 PV) en terrain ouvert : la gerbe seule doit la détruire.
     await play(rocketOpen)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(1500)
     // Canon sonique : les ondes repoussent et détruisent le kamikaze avant qu'il n'arrive.
     await play(sonicMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.down('KeyF')
     await cleared(4000)
     await fun.keyboard.up('KeyF')
     assert.equal(await hp(), 100, 'le kamikaze ne doit pas atteindre le joueur')
     // Pistolet à glu : le kamikaze englué rampe et n'arrive pas en 2,5 s.
     await play(glueMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await fun.waitForTimeout(2500)
     assert.equal(await hp(), 100, 'le kamikaze englué ne doit pas atteindre le joueur')
@@ -770,33 +798,33 @@ async function run() {
     // Fléchettes pirates : la sentinelle de devant, piratée, foudroie celle de derrière, puis
     // explose quand le piratage s'achève. Une seule fléchette.
     await play(hackMap)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /FLÉCHETTES PIRATES/)
     await fun.keyboard.press('KeyF')
     await cleared(11000)
     // Clé à molette : au corps à corps, deux coups assomment la sentinelle.
     await play(wrenchMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.down('KeyW'); await fun.keyboard.down('KeyF')
     await cleared(6000)
     await fun.keyboard.up('KeyF'); await fun.keyboard.up('KeyW')
     // Lance-flammes : la sentinelle prend feu et brûle jusqu'à sa destruction.
     await play(flameMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.down('KeyF')
     await cleared(6000)
     await fun.keyboard.up('KeyF')
     // Boomerang laser : lancé droit devant, il s'oriente vers la sentinelle de côté et la touche
     // à l'aller et au retour (deux boomerangs).
     await play(boomerMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await fun.waitForTimeout(1300)
     await fun.keyboard.press('KeyF')
     await cleared(5000)
     // Pluie de météores : un seul appel écrase les trois drones.
     await play(meteorMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(4000)
     console.log('OK armes lot 3')
@@ -804,31 +832,31 @@ async function run() {
     // Armes, lot 4.
     // Canon à boulons : la rafale de boulons détruit la sentinelle.
     await play(boltGunMap)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /CANON À BOULONS/)
     await fun.keyboard.down('KeyF')
     await cleared(6000)
     await fun.keyboard.up('KeyF')
     // Aimant broyeur : un seul aimant rassemble les trois sentinelles et les écrase ensemble.
     await play(magnetMap)
-    await walk(330)
+    await grab()
     await listen()
     await fun.keyboard.press('KeyF')
     await cleared(4000)
     assert.ok((await fun.evaluate(() => window.calls)).includes('BROYÉS ×3'), 'les trois robots doivent être broyés ensemble')
     // Bombes à grappe : une seule bombe et ses éclats détruisent les trois drones.
     await play(clusterMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(4000)
     await play(clusterOpen)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(3000)
     // Ballons d'eau : les deux sentinelles mouillées court-circuitent. Trois décharges du zappeur
     // suffisent alors (2 dégâts chacune au lieu de 1 à sec : à sec, il en faudrait six).
     await play(wetMap)
-    await walk(330)
+    await grab()
     assert.match(await fun.textContent('#arm'), /BALLONS/)
     await fun.keyboard.press('KeyF')
     await fun.waitForTimeout(700)
@@ -841,7 +869,7 @@ async function run() {
     await cleared(1000)
     // Arbalète à ventouses : la ventouse collée explose et détruit la sentinelle.
     await play(cupMap)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await cleared(3000)
     console.log('OK armes lot 4')
@@ -853,14 +881,14 @@ async function run() {
     assert.match(await fun.textContent('#boss'), /CONTREMAÎTRE/, 'le boss doit prendre la barre au mini-boss')
     // Le rétrécisseur ne fait pas d'un mini-boss une proie qu'on écrase d'un pas.
     await play(shrinkMini)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await walk(1600)
     await fun.waitForTimeout(400)
     assert.match(await fun.textContent('#floor'), /ROBOT/, 'un mini-boss ne doit pas être écrasé')
     // Kamikaze piraté : à la fin du piratage il saute sans blesser le joueur collé à lui.
     await play(hackKamikaze)
-    await walk(330)
+    await grab()
     await fun.keyboard.press('KeyF')
     await fun.waitForTimeout(300)
     await walk(700)
