@@ -3,7 +3,7 @@
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const types = ["car", "taxi", "car", "van", "sport", "car", "truck", "car", "van"];
   const colors = ["#30c4cf", "#efece4", "#8261c9", "#ff9141", "#588bea", "#55bd86", "#ffe4be", "#df6587"];
-  const sizes = {police:[44,23],car:[44,23], taxi:[44,23], sport:[44,23], van:[50,23], truck:[62,25], moto:[34,14], bus:[66,25]};
+  const sizes = {rally:[37,23],rod:[48,27],cross:[38,14],chop:[49,16],police:[44,23],car:[44,23], taxi:[44,23], sport:[44,23], van:[50,23], truck:[62,25], moto:[34,14], bus:[66,25]};
   const VEHICLES = {
     sport: {
       id:'sport', name:'GT TURBO', badge:'ÉQUILIBRÉ', color:'#ff323f', accent:'#ff5864',
@@ -43,6 +43,63 @@
     }
   };
   window.VEHICLES = VEHICLES;
+  // Crash-only chassis. HEAT and Salon keep their own roster and saved choices.
+  const garage=window.CRASH_VEHICLES={...VEHICLES,
+    rally:{...VEHICLES.sport,id:'rally',name:'RALLYE 4',badge:'4×4 · ADHÉRENCE',color:'#168ddd',accent:'#55ccff',
+      stats:{vit:74,poids:46,agil:92},mass:1.28,startSpeed:116,accel:213,maxSpeed:1130,nitroMax:1300,
+      steerRate:9.8,steerBack:15,latFactor:.405,headingBase:.43,driftThresh:.81,riskMult:.55,
+      jumpVz:296,airSteer:620,airCap:925,blastRadius:145,rpmScale:1.23,gearStep:158},
+    rod:{...VEHICLES.sport,id:'rod',name:'V8 FURY',badge:'V8 · DRIFT',color:'#ee4821',accent:'#ff8a45',
+      stats:{vit:95,poids:72,agil:48},mass:2.28,startSpeed:72,accel:255,maxSpeed:1390,nitroMax:1600,nitroAdd:232,
+      steerRate:4.7,steerBack:5,latFactor:.34,driftThresh:.27,headingSlide:.69,riskMult:1.2,
+      jumpVz:232,airSteer:435,airCap:1010,blastRadius:182,blastPower:1.12,rpmScale:.74,gearStep:226,filterBase:195},
+    cross:{...VEHICLES.moto,id:'cross',name:'MX 250',badge:'CROSS · ACRO',color:'#ff7516',accent:'#ffb346',
+      stats:{vit:70,poids:18,agil:100},mass:.63,startSpeed:125,accel:231,maxSpeed:1020,nitroMax:1230,
+      steerRate:13,steerBack:18,latFactor:.52,driftThresh:.72,lean:-.65,wheelie:.36,
+      jumpVz:440,airCap:852,airSteer:870,airReach:550,airSpin:2.2,rpmScale:2.07,gearStep:139,blastRadius:125},
+    chop:{...VEHICLES.moto,id:'chop',name:'CHOPPER',badge:'COUPLE · STABLE',color:'#2d344a',accent:'#ffcb71',
+      stats:{vit:78,poids:49,agil:55},mass:1.48,startSpeed:96,accel:205,maxSpeed:1210,nitroMax:1390,
+      steerRate:5.3,steerBack:6.5,latFactor:.34,driftThresh:.6,riskMult:.65,lean:-.28,wheelie:.08,
+      jumpVz:251,airCap:966,airSteer:463,airReach:300,airSpin:.85,rpmScale:.81,gearStep:244,
+      patrolPush:42,patrolSlow:.97,shotSlow:.81,blastPower:1.08,blastRadius:170}
+  };
+  // Parametric lanes are shared by the road painter, live traffic and landing sight.
+  const tracks=window.CrashTracks={
+    mars:{lanes:3,gravity:955,tip:'Vise les convois autour du cratère',point(k,t){
+      const r=73+k*46
+      return [r*Math.cos(t),r*Math.sin(t)]
+    }},
+    nova:{lanes:2,gravity:1550,tip:'Vise le croisement du huit',point(k,t){
+      return [358*Math.sin(t),135*Math.sin(2*t)+(k?23:-23)]
+    }},
+    docks:{lanes:2,gravity:1550,tip:'Vise un des deux ferries',point(k,t){
+      return [320*Math.sin(t),k?92:-92]
+    }}
+  };
+  function pathPose(track,course,dt){
+    const t=(course.t+dt*course.rate+TAU)%TAU, k=course.lane
+    const [x,y]=track.point(k,t), [u,v]=track.point(k,t+.002*course.rate)
+    const vx=(u-x)*500,vy=(v-y)*500,a=track===tracks.docks?(k?Math.PI:0):Math.atan2(vy,vx)
+    return {x:x+course.dx,y:y+course.dy,vx,vy,a,c:Math.cos(a),s:Math.sin(a)}
+  }
+  function convoys(g){
+    const ferry=g.map==='docks', orbit=g.map==='mars'
+    g.decks=[];
+    for(let k=0;k<g.track.lanes;k++){
+      const n=ferry?18:orbit?5+k*3:17
+      const rate=ferry?(k?1:-1)*.37:orbit?(k===1?-1:1)*133/(92+67*k):k?-.52:.62
+      if(ferry)g.decks.push({t:Math.PI+(k?.68:-.43),rate});
+      for(let i=0;i<n;i++){
+        const course={lane:k,rate,pace:1,brake:false,t:ferry?g.decks[k].t:TAU*(i+.33*k)/n,dx:ferry?(i%6-2.5)*69:0,dy:ferry?(Math.floor(i/6)-1)*42:0}
+        const type=ferry?['truck','van','sport','car'][i%4]:orbit?(i%3?'van':'truck'):i%3?'sport':'car'
+        const body=car(0,0,0,type,(orbit?['#ffb537','#fff1d9','#3be8ea']:colors)[(i+2*k)%(orbit?3:colors.length)])
+        body.course=course
+        Object.assign(body,pathPose(g.track,course,0))
+        g.cars.push(body)
+      }
+    }
+  }
+
   function car(x, y, a, type, color, vx = 0, player = false, massOverride = null) {
     const [length, width] = sizes[type];
     return {x, y, a, type, color, vx, vy:0, z:0, vz:0, spin:0, roll:0,omega:0,damage:0,hit:false, player,
@@ -69,12 +126,12 @@
   }
 
   // Shared tyre model in the road's local reference frame.
-  function drive(driver,sp,h,steer,response=1,gas=1,handbrake=false){
+  function drive(driver,sp,h,steer,response=1,gas=1,handbrake=false,minSpeed=80){
     const fast=clamp((driver.speed-390)/340,0,1);
     driver.turn+=(steer-driver.turn)*Math.min(1,h*(steer?sp.steerRate:sp.steerBack)*response);
     const slip=handbrake?1:clamp((Math.abs(driver.turn)-sp.driftThresh)*2.5,0,1)*fast;
     driver.slide+=(slip-driver.slide)*h*(slip>driver.slide?11:4);
-    driver.speed=clamp(driver.speed+h*(sp.accel*gas-driver.speed*sp.drag-driver.slide*115),80,
+    driver.speed=clamp(driver.speed+h*(sp.accel*gas-driver.speed*sp.drag-driver.slide*115),minSpeed,
       driver.boost>0?sp.nitroMax:Math.max(sp.maxSpeed,driver.speed-285*h));
     const heading=driver.turn*(sp.headingBase+sp.headingSlide*driver.slide);
     // Tyres lose lateral grip at speed. Heading can change before momentum does.
@@ -120,7 +177,9 @@
 
   class Game {
     constructor(vehicle = "sport", mapId = "tokyo") {
-      this.spec = VEHICLES[vehicle] || VEHICLES.sport;
+      this.spec = garage[vehicle] || VEHICLES.sport;
+      this.track=tracks[mapId];
+      this.gravity=this.track?.gravity||1550;
       this.vehicle = this.spec.id;
       this.map = mapId;
       this.state = "ready";
@@ -149,7 +208,8 @@
       this.pinned=0;
       this.chaseTime=0;
       const times = this.map === "times", miami = this.map === "miami", highway = this.map === "highway";
-      if (highway) {
+      if(this.track)convoys(this);
+      else if (highway) {
         // A lane shares one cruise speed so platoons keep their spacing.
         // Leave genuine gaps between groups and wrap well outside the camera.
         const speeds = [146,192,226,258,245,219,182,155];
@@ -251,7 +311,7 @@
       }
       for(const c of this.patrol){
         if(c.hit)continue;
-        if(this.map==='highway'&&c.y<660){
+        if((this.track||this.map==='highway')&&c.y<660){
           c.vy=Math.min(0,c.vy+3700*h);
           c.vx*=Math.exp(-h*12);
           c.y=Math.max(356,c.y);
@@ -309,15 +369,35 @@
 
     // Remaining ballistic flight to roof height. The marker and steering
     // use the same predicted contact point, even when the keys are released.
+    ferry(k){
+      return this.track.point(k,this.decks[k].t);
+    }
+    forecast(c,t){
+      return c.course&&!c.hit?pathPose(this.track,c.course,t):{x:c.x+c.vx*t,y:c.y+c.vy*t,c:c.c,s:c.s};
+    }
     flightTime(){
       const p=this.player;
       const roof=27;
-      return Math.max(0,(p.vz+Math.sqrt(Math.max(0,p.vz*p.vz+3100*(p.z-roof))))/1550);
+      return Math.max(0,(p.vz+Math.sqrt(Math.max(0,p.vz*p.vz+2*this.gravity*(p.z-roof))))/this.gravity);
     }
 
     // Drivers see a blocked lane in time to brake unless they are too close.
     checkTraffic(){
       for(const c of this.cars){
+        if(c.course&&!c.hit){
+          // Sample the bend itself. A tangent misses wrecks around a crater,
+          // and an oncoming car at the crossing is only there for an instant.
+          c.course.brake=false;
+          for(const dt of [.12,.32,.55,.78]){
+            const a=this.forecast(c,dt);
+            if(this.cars.some(b=>b!==c&&b.z<23&&(b.hit||b.course?.pace<.6)&&
+              Math.abs(a.x-b.x)<75&&Math.abs((b.x-a.x)*a.c+(b.y-a.y)*a.s)<c.l+b.l+6&&
+              Math.abs((b.y-a.y)*a.c-(b.x-a.x)*a.s)<c.w+b.w+5)){
+              c.course.brake=true;
+              break;
+            }
+          }
+        }
         if(!c.cruise||c.hit)continue;
         let speed=Math.abs(c.cruise);
         for(const b of this.cars){
@@ -358,8 +438,8 @@
         const t=this.flightTime();
         if(t>.03){
           const trim=h/Math.max(.12,t);
-          const left=this.map==="highway"?-300:-130;
-          const right=this.map==="highway"||this.map==="times"?300:130;
+          const left=this.map==="highway"||this.track?-300:-130;
+          const right=this.track||this.map==="highway"||this.map==="times"?300:130;
           const lateral=sp.airSteer*(this.map==="times"?1.5:1);
           p.vx=clamp(p.vx+steer*lateral*trim,(left-p.x)/t,(right-p.x)/t);
           p.vy=clamp(p.vy-reach*sp.airReach*trim,(-142-p.y)/t,(142-p.y)/t);
@@ -373,7 +453,7 @@
         p.tilt+=p.flipRate*h
         p.twist+=p.bankRate*h
         p.a=Math.atan2(p.vy,p.vx)+p.azimuth
-        p.roll=p.twist+steer*(sp.id==='moto'?.52:.36)
+        p.roll=p.twist+steer*(sp.lean<0?.52:.36)
       } else if (this.state==="drive") {
         const sp=this.spec;
         this.lateral=p.vx;
@@ -411,11 +491,20 @@
       if(this.state!=="ready")this.pursue(h);
       if(this.caught)return;
       if(this.state!=="ready")pursuitStep(this,h);
-      if((this.map==="highway"||this.map==="times")&&this.state==="crash"&&this.chaseTime>=(this.nextTraffic||0)){
+      if((this.map==="highway"||this.map==="times"||this.map==="nova"||this.map==="mars")&&this.state==="crash"&&this.chaseTime>=(this.nextTraffic||0)){
         this.nextTraffic=this.chaseTime+.09;
         this.checkTraffic();
       }
+      if(this.decks)for(const d of this.decks)d.t=(d.t+d.rate*h+TAU)%TAU;
       for (const c of this.cars) {
+        if(c.course&&!c.hit){
+          const q=c.course;
+          q.pace=clamp(q.pace+(q.brake?-3.1:.65)*h,0,1);
+          q.t=this.decks[q.lane]?.t??(q.t+h*q.rate*q.pace+TAU)%TAU;
+          Object.assign(c,pathPose(this.track,q,0));
+          c.vx*=q.pace;c.vy*=q.pace;
+          continue;
+        }
         if(c.desired!==undefined&&!c.hit){
           const speed=c.vx*c.c+c.vy*c.s;
           const next=speed+clamp(c.desired-speed,-395*h,64*h);
@@ -437,32 +526,37 @@
           continue;
         }
         if (c.player && this.state==="drive"&&!this.rolling) {
-          const onRamp = this.map==="highway" ? Math.abs(c.x)<88 : (Math.abs(c.x-24)<38 || (this.map==="times" && Math.abs(c.x+70)<38));
+          const onRamp = this.track ? true : this.map==="highway" ? Math.abs(c.x)<88 : (Math.abs(c.x-24)<38 || (this.map==="times" && Math.abs(c.x+70)<38));
           if (!this.jumped && c.y<=435 && c.y>335 && onRamp) {
             c.z=(435-c.y)*(this.map==="highway"?.34:.28);
             c.pitch=.22;
           } else if (!this.jumped && c.z>0 && c.y<500) {
             this.airborne=this.jumped=this.blast=true;this.risk=0;
             c.azimuth=c.twist=c.tilt=c.yawRate=c.flipRate=c.bankRate=0
-            this.bridgeJump=this.map==="highway";
+            this.bridgeJump=!!this.track||this.map==="highway";
             c.vz=this.spec.jumpVz+(this.bridgeJump?80:0);
             c.drifting=false;this.slide=0;
             // Keep some range in reserve for corrections in either direction.
-            const landing=clamp(22+(this.spec.airCap-this.speed)*.18,-55,90);
+            const landing=clamp((this.map==="mars"?88:this.map==="docks"?71:22)+(this.spec.airCap-this.speed)*.18,-55,90);
             c.vx*=.42;
             c.vy=(landing-c.y)/Math.max(.1,this.flightTime());
             this.speed=Math.min(this.spec.airCap,this.speed);
           }
           if (this.airborne) {
-            c.z=Math.max(0,c.z+h*(c.vz-775*h));
-            c.vz-=1550*h;
+            c.z=Math.max(0,c.z+h*(c.vz-this.gravity*.5*h));
+            c.vz-=this.gravity*h;
             c.pitch=c.tilt+c.vz*.00072;
             if (!c.z) {
               this.airborne=false;c.roll=c.pitch=c.vz=0;
-              if(this.map==="highway"||this.map==="times"){
+              if(this.track||this.map==="highway"||this.map==="times"){
                 // A clean gap is a valid landing. Slide to rest in that lane.
                 this.state="crash";c.hit=true;c.vx*=.36;c.vy*=.16;
-                this.events.push({x:c.x,y:c.y,power:.65,kind:'landing'});
+                const water=this.map==='docks'&&!this.decks.some((_,k)=>{
+                  const [x,y]=this.ferry(k);
+                  return Math.abs(x-c.x)<227&&Math.abs(y-c.y)<85;
+                });
+                if(water){c.vx*=.1;c.vy*=.1;this.timeLeft=2.5}
+                this.events.push({x:c.x,y:c.y,power:.65,kind:water?'splash':'landing'});
               }
             }
           }
@@ -480,7 +574,7 @@
           }
           c.roll+=c.omega*h;
           c.omega*=Math.exp(-h*(c.z>0?.48:6));
-          c.vz -= 590*h;
+          c.vz -= (this.map==="mars"?360:590)*h;
           c.z += c.vz*h;
           if (c.z<0) {
             if(c.launched&&c.vz< -215){
@@ -666,8 +760,8 @@
         b.spin = clamp(b.spin-wb*spin,-8,8);
         b.vz = Math.max(b.vz,power*Math.min(155,impact*.61));
         if (first) {
-          a.vz = this.vehicle==="bus" ? 68 : this.vehicle==="moto" ? 250 : 175;
-          a.omega = Math.sign(nx||1)*(this.vehicle==="bus" ? 5 : this.vehicle==="moto" ? 21 : 16);
+          a.vz = this.vehicle==="bus" ? 68 : this.spec.lean<0 ? 250 : 175;
+          a.omega = Math.sign(nx||1)*(this.vehicle==="bus" ? 5 : this.spec.lean<0 ? 21 : 16);
           a.drifting=false;
         }
       }
@@ -689,10 +783,10 @@
       }
       for(const o of this.props)if(!o.broken && Math.hypot(o.x-p.x,o.y-p.y)<sp.propRadius)this.breakProp(o);
       this.damage(p,530);
-      p.omega=this.vehicle==="bus"?11:this.vehicle==="moto"?22:17;
+      p.omega=this.vehicle==="bus"?11:this.spec.lean<0?22:17;
       p.vz=sp.selfVz;p.launched=true
-      p.spin+=this.vehicle==="bus"?4:this.vehicle==="moto"?12:8
-      this.wave(p,sp.blastRadius,sp.blastPower)
+      p.spin+=this.vehicle==="bus"?4:this.spec.lean<0?12:8
+      this.wave(p,sp.blastRadius*(this.map==="mars"?.82:1),sp.blastPower)
     }
   }
   window.Game = Game;

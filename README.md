@@ -1,6 +1,6 @@
 # Pixel Club
 
-Seven pixel art arcade games in a single HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
+Eight pixel art arcade games in a single HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
 
 **[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
@@ -8,7 +8,7 @@ Seven pixel art arcade games in a single HTML file. Launch a car into rush-hour 
 
 ## Game gallery
 
-Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all seven.
+Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all eight.
 
 | [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
 | :---: | :---: |
@@ -17,8 +17,8 @@ Click a title to play. The games are in French. The [English controls guide](#ga
 | ![A drone protects the getaway van on a neon-lit street](docs/images/heat-drone.jpg) | ![Two players contest the ball near the penalty area in a packed stadium](docs/images/super-strike.png) |
 | **[Salon GP](https://sambel.github.io/crash-club/#salon)** | **[Pocket GP](https://sambel.github.io/crash-club/#pocket)** |
 | ![A toy car knocks a rival off course on a tight bend](docs/images/salon-gp.png) | ![Miniature cars enter an orange loop next to a giant gamepad](docs/images/pocket-gp.png) |
-| **[Robo Raid](https://sambel.github.io/crash-club/#raid)** | **[Arcade menu](https://sambel.github.io/crash-club/)** |
-| ![A first-person view of the neon robot factory in Robo Raid](docs/images/robo-raid.png) | ![The Pixel Club menu with all seven games](docs/arcade.png) |
+| **[Robo Raid](https://sambel.github.io/crash-club/#raid)** | **[Monster Truck](https://sambel.github.io/crash-club/#monster)** |
+| ![A first-person view of the neon robot factory in Robo Raid](docs/images/robo-raid.png) | ![A lime monster truck lands a wall loop in front of the crowd](docs/images/monster-truck.png) |
 
 ## Quick start
 
@@ -48,15 +48,22 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 | [Crash Club](https://sambel.github.io/crash-club/#miami) | Pick a vehicle with ← →, change its paint with C and cycle maps with M. Press Space to launch and again to detonate. Hold ↑ to accelerate or ↓ to brake. In flight, ↑ extends the jump, ↓ shortens it and ← → move the target sideways. In the air, use J/L for yaw, I/K for pitch, and U/O for roll. | [physics.js](physics.js), [city.js](city.js), [play.js](play.js) |
 | [Salon GP](https://sambel.github.io/crash-club/#salon) | Hold ↑ to accelerate, use ↓ while turning to drift, and press Space to bump a rival. Stay on screen to survive. | [salon.js](salon.js), [play.js](play.js) |
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Race for three laps. Drive with the arrows, drift with Space, and press Shift for an emergency boost when prompted. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
+| [Monster Truck](https://sambel.github.io/crash-club/#monster) | Hold ↑ for gas, ↓ to brake or reverse, ← → to steer and Space for turbo. Hit a mound and use ← → for a barrel roll, ↑ or Space for a front flip, ↓ for a backflip. Approach a chevron wall at speed for a loop. P or Escape pauses. | [monster.js](monster.js), [monster.html](monster.html), [cars.js](cars.js) |
 | [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or F to fire, press Space to jump, and slide with Shift. Press M or tap the minimap to pause and see your objective. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
 
-**Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway)
+**Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway) · [Port Azur](https://sambel.github.io/crash-club/#docks) · [Mars](https://sambel.github.io/crash-club/#mars) · [Nova](https://sambel.github.io/crash-club/#nova)
 
-Each Crash Club vehicle has three finishes. Tap a swatch above the garage cards or press **C**. Your choice is saved locally per model and carries over between the four crash maps. Paint, wheels and accessories are cosmetic. The camera pulls back with speed and looks farther up the road before the ramp.
+Use **1–7** or the arrow buttons to choose a model. Rallye 4 has quick steering and grippy tires. V8 Fury breaks into a drift early. MX 250 stays in the air longest, while the Chopper takes wider, steadier turns. Each vehicle has three finishes. Tap a swatch below the vehicles or press **C**. Your choice is saved locally per model and carries over between all seven maps. Paint, wheels and accessories are cosmetic. The camera pulls back with speed and looks farther up the road before the ramp.
 
 The car accelerates automatically when you release both pedals. On touchscreens, **GAZ** and **FREIN** switch to **LOIN** and **COURT** in flight. To dodge a police charge, move out of the red strip when the siren sounds and stay clear until the cruiser passes. Each successful dodge earns $15,000.
 
+Choose a circuit below the paint swatches. **Port Azur** has two moving ferries with trucks on deck. **Mars** gives you a longer flight over three rings of traffic. Aim for the middle of **Nova** to catch two streams crossing on a figure eight.
+
 On **Highway**, watch for openings between the moving groups of cars. Use ← → to move across the bridge and ↑ ↓ to aim farther or closer. Release to keep your target. A gold marker predicts a vehicle under you. In **New York**, choose between the oncoming taxis on Seventh Avenue and the diagonal flow along Broadway. The red steps mark the plaza between them. Heavy impacts can start a fire, while lighter hits crumple metal.
+
+### First run in Monster Truck
+
+Hold ↑ from the starting line. The middle mound launches the truck into a front flip. Keep driving straight at the wall to chain a loop. Land tricks less than 4.4 seconds apart to build the multiplier up to ×8. The local record survives a reload. On a touchscreen, use the arrows and tap **FLIP** in the air.
 
 ### Your first stop in Sky Bandits
 

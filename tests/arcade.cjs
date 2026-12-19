@@ -20,9 +20,9 @@ async function run() {
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()) })
     await page.goto(entry)
     await page.waitForSelector('#library .box')
-    assert.equal(await page.locator('#library .box').count(), 7)
+    assert.equal(await page.locator('#library .box').count(), 8)
 
-    for (const route of ['sky', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway']) {
+    for (const route of ['sky', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster']) {
       if (route === 'sky') await page.click('#play')
       else await page.goto(entry + '#' + route)
       if (route === 'sky') {
@@ -53,6 +53,13 @@ async function run() {
         await page.waitForSelector('#atlas')
         await page.click('#pause')
         await page.click('#report a')
+      } else if (route === 'monster') {
+        await page.click('#go')
+        await page.keyboard.down('ArrowUp')
+        await page.waitForFunction(() => document.querySelector('#points').textContent !== '0')
+        await page.keyboard.up('ArrowUp')
+        await page.click('#pause')
+        await page.click('nav a')
       } else if (route === 'foot') {
         await page.click('#intro button')
         await page.keyboard.press('KeyX')
@@ -89,8 +96,14 @@ async function run() {
       } else {
         await page.waitForSelector('#go')
         assert.equal(await page.getAttribute('#mapPicker .selected', 'data-map'), route)
+        if (route === 'nova') {
+          assert.equal(await page.locator('#picker #mapPicker button:visible').count(),7)
+          await page.click('[data-map="docks"]')
+          await page.keyboard.press('KeyM')
+          assert.equal(await page.getAttribute('#mapPicker .selected','data-map'),'mars')
+        }
         if (route === 'highway') {
-          for (const type of ['sport','moto','bus']) {
+          for (const type of ['sport','moto','bus','rally','rod','cross','chop']) {
             await page.click('#models [data-vehicle="' + type + '"]')
             assert.equal(await page.locator('#paint button').count(), 3)
             await page.locator('#paint button').nth(1).click()

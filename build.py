@@ -34,7 +34,9 @@ def script(name, screen=None):
     if name == 'pocket':
         code = code.replace("'Derniere-Sortie.mp3'", "'data:audio/mpeg;base64,'+samples.midnight")
     if screen:
-        code = "if(screenId==='"+screen+"'){\n"+code+'\n}'
+        screens = (screen,) if isinstance(screen, str) else screen
+        condition = "||".join("screenId==='" + item + "'" for item in screens)
+        code = "if(" + condition + "){\n" + code + '\n}'
     return '<script>\n'+code+'\n</script>'
 
 def ply_renderer():
@@ -53,6 +55,7 @@ pocket = pocket.replace('<aside>', '<aside><a href="#arcade">‹ ARCADE</a>').re
 s = head+'<body>'+template('club','<style>'+club.split('<script src=',1)[0])
 s += template('arcade',Path('arcade.html').read_text(encoding='utf-8'))+template('foot',Path('foot.html').read_text(encoding='utf-8'))
 s += template('sky',Path('sky.html').read_text(encoding='utf-8'))
+s += template('monster',Path('monster.html').read_text(encoding='utf-8'))
 s += template('raid',Path('raid.html').read_text(encoding='utf-8'))
 s += template('pocket','<style>'+pocket)
 for f in ['press-start-2p', 'barlow-condensed']:
@@ -60,10 +63,10 @@ for f in ['press-start-2p', 'barlow-condensed']:
     s = s.replace(name, 'data:font/woff2;base64,' + encode(name))
 s += script('router')+script('cars')+script('audio')
 for f in ['city','pursuit','damage','physics','fx','salon','crew','heat','heat-radio','play']:
-    s += script(f,'club')
+    s += script(f,('club','monster') if f == 'physics' else 'club')
 s += ply_renderer()+script('aircraft')+script('lagoon')+script('cumulus')+script('shore')+script('glide')
 s += script('atlas')+script('orbit')+script('rocket')+script('robots')
-for f in ['arcade','foot','pocket','sky','raid']:
+for f in ['arcade','foot','pocket','sky','raid','monster']:
     s += script(f,f)
 s += '</body></html>'
 # Keep unrelated files from the workspace out of the public release.

@@ -29,7 +29,7 @@ function setupPursuit(g){
   for(let i=0;i<10;i++)g.pickups.push({x:[24,-70,70,-24,24,110,-70][i%7],y:10022-i*715,z:13,n:g.map==='miami'?i%2===0:i%3===0})
   g.boost=0
   g.people=[]
-  if(g.map==='highway')return
+  if(g.map==='highway'||g.track)return
   for(let side of [-1,1]){
     for(let i=0;i<142;i++)g.people.push({x:side*(156+i%3*11),y:(g.map==='times'?282:184)+i*88,axis:'y',i})
     if(g.map==='times'){

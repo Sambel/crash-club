@@ -4,10 +4,11 @@ const games=[
  ['sky','SKY','BANDITS','COMBAT AÉRIEN  ·  LAGON','Sky Bandits'],
  ['foot','SUPER','STRIKE','FOOTBALL  ·  6 CONTRE 6','Super Strike'],
  ['heat','CRASH CLUB','HEAT','DÉFENSE  ·  5 VAGUES','HEAT'],
- ['miami','CRASH','CLUB','CASCADES  ·  4 CIRCUITS','Crash Club'],
+ ['miami','CRASH','CLUB','CASCADES  ·  7 CIRCUITS','Crash Club'],
  ['salon','SALON','GP','SURVIE  ·  6 PILOTES','Salon GP'],
  ['pocket','POCKET','GP','COURSE  ·  3 TOURS','Pocket GP'],
- ['raid','ROBO','RAID','TIR  ·  6 ÉTAGES','Robo Raid']
+ ['raid','ROBO','RAID','TIR  ·  6 ÉTAGES','Robo Raid'],
+ ['monster','MONSTER','TRUCK','FREESTYLE  ·  ARÈNE','Monster Truck']
 ]
 const ink='#14132e',white='#fffbe7',gold='#ffd433',pink='#ff3864'
 let ctx,seed
@@ -207,6 +208,23 @@ function paint(canvas,id,card=false){
  canvas.width=W;canvas.height=H
  ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;seed=829
  if(id===0){Lagoon.cover(ctx,W,H,card);return}
+ if(id===7){
+   rect(0,0,W,H,'#211943')
+   for(let j=0;j<6;j++)for(let i=0;i<W;i+=6){
+     const y=j*8+9
+     rect(i,y,4,6,[pink,'#a497ff',gold,'#2bc6af',white][Math.floor(r()*5)])
+     rect(i+1,y-3,3,3,'#ffb17a')
+   }
+   rect(0,55,W,18,'#44457a')
+   for(let x=0;x<W;x+=20)poly(gold,x,71,x+10,58,x+20,71,x+14,71,x+10,66,x+6,71)
+   rect(0,73,W,H,'#c16439')
+   const u=Math.round(W*(card?.5:narrow?.53:.73))
+   for(let i=0;i<126;i++)rect(r()*W,75+r()*H*.6,5,1,'#ffab60')
+   for(let i=0;i<26;i++)oval(u-32+r()*89,102+r()*29,4+r()*12,6,r()<.5?'#ff8b21':gold)
+   ctx.save();ctx.translate(u,95);ctx.scale(1.82,1.82)
+   drawCar(ctx,{type:'monster',color:'#b8ee22',a:2.73,pitch:.43,roll:0,noShadow:true})
+   ctx.restore();return
+ }
  if(id===6){Robots.cover(ctx,W,H,card);return}
  id--
  ctx.translate(Math.round(W*(card?.5:narrow?.58:.71)-63),card?-3:0)

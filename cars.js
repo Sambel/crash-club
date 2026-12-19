@@ -2,6 +2,26 @@
   // The first swatch keeps the original sprite. The other two also change
   // the livery, wheel geometry and model-specific accessories.
   window.ClubPaint={
+    rally:[
+      {name:'Alpine',body:0x168ddd,trim:0xfff4cb},
+      {name:'Kiwi',body:0xb8ed29,trim:0x323154},
+      {name:'Cerise',body:0xff3262,trim:0xffcf46}
+    ],
+    rod:[
+      {name:'Braise',body:0xee4821,trim:0xffda28},
+      {name:'Minuit',body:0x4334ac,trim:0x65ffe3},
+      {name:'Ivoire',body:0xffecbd,trim:0xcf2348}
+    ],
+    cross:[
+      {name:'Sable',body:0xff7516,trim:0x302944},
+      {name:'Glacier',body:0x56fafa,trim:0x2744bf},
+      {name:'Piston',body:0xf93465,trim:0xffefb5}
+    ],
+    chop:[
+      {name:'Chrome',body:0x2d344a,trim:0xffb748},
+      {name:'Prune',body:0xb01e81,trim:0xffcbdf},
+      {name:'Menthe',body:0x1ec8a4,trim:0xfff2ca}
+    ],
     sport:[
       {name:'Origine',body:0xf02e3a,trim:0xfff9df},
       {name:'Rallye',body:0x2556ff,trim:0xffdc46},
@@ -36,9 +56,10 @@
     const s = Math.sin(angle), c = Math.cos(angle), u = c - s, v = c + s;
     const cr=Math.cos(roll),sr=Math.sin(roll)
     const cp=Math.cos(pitch),sp=Math.sin(pitch)
-    const bus = type==='bus', moto = type==='moto';
-    const halfH = bus ? 14 : type==='truck' ? 14 : type==='van' ? 11 : moto ? 10 : 9;
-    const halfW = moto ? 6 : 11;
+    const bus = type==='bus', moto = type==='moto'||type==='chop'||type==='cross';
+    const custom=type==='rally'||type==='rod'||type==='chop'||type==='cross';
+    const halfH = type==='monster'?20:bus ? 14 : type==='truck' ? 14 : type==='van' ? 11 : moto ? 10 : 9;
+    const halfW = type==='monster'?20:moto ? 6 : 11;
     const lift = halfH*Math.abs(cr) + halfW*Math.abs(sr);
     function voxel(x,y,z,col) {
       if(dents){
@@ -78,7 +99,7 @@
     const muscle=type==='muscle', wagon=type==='wagon', pickup=type==='pickup', relay=type==='relay'
     const crew=muscle||wagon||pickup||relay
     const L = pickup?26:wagon||relay?24:muscle?23:bus ? 32 : truck ? 30 : van ? 24 : moto ? 18 : 21, B = crew?12:bus ? 12 : truck ? 12 : moto ? 5 : 11;
-    const style=player&&skin&&ClubPaint[type]?.[skin]
+    const style=custom?ClubPaint[type][skin||0]:player&&skin&&ClubPaint[type]?.[skin]
     const paint = style ? style.body : moto ? 0x16d7f5 : bus ? 0xffb31b : player ? 0xf02e3a : type==='taxi' ? 0xffb71b : parseInt(color.slice(1),16);
     const base = burnt ? tint(paint,.43,12) : paint;
     const hi = tint(base,.83,43), gleam=tint(base,.61,98), side=tint(base,.76), dark=tint(base,.52,6);
@@ -99,7 +120,209 @@
       if(skin===1)return r>=9?trim:x===0||z===0?white:dark
       return r>=9?white:Math.abs(x)===Math.abs(z)?ink:trim
     }
-    if(type==='vault'){
+    if(type==='monster'){
+      // The stadium pickup sits on two exposed axles. Cut the tread at
+      // alternating offsets so each tyre reads even when viewed head on.
+      function block(x,y,z,w,b,h,col){
+        for(let i=0;i<w;i++)for(let j=0;j<b;j++)for(let k=0;k<h;k++){
+          if(i&&i<w-1&&j&&j<b-1&&k&&k<h-1)continue
+          voxel(x+i,y+j,z+k,k===h-1?tint(col,.9,28):j===b-1?tint(col,.74):col)
+        }
+      }
+      const mint=0x94f522,lime=0xdffc47,steel=0x69728d,chrome=0xe6e5d6,orange=0xff5523
+      block(-20,-6,12,41,13,5,ink)
+      for(const wx of [-16,16]){
+        block(wx-2,-15,8,5,31,5,steel)
+        for(const d of [-1,1]){
+          for(let j=0;j<10;j++){
+            block(wx-1-Math.sign(wx)*Math.floor(j/2),d*9,10+j,3,2,1,j%2?orange:chrome)
+          }
+          for(let i=-11;i<=11;i++)for(let j=-11;j<=11;j++){
+            const r=i*i+j*j
+            if(r>125)continue
+            for(let w=10;w<21;w++){
+              const tread=(Math.round(Math.atan2(j,i)*7)+Math.floor(Math.abs(w-15)*.59)+32)%3
+              if(r>106&&tread===1)continue
+              let col=r>95&&tread!==1?0x434658:0x202236
+              if(w===20)col=r<=4?chrome:r<19?ink:r<33?orange:r<43?lime:r>96?ink:0x303047
+              voxel(wx+i,d*w,j+11,col)
+            }
+          }
+        }
+      }
+      block(-24,-10,17,49,21,6,0x39435c)
+      block(-25,-11,20,50,23,6,mint)
+      block(-24,-11,25,15,23,3,0x53a327)
+      block(-23,-9,27,13,19,1,ink)
+      block(-10,-10,26,19,21,9,0x1d2541)
+      block(-10,-11,35,18,23,2,mint)
+      block(-6,-8,37,11,17,1,lime)
+      for(let j=0;j<5;j++){
+        block(12-j,-9,26+j*2,2,19,2,j===3?0xb5fbf7:0x407394)
+        for(const d of [-1,1])block(12-j,10*d,26+j*2,2,1,2,mint)
+      }
+      block(13,-6,26,8,13,3,ink)
+      block(16,-5,29,6,11,2,orange)
+      block(25,-10,19,2,21,6,ink)
+      block(26,-11,18,2,23,2,chrome)
+      for(let i=-6;i<=6;i+=3)block(27,i,21,1,2,3,chrome)
+      for(const d of [-1,1]){
+        block(25,d*8-2,23,3,5,3,0xfffcab)
+        block(-12,d*11,21,22,1,3,ink)
+        block(-11,d*10,26,3,1,10,0x63b323)
+        block(-14,d*10,26,2,2,9,steel)
+        block(-14,d*10,35,2,2,1,ink)
+        for(let j=0;j<3;j++)for(let i=0;i<5;i++)block(-11+j*7+i,12*d,20+i,4,1,1,j===1?orange:lime)
+      }
+      for(let y=-9;y<=9;y+=6)block(6,y-1,37,3,3,3,0xffef99)
+    }else if(custom){
+      // All parts share the same depth buffer, rotation and damage model.
+      const chrome=0xc4d8e6, steel=0x607389, glass=0x284568, lamp=0xffef9d
+      const block=(x,y,z,w,b,h,col)=>{
+        for(let i=0;i<w;i++)for(let j=0;j<b;j++)for(let k=0;k<h;k++){
+          if(i&&i<w-1&&j&&j<b-1&&k&&k<h-1)continue
+          voxel(x+i,y+j,z+k,k===h-1?tint(col,.90,25):j===b-1?tint(col,.75):col)
+        }
+      }
+      function tyre(x,y,r,width){
+        for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+          const d=Math.hypot(i,j)
+          if(d>r+.25)continue
+          for(let k=-width;k<=width;k++){
+            let col=j>r*.6?0x434259:tire
+            if(Math.abs(k)===width){
+              if(d>r-.75)col=ink
+              else if(d<r*.71)col=d<1.2?ink:d>r*.54?trim:
+                (skin===1?Math.abs(i)===Math.abs(j):!i||!j)?white:skin===2?base:steel
+            }
+            if(type==='cross'&&d>r-.6&&(i+j)%2===0)col=ink
+            voxel(x+i,y+k,r+j,col)
+          }
+        }
+      }
+      if(type==='rally'){
+        // Stubby rally hatch. Short overhangs, roof scoop, four driving lamps.
+        block(-17,-10,3,35,21,6,base)
+        block(-16,-10,9,32,21,2,hi)
+        block(-14,-9,11,23,19,7,glass)
+        block(-13,-9,18,19,19,2,base)
+        block(-13,-8,20,19,17,1,trim)
+        block(-15,-10,18,3,21,2,ink)
+        block(-4,-4,21,6,9,2,base)
+        block(2,-3,21,1,7,1,ink)
+        for(let i=0;i<5;i++){
+          block(10-i,-8,11+i,1,17,2,i===3?0x8be4f3:0x4d83a4)
+          for(const d of [-1,1])block(10-i,9*d,11+i,1,1,2,base)
+        }
+        for(const d of [-1,1]){
+          block(-14,9*d,11,2,1,7,base)
+          block(-5,9*d,11,2,1,7,ink)
+          block(-16,11*d,6,32,1,3,trim)
+          block(-5,12*d,5,9,1,6,white)
+          block(-2,13*d,6,2,1,4,ink)
+          block(7,11*d,12,3,3,2,base)
+          block(-18,d*8-1,6,2,4,4,0xff293a)
+          for(const wx of [-11,11]){
+            block(wx-5,d*11,8,11,1,2,dark)
+            tyre(wx,d*11,5,2)
+            block(wx-6,d*10-1,1,1,3,4,0xfe3934)
+          }
+        }
+        for(let x=11;x<=16;x++)for(let y=-8;y<=8;y++)
+          if(skin===1?(x+y+30)%6<2:Math.abs(y-(skin===2?-4:0))<3)voxel(x,y,11,trim)
+        block(17,-9,5,2,19,4,ink)
+        for(const y of [-8,-3,3,8]){block(19,y-1,6,2,3,3,lamp);voxel(21,y,8,white)}
+        block(17,-9,3,2,19,2,chrome)
+      }else if(type==='rod'){
+        // Chopped cab, open engine, oversized rear slicks and side pipes.
+        block(-22,-7,4,46,15,4,ink)
+        block(-21,-10,7,24,21,5,base)
+        block(-16,-9,12,16,19,6,glass)
+        block(-17,-10,18,18,21,2,base)
+        block(-15,-8,20,14,17,1,hi)
+        for(const y of [-3,2])block(-15,y,21,14,2,1,trim)
+        block(1,-6,8,16,13,6,steel)
+        block(6,-4,14,8,9,3,chrome)
+        block(9,-5,17,7,11,3,trim)
+        block(16,-4,17,1,9,2,ink)
+        block(19,-6,5,3,13,10,base)
+        for(let y=-4;y<=4;y++)block(22,y,6,1,1,8,y%2?ink:chrome)
+        for(const d of [-1,1]){
+          tyre(-15,d*12,8,4);tyre(17,d*11,5,2)
+          block(-16,d*9,12,4,1,6,base)
+          block(-2,d*9,12,2,1,6,base)
+          block(-7,d*11,7,10,1,2,trim)
+          for(let x=-7;x<3;x++)for(let z=9;z<12;z++)if(x>2-(z%2?4:8))voxel(x,d*11,z,trim)
+          block(20,8*d-1,9,3,3,3,lamp)
+          block(-22,d*7-1,9,1,3,2,0xff2435)
+          for(let i=0;i<4;i++){
+            const x=3+i*4
+            block(x,d*6,10,2,2,5,chrome)
+            for(let j=0;j<5;j++)block(x-j,(7+j)*d,11-j,2,1,2,j===3?steel:chrome)
+          }
+          block(-6,d*11,5,17,2,2,chrome)
+          block(-7,d*11,5,1,2,2,0xff9132)
+        }
+      }else{
+        const dirt=type==='cross', rear=dirt?-12:-16,front=dirt?12:19
+        tyre(rear,0,dirt?6:8,dirt?2:4)
+        tyre(front,0,dirt?7:6,2)
+        block(rear,-2,6,-rear+5,5,2,steel)
+        block(-6,-3,5,12,7,6,ink)
+        for(const d of [-1,1]){
+          for(let i=0;i<12;i++){
+            const x=front-Math.round(i*(dirt?.42:.8))
+            block(x,3*d,i+6,2,1,2,i<4?steel:chrome)
+          }
+          for(let i=0;i<3;i++)block(-4,4*d,6+i*2,8,1,1,chrome)
+        }
+        block(-11,-3,11,14,7,3,base)
+        block(-10,-3,14,10,7,1,ink)
+        block(0,-4,11,8,9,5,base)
+        block(2,-2,16,4,5,1,trim)
+        block(8,-7,18,2,15,1,ink)
+        if(dirt){
+          block(-18,-2,14,9,5,2,base)
+          block(-15,3,11,10,2,2,chrome)
+          block(9,-3,15,10,7,2,base)
+          block(10,-3,17,2,7,6,white)
+          block(12,0,18,1,2,4,ink)
+          for(const d of [-1,1]){
+            block(-10,4*d,11,6,1,4,white)
+            block(6,7*d,18,5,2,2,trim)
+          }
+        }else{
+          block(-21,-4,16,10,9,2,base)
+          block(-12,-4,14,2,9,8,ink)
+          for(const d of [-1,1]){
+            block(-18,6*d-1,7,8,3,7,base)
+            block(-18,6*d-1,13,8,3,1,trim)
+            block(-19,5*d,5,22,2,2,chrome)
+            block(9,d*7,18,2,1,4,chrome)
+          }
+          block(11,-2,16,3,5,5,chrome)
+          block(14,-1,17,1,3,3,lamp)
+        }
+        if(!burnt){
+          // Upright trail rider vs. laid-back cruiser, feet forward.
+          const hip=dirt?-4:-7
+          block(hip-2,-3,15,6,7,8,dirt?base:ink)
+          block(hip-3,-3,20,7,7,2,trim)
+          for(const d of [-1,1]){
+            block(hip,4*d,12,dirt?5:9,2,4,ink)
+            block(dirt?-1:2,d*4,7,3,2,6,dirt?white:steel)
+            for(let i=0;i<=12;i++)block(hip+Math.round((8-hip)*i/12),d*(4+Math.floor(i/5)),21-Math.floor(i/4),2,2,2,i>9?trim:dirt?base:ink)
+          }
+          const hx=hip+(dirt?3:0)
+          for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)for(let z=-4;z<=4;z++){
+            if(x*x+y*y+z*z>21)continue
+            const visor=x>=2&&Math.abs(z)<=1
+            voxel(hx+x,y,26+z,visor?(z===0?0x64eaff:ink):Math.abs(y)<=1?trim:dirt?white:base)
+          }
+          if(dirt)block(hx+2,-4,29,5,9,1,base)
+        }
+      }
+    }else if(type==='vault'){
       // Cash-in-transit truck. Coordinates run from the open tailgate to the cab.
       function block(x0,x1,y0,y1,z0,z1,col){
         for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
@@ -528,8 +751,8 @@
     ctx.transform(.866*u,.5*v,-.866*v,.5*u,2,2);
     const fade=1-Math.min(.5,z/380);ctx.scale(fade,fade);ctx.globalAlpha=fade
     ctx.fillStyle='rgba(16,23,49,.46)';
-    let l=car.type==='vault'?34:car.type==='bus'?36:car.type==='truck'?34:car.type==='van'?28:car.type==='moto'?20:25;
-    let sw=car.type==='moto'?7:14;
+    let l=car.type==='monster'?29:car.type==='vault'?34:car.type==='bus'?36:car.type==='truck'?34:car.type==='van'?28:car.type==='moto'?20:25;
+    let sw=car.type==='monster'?21:['moto','cross','chop'].includes(car.type)?7:14;
     if(!car.noShadow){ctx.beginPath();ctx.roundRect(-l,-sw,l*2,sw*2,6);ctx.fill()}
     ctx.restore();
     ctx.save();

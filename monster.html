@@ -1,0 +1,45 @@
+<style>
+@font-face{font-family:pixel;src:url(press-start-2p.woff2)}
+@font-face{font-family:bar;src:url(barlow-condensed.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none}
+[hidden]{display:none!important}
+body{margin:0;background:#191433;font:20px bar;color:#fff4d6;overflow:hidden}
+main{width:100%;height:100dvh;position:relative;isolation:isolate}
+canvas{width:100%;height:100%;image-rendering:pixelated}
+nav,#hud,#playPanel,#trick,#controls,#hint{position:absolute;display:flex;align-items:center}
+nav{top:3%;right:2%;gap:7px;z-index:3}
+button,a{font:18px bar;background:#1a1938;color:#fff7d9;padding:7px 13px;border:2px solid #49456a;box-shadow:0 4px #0f1126;border-radius:8px;cursor:pointer;text-decoration:none}
+button:active,button.active{background:#ff632d;color:#18152b;transform:translateY(3px)}
+button:hover,a:hover{border-color:#e0ff34}
+#hud{top:3%;left:2.6%;flex-direction:column;align-items:start;gap:4px;text-shadow:2px 3px #181433}
+#points{font:clamp(16px,2.4vw,36px) pixel;color:#ddff33}
+#streak{height:6px;max-width:35vw;width:185px;transform:skewX(-18deg);background:#201933}
+#streak i{height:100%;display:block;background:#ff782d}
+#record{font-size:16px}
+#trick{top:16%;left:50%;transform:translateX(-50%) rotate(-5deg);pointer-events:none;flex-direction:column;text-align:center;white-space:nowrap;filter:drop-shadow(2px 4px #181535)}
+#trick b{color:#eeff54;font:clamp(13px,2.5vw,36px) pixel;-webkit-text-stroke:5px #17142b;paint-order:stroke fill}
+#trick span{background:#e34427;padding:4px 14px;transform:skewX(-9deg)}
+#playPanel{inset:0;justify-content:flex-end;flex-direction:column;padding:0 8px 6dvh;gap:13px;text-align:center;background:linear-gradient(transparent 46%,#151125db 91%)}
+#playPanel h1{transform:rotate(-4deg);font:clamp(20px,min(5vw,5dvh),58px) pixel;color:#deff42;text-shadow:0 4px #618422,0 8px #15112c;-webkit-text-stroke:6px #19142d;paint-order:stroke fill;margin:0 0 6px}
+#playPanel p{margin:0;text-shadow:1px 2px #191532;max-width:550px;line-height:1.24;font-size:clamp(16px,2.2vw,22px)}
+#go{background:#ffd73b;color:#1c1532;font:15px pixel;padding:18px 26px;border:4px solid #18142b;box-shadow:inset 0 -6px #f58b27,0 4px #131227}
+#hint{white-space:nowrap;bottom:3%;left:50%;transform:translateX(-50%);background:#191631ed;border-radius:8px;padding:6px 13px;font-size:clamp(13px,2vw,19px)}
+#controls{bottom:4%;left:3%;right:3%;gap:6px;pointer-events:none}
+#controls button{pointer-events:auto;font-size:24px;width:clamp(46px,13vw,73px);height:clamp(52px,10dvh,70px);padding:0}
+#controls [data-code=Space]{margin-left:auto;font-size:16px;color:#19142c;background:#ffd632}
+#controls [data-code=ArrowUp]{background:#258668}
+#controls [data-code=ArrowDown]{background:#cc423f}
+@media(pointer:fine){#controls{display:none}}
+@media(pointer:coarse){#hint{bottom:calc(5% + clamp(52px,10dvh,70px))}}
+@media(max-width:600px){nav{gap:4px}nav button,nav a{font-size:14px;padding:5px 8px}#hud{gap:3px}#record{font-size:13px}}
+@media(max-height:500px){#playPanel{gap:6px;padding-bottom:4dvh}#go{padding:10px 18px;font-size:12px}#playPanel p{font-size:15px}#trick{top:8%}}
+</style>
+<main>
+<canvas id="arena" aria-label="Arène de Monster Truck"></canvas>
+<div id="hud"><b id="points">0</b><div id="streak"><i></i></div><span id="record"></span></div>
+<nav><a href="#arcade">‹ ARCADE</a><button id="audio" aria-label="Son" aria-pressed="true">SON</button><button id="pause" hidden>PAUSE</button></nav>
+<div id="trick" hidden><b></b><span></span></div>
+<div id="hint" hidden></div>
+<div id="controls" hidden><button data-code="ArrowLeft">←</button><button data-code="ArrowRight">→</button><button data-code="Space">TURBO</button><button data-code="ArrowDown">↓</button><button data-code="ArrowUp">↑</button></div>
+<section id="playPanel"><h1>MONSTER TRUCK</h1><p></p><button id="go">DÉMARRER</button></section>
+</main>
