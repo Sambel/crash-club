@@ -4,7 +4,7 @@
 // le vaincre fait se lever l'aube.
 // La simulation (Night) ne touche ni au canevas ni au son : tests/lantern.cjs la joue seule.
 (()=>{
-const {sin,cos,abs,min,max,hypot,atan2,PI,round,floor,sqrt}=Math
+const {sin,cos,abs,min,max,hypot,atan2,PI,round,floor,ceil,sqrt}=Math
 const TAU=PI*2,clamp=(x,a,b)=>max(a,min(b,x))
 const STEP=1/90,BOSS_AT=360,CAP=220,VIEW=300
 
@@ -200,7 +200,7 @@ class Night{
    // Contact : le héros encaisse, l'ombre rebondit, puis le héros reste intouchable 0,5 s.
    if(d<f.r+h.r&&h.inv<=0){
     const dmg=max(1,round(f.dmg-this.armor))
-    h.hp-=dmg;h.inv=.5;this.shake=max(this.shake,.25)
+    h.hp-=dmg;h.inv=.5
     if(f.kind!=='king'){f.vx-=ux*140;f.vy-=uy*140}
     this.emit('hurt',{dmg,x:h.x,y:h.y})
    }
@@ -812,8 +812,9 @@ function glow(){
 
 let W=480,H=270
 function resize(){
- const r=view.getBoundingClientRect(),ratio=r.width/max(1,r.height)
- H=r.height<520?170:205;W=round(H*ratio)
+ // Zoom entier : chaque pixel du jeu couvre le même nombre de pixels d'écran, sans vaciller.
+ const r=view.getBoundingClientRect(),scale=max(1,round(r.height/(r.height<520?170:205)))
+ H=max(1,ceil(r.height/scale));W=max(1,ceil(r.width/scale))
  view.width=W;view.height=H;dark.width=W;dark.height=H
  ctx.imageSmoothingEnabled=false
 }
@@ -876,8 +877,9 @@ function put(cv,x,y,flip=false,s=1){
 function shadow(x,y,w){ctx.fillStyle='#0b0a1e66';ctx.beginPath();ctx.ellipse(round(x),round(y),w,max(1,w*.35),0,0,TAU);ctx.fill()}
 function draw(dt){
  const g=game,h=g.hero,t=performance.now()/1000
- cam.x+=(h.x-cam.x)*min(1,dt*8);cam.y+=(h.y-cam.y)*min(1,dt*8)
- const sh=g.shake*4,ox=round(W/2-cam.x+(Math.random()-.5)*sh),oy=round(H/2-cam.y+(Math.random()-.5)*sh)
+ // La caméra reste sur le héros au pixel près : il ne tremble pas quand les images arrivent irrégulièrement.
+ cam.x=round(h.x);cam.y=round(h.y)
+ const sh=g.shake*4,ox=round(W/2)-cam.x+round((Math.random()-.5)*sh),oy=round(H/2)-cam.y+round((Math.random()-.5)*sh)
  grass??=grassTile()
  ctx.save();ctx.translate(ox,oy)
  ctx.fillStyle=grass;ctx.fillRect(-ox,-oy,W,H)
