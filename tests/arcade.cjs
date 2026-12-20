@@ -20,12 +20,19 @@ async function run() {
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()) })
     await page.goto(entry)
     await page.waitForSelector('#library .box')
-    assert.equal(await page.locator('#library .box').count(), 8)
+    assert.equal(await page.locator('#library .box').count(), 9)
 
-    for (const route of ['sky', 'glider', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster']) {
+    for (const route of ['sky', 'glider', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster', 'slide']) {
       if (route === 'sky') await page.click('#play')
       else await page.goto(entry + '#' + (route === 'glider' ? 'sky' : route))
-      if (route === 'glider') {
+      if (route === 'slide') {
+        await page.click('#go')
+        await page.keyboard.press('KeyB')
+        await page.waitForFunction(() => parseFloat(document.querySelector('#bomb').style.getPropertyValue('--ready')) < 100)
+        await page.keyboard.press('Space')
+        await page.click('#pause')
+        await page.click('nav a')
+      } else if (route === 'glider') {
         // Deltaplane : choix mémorisé, pas de moteur, atterrissage sur la plage et envol.
         const craftShown = () => page.waitForFunction(() => document.querySelector('#craft b')?.textContent)
         await craftShown()
@@ -46,7 +53,7 @@ async function run() {
         await page.click('#visit')
         await page.getByText('ANNULER', { exact: true }).waitFor()
         await page.getByText('EMBARQUER', { exact: true }).waitFor({ timeout: 45000 })
-        assert.match(await page.textContent('#height'), /Coquillages/)
+        assert.match(await page.textContent('#height'), /Coquillages|maillet/)
         await page.keyboard.press('KeyE')
         await page.getByText('Décollage', { exact: true }).waitFor()
         await page.getByText('SE POSER', { exact: true }).waitFor({ timeout: 8000 })
@@ -60,6 +67,22 @@ async function run() {
         assert.equal(await page.textContent('#craft b'), 'HYDRAVION')
         await page.click('#back')
       } else if (route === 'sky') {
+        await page.click('#beach')
+        await page.click('#giant')
+        await page.waitForSelector('#visit.exit')
+        assert.equal(await page.textContent('#visit span'), 'SORTIR')
+        await page.click('#leftFork')
+        await page.waitForSelector('#fork', { state: 'hidden', timeout: 1000 })
+        await page.keyboard.press('KeyC')
+        await page.click('#visit')
+        await page.waitForSelector('#giant', { timeout: 1500 })
+        await page.click('#giant')
+        await page.waitForSelector('#rightFork')
+        await page.keyboard.press('ArrowRight')
+        await page.waitForSelector('#fork', { state: 'hidden', timeout: 1000 })
+        await page.keyboard.press('KeyE')
+        await page.waitForSelector('#giant', { timeout: 1500 })
+        await page.reload()
         await page.click('#launch')
         await page.waitForSelector('#atlas')
         await page.waitForFunction(() => document.querySelector('#atlas').getContext('2d')
@@ -72,7 +95,7 @@ async function run() {
         await page.getByText('ACCOSTER', { exact: true }).waitFor()
         await page.click('#visit')
         await page.getByText('EMBARQUER', { exact: true }).waitFor()
-        assert.match(await page.textContent('#height'), /Coquillages/)
+        assert.match(await page.textContent('#height'), /Coquillages|maillet/)
         assert.ok(await page.isHidden('#atlas'))
         await page.keyboard.press('KeyE')
         await page.getByText('ACCOSTER', { exact: true }).waitFor()

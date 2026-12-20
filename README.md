@@ -1,6 +1,6 @@
 # Pixel Club
 
-Pixel Club is an offline arcade and a starting point for making new games. Eight pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
+Pixel Club is an offline arcade and a starting point for making new games. Nine pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
 
 **[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
@@ -8,7 +8,7 @@ Pixel Club is an offline arcade and a starting point for making new games. Eight
 
 ## Game gallery
 
-Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all eight.
+Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all nine.
 
 | [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
 | :---: | :---: |
@@ -19,6 +19,10 @@ Click a title to play. The games are in French. The [English controls guide](#ga
 | ![A toy car knocks a rival off course on a tight bend](docs/images/salon-gp.png) | ![Miniature cars enter an orange loop next to a giant gamepad](docs/images/pocket-gp.png) |
 | **[Robo Raid](https://sambel.github.io/crash-club/#raid)** | **[Monster Truck](https://sambel.github.io/crash-club/#monster)** |
 | ![A first-person view of the neon robot factory in Robo Raid](docs/images/robo-raid.png) | ![A lime monster truck lands a wall loop in front of the crowd](docs/images/monster-truck.png) |
+
+**[Splash World](https://sambel.github.io/crash-club/#slide)**
+
+![The duck float enters a seaside house](docs/images/splash-world.png)
 
 ## Quick start
 
@@ -44,6 +48,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 
 | Game | How to play | Key files |
 | --- | --- | --- |
+| [Splash World](https://sambel.github.io/crash-club/#slide) | Ride through eight countries and sixteen houses. Steer with ← → or the touch arrows. Throw cola cans with Space or COLA. Press B or hold BOMBE to throw water balloons that pop beach balls and collect nearby stars. Hit boost pads and aim for the middle of the pool. The first house opens automatically. Walk with the arrows or tap the floor, collect three cola cans and leave through the upper door. Press E to explore the next house. Escape pauses. | [slide.js](slide.js), [slide-decor.js](slide-decor.js), [slide-house.js](slide-house.js), [slide-room.js](slide-room.js), [slide-rider.js](slide-rider.js), [slide-sound.js](slide-sound.js) |
 | [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrows. Hold Space to boost and press R to roll. Shift glides in Free Flight or fires in Mission. In Free Flight, press E to land on water and E near a buoy to explore on foot. On the title screen, C switches Free Flight to the engineless hang glider, which climbs in thermals and lands on beaches. | [sky.js](sky.js), [glide.js](glide.js), [shore.js](shore.js), [cumulus.js](cumulus.js), [aircraft.js](aircraft.js) |
 | [Super Strike](https://sambel.github.io/crash-club/#foot) | Six-a-side football. Move with the arrows and sprint with Shift. X passes or switches players, V lobs, and C charges a shot or tackles. | [foot.js](foot.js), [foot.html](foot.html) |
 | [HEAT](https://sambel.github.io/crash-club/#heat) | Place reinforcements on the + markers, start the wave, and protect the convoy until it reaches the bridge. Press D to call the drone, then aim at the sniper. | [heat.js](heat.js), [crew.js](crew.js), [heat-radio.js](heat-radio.js) |
@@ -73,7 +78,9 @@ Choose **Vol libre**. Each departure generates a new archipelago. The diamond ch
 
 Press **E** (Y on a gamepad, **REDESCENDRE** or **AMERRIR** on touch) to descend all the way to the water. Press again to cancel the approach. Use ↑ to taxi, ↓ to slow down, and ← → to turn. A red buoy marks a nearby island. Press **E** again or tap **ACCOSTER** to go ashore.
 
-Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The three shells on each beach play a melody. Take your time. When the jetty is out of view, follow the little plane at the edge of the screen. Return to the jetty and press **E** or tap **EMBARQUER**. Hold Space, RT, or **DÉCOLLER** to take off.
+In Free Flight, press **C** on the keyboard, **RB** on a gamepad or the red **COLA** button to toss a can into the sea. Hold to keep throwing. Try it below the clouds, on the water, on foot or on the giant slide.
+
+Choose **PLAGE** for a quick visit to a cliff island. Walk to the arrows by the ladder or press T or **TOBOGGAN GÉANT** to ride the circuit linking the cliffs. At each pool, choose the mint path on the left or the yellow path on the right with ← →, the stick or the on-screen arrows. The numbers show the distance to the next cliff. The underlined path starts automatically after 3.5 seconds. Hold Space or RT to accelerate. Tap **SORTIR** or press **E** or **Y** at any time to step off on the nearest cliff island. Pick up the mallet near the jetty and press R, B on a gamepad or **TAPER** when a shark approaches. Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The three shells on each beach play a melody. Take your time. When the jetty is out of view, follow the little plane at the edge of the screen. Return to the jetty and press **E** or tap **EMBARQUER**. Hold Space, RT, or **DÉCOLLER** to take off.
 
 ### Free Flight by hang glider
 

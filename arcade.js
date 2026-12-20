@@ -8,7 +8,8 @@ const games=[
  ['salon','SALON','GP','SURVIE  ·  6 PILOTES','Salon GP'],
  ['pocket','POCKET','GP','COURSE  ·  3 TOURS','Pocket GP'],
  ['raid','ROBO','RAID','TIR  ·  6 ÉTAGES','Robo Raid'],
- ['monster','MONSTER','TRUCK','FREESTYLE  ·  ARÈNE','Monster Truck']
+ ['monster','MONSTER','TRUCK','FREESTYLE  ·  ARÈNE','Monster Truck'],
+ ['slide','SPLASH','WORLD','TOBOGGAN  ·  8 PAYS','Splash World']
 ]
 const ink='#14132e',white='#fffbe7',gold='#ffd433',pink='#ff3864'
 let ctx,seed
@@ -208,6 +209,17 @@ function paint(canvas,id,card=false){
  canvas.width=W;canvas.height=H
  ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;seed=829
  if(id===0){Lagoon.cover(ctx,W,H,card);return}
+ if(id===8){
+  slideDecor(ctx,W,H,0,0,80)
+  const x=W*(card?.5:narrow?.55:.73)
+  for(let y=0;y<H;y++){
+   const u=x+35*Math.sin((y-H*.5)/42)
+   rect(u-47,y,94,1,ink);rect(u-45,y,90,1,y%34<17?pink:gold)
+   rect(u-39,y,78,1,white);rect(u-36,y,72,1,'#0898db');rect(u-27,y,54,1,'#27e4f1')
+  }
+  slideRider(ctx,x,H*.49,card?1.9:2.55,-.58,1,.8,false)
+  slideCan(ctx,x+44,27,1.52,.48);shine(x-45,38);return
+ }
  if(id===7){
    rect(0,0,W,H,'#211943')
    for(let j=0;j<6;j++)for(let i=0;i<W;i+=6){
@@ -257,7 +269,7 @@ function select(i,step=i-selected){
  selected=i
  const [hash,a,b,tag]=games[i]
  $('#bill h1 span').textContent=a;$('#bill h1 span+span').textContent=b
- $('.kicker span').textContent=tag;$('.kicker b').hidden=!!i
+ $('.kicker span').textContent=tag;$('.kicker b').hidden=i!==8
  $('#play').href='#'+hash
  boxes.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
  paint($('#scene'),i)

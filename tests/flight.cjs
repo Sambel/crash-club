@@ -210,7 +210,7 @@ for (let seed = 0; seed < 40; seed++) {
 
 // Board from the wing on the sand, even after a walk away from it.
 const noop = () => {}
-const shoreSource = fs.readFileSync(path.resolve(__dirname, '../shore.js'), 'utf8')
+const shoreSource = ['shore-sharks', 'shore'].map(name => fs.readFileSync(path.resolve(__dirname, '../' + name + '.js'), 'utf8')).join('\n')
 const shore = vm.runInNewContext(shoreSource + '\ncreateShore(null, noop)', {
   noop, Aircraft: { GLIDER }, Lagoon: { box: noop, oval: noop, line: noop },
   document: { createElement: () => ({ getContext: () => ({
@@ -231,6 +231,15 @@ assert.ok(shore.near, 'walking back to the wing enables boarding')
 shore.enter(summit.berth, 'hydravion')
 assert.ok(shore.near, 'floatplane still boards from the jetty')
 
+shore.enter({ x: 1, z: 0, id: 2 }, 'hydravion')
+assert.equal(shore.strike(), false)
+for (let i = 0; i < 85; i++) shore.update({ x: -1, y: .72 }, dt, time += dt)
+assert.ok(shore.armed, 'pick up the mallet beside the pier')
+for (let i = 0; i < 85; i++) shore.update({ x: 1, y: -.72 }, dt, time += dt)
+walk(0, 300)
+assert.ok(shore.strike(), 'a nearby shark splashes away')
+assert.ok(!shore.strike(), 'one hit per swing')
+
 const abort = begin(0, 0, 124956, GLIDER)
 abort.x = landIsland().x + 107 * landIsland().size + 100; abort.z = landIsland().z
 tick(abort)
@@ -241,3 +250,37 @@ assert.equal(abort.mode, 'air', 'the approach can be cancelled')
 console.log('OK Lagon · groupes indépendants, récifs, continuité et reprise au ras de l’eau')
 console.log('OK Sky Bandits · archipels, orbite, approche, amerrissage, ponton et décollage')
 console.log('OK Deltaplane · plané sans moteur, ascendances, plafond, atterrissage sur la plage et envol')
+
+// Both fork signs must lead out of the basin on the indicated side in
+// screen space, even if a channel curves back towards another cliff.
+const tourCode = fs.readFileSync(path.resolve(__dirname, '../sky-tour.js'), 'utf8')
+const newTour = vm.runInNewContext(tourCode + '\ncreateCliffTour', {
+  Lagoon: { slideDeck: () => [-26, -100] }
+})
+for (let seed = 0; seed < 24; seed++) {
+  const pilot = begin(0, 0, seed)
+  const tour = newTour(.69)
+  tour.explore(flight.cells)
+  const start = tour.nearest(pilot)
+  const destinations = new Set()
+  for (const side of [-1, 1]) {
+    const ride = tour.start(start)
+    const route = ride.routes.find(r => r.side === side)
+    assert.ok(tour.choose(ride, side))
+    assert.ok(!tour.choose(ride, -side), 'one choice per junction')
+    const origin = route.path[0]
+    const first = route.path.find(p => p.d > 48)
+    const dx = (first.x - origin.x) * Math.cos(.69) + (first.z - origin.z) * Math.sin(.69)
+    assert.ok(dx * side > 0)
+    let stop
+    for (let i = 0; i < 3000 && !stop; i++) stop = tour.advance(ride, pilot, dt, false)
+    assert.ok(stop && ride.wait && ride.index === route.index)
+    destinations.add(stop)
+  }
+  assert.equal(destinations.size, 2)
+}
+shore.descend()
+assert.ok(shore.sliding)
+shore.leaveSlide()
+assert.ok(!shore.sliding && shore.armed, 'leave at once without losing the mallet')
+console.log('OK Toboggan · deux directions, falaises distinctes et sortie immédiate')

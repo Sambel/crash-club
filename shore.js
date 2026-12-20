@@ -11,19 +11,22 @@ function createShore(c,note){
  const rim=a=>218+13*cos(3*a+phase)+11*sin(5*a-phase)+6*sin(9*a+phase)
  const pier=(x,y)=>({u:x*.6+y*.8,v:x*.8-y*.6})
  const pierEnd={x:143,y:191},wing={x:38,y:176}
- let boarding
+ const sharks=createSharks(c,note)
+ let boarding,ride,tube
  const near=()=>hypot(pilot.x-boarding.x,pilot.y-boarding.y)<49
  function enter(island,flying){
   // The floatplane waits at the end of the jetty, the hang glider on the sand.
   craft=flying===Aircraft.GLIDER?Aircraft.GLIDER:3
   boarding=craft===Aircraft.GLIDER?wing:pierEnd
+  ride=null
   type=island.id%3
   const key=island.x+','+island.z
   seed=(Math.imul(floor(island.x),7411)^Math.imul(floor(island.z),69491)^island.id)>>>0
   phase=rand()*tau
-  name=['Port Corail','Le phare des Alizés','La cascade de Jade','Port des Brumes',
-   'Le phare des Brumes','La cascade des Brumes','Port du Couchant','Le phare du Couchant',
-   'La cascade du Couchant','Port des Perles','Le phare des Perles','La cascade des Perles'][island.id]
+  sharks.enter(rim)
+  name=['Port Corail','Le phare des Alizés','Le toboggan de Jade','Port des Brumes',
+   'Le phare des Brumes','Le toboggan des Brumes','Port du Couchant','Le phare du Couchant',
+   'Le toboggan du Couchant','Port des Perles','Le phare des Perles','Le toboggan des Perles'][island.id]
   marks=memories.get(key)||new Set()
   memories.set(key,marks)
   items=[];track=[];spark=[];step=foot=0
@@ -38,9 +41,9 @@ function createShore(c,note){
   if(type===0){
    add('cabin',-78,-42,27,2.1);add('cabin',0,-93,31,2.55);add('cabin',82,-46,27,2)
   }else if(type===1)add('beacon',0,-30,29,1.52)
-  else add('falls',0,-51,62)
+  else add('slide',0,0,0)
   for(const [x,y] of [[-142,-66],[-99,-123],[-56,-145],[93,-121],[138,-56],[137,11],[-121,45],[-94,92],[-35,111],[81,94]]){
-   add('palm',x+rand()*12,y+rand()*14,8,1.35+rand()*.82)
+   add('palm',(type===2&&x===-35?-68:x)+rand()*12,y+rand()*14,8,1.35+rand()*.82)
   }
   for(const [x,y] of [[-162,57],[-146,81],[4,-175],[147,70],[-92,-98],[64,39],[-50,60]])add('rock',x,y,9,.8+rand()*.64)
   for(let i=0;i<32;i++){
@@ -87,10 +90,26 @@ function createShore(c,note){
  function allowed(x,y){
   const {u,v}=pier(x,y)
   if(hypot(x,y)>rim(atan2(y,x))-6&&!(u>151&&u<276&&Math.abs(v)<17))return false
+  if(type===2&&x>-77&&x<70&&y<0&&y>-113)return false
   return !items.some(o=>o.r&&hypot(x-o.x,y-o.y)<o.r+3)
  }
  function update(u,dt,t){
+  sharks.update(pilot,dt,t)
   const p=pilot,len=max(1,hypot(u.x,u.y)),s=(u.turbo?134:79)/len,k=1-Math.exp(-dt*15)
+  if(ride){
+   const prev=ride.age
+   ride.age+=dt
+   if(prev<1&&ride.age>=1)note(940,240,1.35,.055,'triangle')
+   if(prev<2.5&&ride.age>=2.5){
+    p.x=16;p.y=72
+    note(1450,90,.52,.2,'noise');note(198,495,.26,.12,'sine')
+   }
+   if(ride.age>=3.2)ride=null
+   const follow=1-Math.exp(-dt*5)
+   cameraX+=(0-cameraX)*follow
+   cameraY+=((ride&&ride.age<2?-71:30)-cameraY)*follow
+   return
+  }
   p.vx+=(u.x*s-p.vx)*k;p.vy+=(-u.y*s-p.vy)*k
   const ox=p.x,oy=p.y
   const {u:along,v:side}=pier(p.x,p.y)
@@ -102,6 +121,11 @@ function createShore(c,note){
   }else{
    if(allowed(p.x+p.vx*dt,p.y))p.x+=p.vx*dt
    if(allowed(p.x,p.y+p.vy*dt))p.y+=p.vy*dt
+  }
+  if(type===2&&hypot(p.x+68,p.y-12)<17){
+   ride={age:0,x:p.x,y:p.y*squish}
+   p.vx=p.vy=p.pace=0;p.face=1
+   for(let j=0;j<4;j++)note(360+j*96,450+j*96,.11,.08,'sine',j*.18)
   }
   const delta=hypot(p.x-ox,p.y-oy)
   p.pace=min(1,delta/dt/43)
@@ -183,23 +207,76 @@ function createShore(c,note){
   }else box(c,-4,-23,8,6,'#c86437')
   box(c,5,-23,6,8,ink);box(c,6,-22,4,5,'#ffd44a')
  }
- function falls(t){
-  for(let i=0;i<13;i++){
-   const x=(i-6)*11,y=29-Math.abs(i-6)*4,h=61+13*sin(i*2)
-   box(c,x-6,y-h,14,h+3,'#793e4b');box(c,x-6,y-h,10,h,'#c95837')
-   box(c,x-4,y-h,6,h*.68,'#ed8047');box(c,x-6,y-h,14,9,'#248349')
-   oval(c,x,y-h-1,12,6,'#a4df48')
+ // The rider, water streaks and rails share this path in projected pixels.
+ function chute(f){
+  return [-68*(1-f)+12*f+76*sin(2*PI*f)*sin(PI*f)**.57+34*sin(PI*f),-95+111*f]
+ }
+ function slide(t){
+  if(!tube){
+   tube=document.createElement('canvas');tube.width=216;tube.height=148
+   const g=tube.getContext('2d')
+   g.translate(108,118);g.lineJoin=g.lineCap='round'
+   for(const [dy,width,color] of [[6,30,ink],[5,28,'#b52e58'],[0,28,'#ff4561'],[-1,23,'#ffcf39'],[-2,18,cream],[-2,15,'#139ae6'],[-3,11,'#21d8f8']]){
+    g.beginPath()
+    for(let i=0;i<=100;i++){
+     const [x,y]=chute(i/100)
+     g.lineTo(round(x),round(y)+dy)
+    }
+    g.strokeStyle=color;g.lineWidth=width;g.stroke()
+   }
   }
-  oval(c,0,25,48,13,'#278993');oval(c,0,25,42,10,'#44e5d6')
-  for(let i=0;i<15;i++){
-   const x=i*2-14
-   line(c,x,-50,x-6,23,i%2?surf:'#51c1e0',3)
-   const f=(t*81+i*19)%63-44
-   line(c,x-1-(f+44)*.08,f,x-2-(f+44)*.08,f+8,cream,2)
-   oval(c,x*1.6-5,23+sin(t*6+i)*4,5,3,surf)
-   box(c,x*2,16-8*Math.abs(cos(t*4+i)),3,2,cream)
+  oval(c,0,-13,85,29,'#25374b55')
+  for(const [x,y] of [[-69,-94],[9,-81],[58,-64],[-29,-15]]){
+   box(c,x-4,y,9,5-y,ink);box(c,x-3,y,6,3-y,'#cf6443');box(c,x-3,y,2,3-y,sand)
   }
-  palm(c,38,-53,1.3);palm(c,-49,-62,1)
+  for(const d of [-1,1])line(c,-68+10*d,7,-68+10*d,-96,ink,4)
+  for(let i=0;i<14;i++)line(c,-78,5-i*7,-58,5-i*7,sand,3)
+  box(c,-80,-117,3,24,ink);path(c,red,-77,-117,-52,-112+sin(t*5)*2,-77,-106)
+  oval(c,16,34,41,20,'#a46744');oval(c,16,31,42,19,cream)
+  oval(c,16,31,38,16,'#097cbe');oval(c,16,33,36,13,'#27dfed')
+  for(let j=0;j<9;j++)box(c,-10+j*6,33+sin(j*3+t*4)*6,6,2,surf)
+  c.drawImage(tube,-108,-118)
+  for(let j=0;j<13;j++){
+   const f=(t*.68+j/13)%1,[x,y]=chute(f),[a,b]=chute(min(1,f+.023))
+   line(c,x,y-3,a,b-3,surf,2)
+  }
+  for(let j=0;j<7;j++)oval(c,11+j*2,22+sin(j+t*8)*3,5,3,surf)
+  if(!ride){
+   const y=1+3*sin(t*4)
+   oval(c,-68,9,17,7,'#fff4799c')
+   for(const dy of [0,-7]){
+    line(c,-75,y+dy,-68,y+dy-5,cream,3);line(c,-68,y+dy-5,-61,y+dy,cream,3)
+   }
+  }
+ }
+ function ridePilot(t){
+  const age=ride.age
+  let x,y
+  if(age<1){
+   x=ride.x+(-68-ride.x)*min(1,age*4)
+   y=ride.y-(ride.y+95)*age
+  }else if(age<2.25){
+   const f=((age-1)/1.25)**1.35,point=chute(f)
+   x=point[0];y=point[1]-3
+   pilot.face=chute(min(1,f+.01))[0]>x?1:-1
+  }else{
+   const f=min(1,(age-2.25)*4)
+   x=12+4*f;y=13+28*f-17*sin(f*PI)
+  }
+  c.save();c.translate(round(x),round(y))
+  if(age>=1&&age<2.5){
+   oval(c,0,0,16,6,'#ff6c30');oval(c,0,-2,16,5,'#ffcf39')
+  }
+  drawPilot(t);c.restore()
+  if(age>=2.5){
+   const f=(age-2.5)/.7
+   c.globalAlpha=1-f
+   for(let j=0;j<24;j++){
+    const a=j*2.4
+    oval(c,x+cos(a)*42*f,y+sin(a)*17*f-(28+j%5*7)*4*f*(1-f),3,4,j%2?surf:cream)
+   }
+   c.globalAlpha=1
+  }
  }
  function prop(o,t){
   const k=o.k
@@ -234,7 +311,7 @@ function createShore(c,note){
     beacon(c,0,0)
     star(c,-6,-76,4+sin(t*3)*3,cream)
     break
-   case 'falls':falls(t);break
+   case 'slide':slide(t);break
    case 'sign':
     box(c,-2,-18,4,19,ink);box(c,-1,-17,2,17,'#975639')
     path(c,ink,-11,-20,7,-20,15,-14,7,-8,-11,-8)
@@ -254,7 +331,7 @@ function createShore(c,note){
     break
   }
  }
- function draw(w,h,t){
+ function draw(w,h,t,cola){
   const scale=min(w/310,h/302,1.6),x=round(w*.5-cameraX*scale),y=round(h*.51-cameraY*squish*scale)
   sea(c,w,h,x,y,t)
   c.save();c.translate(x,y);c.scale(scale,scale)
@@ -269,23 +346,31 @@ function createShore(c,note){
    oval(c,a.x,a.y*squish-6,2,1.3,'#a85640')
   }
   c.globalAlpha=1
+  sharks.draw(t)
   jetty(t)
   for(const o of items)if(o.kind==='crab'){
    const a=o.k*1.58+.24*sin(t*.4+o.k)
    o.x=cos(a)*(rim(a)-15);o.y=sin(a)*(rim(a)-15)
   }
-  const visible=[...items,...shells.filter(o=>!marks.has(o.i)),{kind:'pilot',x:pilot.x,y:pilot.y}]
+  const visible=[...items,...shells.filter(o=>!marks.has(o.i))]
+  if(!ride)visible.push({kind:'pilot',x:pilot.x,y:pilot.y})
   visible.sort((a,b)=>a.y-b.y)
   for(const o of visible){
    c.save();c.translate(round(o.x),round(o.y*squish)-7)
    const d=o.y-pilot.y
    const radius=o.kind==='palm'?33:o.kind==='bush'?14:o.r
+   if(o.kind==='slide'&&!ride&&d>0&&Math.abs(pilot.x)<93)c.globalAlpha=.35
    if(radius&&d>0&&d<262&&Math.abs(o.x-pilot.x)<radius+15){
     c.globalAlpha=min(1,.2+.8*(Math.abs(o.x-pilot.x)/(radius+15))**2)
    }
    prop(o,t)
    c.restore()
   }
+  if(!ride){
+   sharks.overlay(pilot,t)
+   cola?.draw(c,(x,y,z)=>[x,z*squish-y],1)
+  }
+  if(ride){c.save();c.translate(0,-7);ridePilot(t);c.restore()}
   for(const a of spark){
    const f=(t-a.t)/1.6
    c.globalAlpha=1-f
@@ -314,6 +399,15 @@ function createShore(c,note){
    c.restore()
   }
  }
- return {enter,update,draw,get near(){return near()},get name(){return name},
-  get hint(){return marks.size===3?'Mélodie des coquillages  ♪':('Coquillages  '+marks.size+' / 3')}}
+ function leaveSlide(){
+  ride=null
+  Object.assign(pilot,{x:16,y:72,vx:0,vy:0,walk:0,pace:0})
+  cameraX=pilot.x*.69;cameraY=pilot.y*.58
+ }
+ return {enter,update,draw,leaveSlide,toss:cola=>cola.fromBeach(pilot,rim),descend(){ride={age:1,x:-68,y:-95}},get summit(){return ride&&ride.age>=1},strike:()=>!ride&&sharks.strike(pilot),get armed(){return sharks.armed},get sliding(){return !!ride},get near(){return near()},get name(){return name},
+  get hint(){
+   if(ride)return ride.age<1?'En haut !':ride.age<2.5?'Youhou !':'Splash !'
+   if(type===2&&hypot(pilot.x+68,pilot.y-12)<115)return 'Toboggan · rejoins les flèches'
+   if(sharks.armed||hypot(pilot.x-85,pilot.y-156)<90)return sharks.hint+' · '+marks.size+'/3'
+   return marks.size===3?'Mélodie des coquillages  ♪':('Coquillages  '+marks.size+' / 3')}}
 }

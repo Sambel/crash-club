@@ -8,6 +8,7 @@ let seed=21
 const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 const keys=new Set(),stick={x:0,y:0},cursor={active:false},touch=matchMedia('(pointer:coarse)').matches
 const end=3840,bay=4550
+let tour,ride,returning=false
 let freeFlight=false,ambient,musicOn=true
 let state='title',p,health,score,combo,chain,kills,rings,phase,elapsed=0,time,slow,shake,flash,notice,winTime,streak
 let foes=[],gates=[],bullets=[],fx=[],traces=[],popups=[],pods=[],salvo,boss,nearest
@@ -99,7 +100,9 @@ function begin(free=freeFlight){
  fresh()
  if(free){
   const world=Math.floor(Math.random()*4294967296)
-  glide.start(p,world,craft);atlas.reset(world);orbit.reset(world)
+  cola.reset()
+  tour=createCliffTour(theta);ride=null;returning=false
+  glide.start(p,world,craft);tour.explore(glide.cells);atlas.reset(world);orbit.reset(world)
   lastMode='';fade=0;announceAt=-10
   const names=['des Alizés','du Soleil pâle','des Perles','des Brumes','du Couchant','de Jade','des Lucioles','des Hirondelles']
   announce('Archipel '+names[world%names.length],'VOL LIBRE')
@@ -123,6 +126,14 @@ function finish(win){
  $('#report').hidden=false;$('#hud').hidden=$('#pause').hidden=true
  ac?.suspend()
 }
+function pauseHelp(){
+ if(!freeFlight)return 'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
+ const toss=' C, RB ou COLA pour lancer une canette dans la mer.'
+ if(ride||p.mode==='shore'&&shore.sliding)return 'Aux bassins, choisis ta direction avec ← →, le stick ou les deux flèches à l’écran. Sans choix, la bouée suit la flèche soulignée. Espace ou RT pour accélérer. E, Y ou SORTIR pour rejoindre immédiatement la plage la plus proche.'+toss
+ if(p.mode==='shore')return 'Suis les flèches ou appuie sur T pour le toboggan géant. Ramasse le maillet et frappe près des requins avec R, B ou TAPER. Reviens '+(gliding()?'à ton aile':'au ponton')+' pour embarquer avec E, Y ou le bouton à l’écran.'+toss
+ if(gliding())return 'Tourne dans les filets d’air au-dessus des îles pour monter. Le variomètre bipe quand tu montes. ↑ pour cabrer, ↓ pour piquer. Près d’une île, E ou Y pour te poser.'+toss
+ return 'Maintiens ↑ au-delà des nuages pour rejoindre l’orbite. ↓ pour descendre, E ou Y pour amerrir puis accoster. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'+toss
+}
 function pause(){
  if(state==='live'||state==='paused')MenuSound.pause(state==='live')
  if(state==='paused'){
@@ -131,12 +142,23 @@ function pause(){
  }else if(state==='live'){
   state='paused';keys.clear();stick.x=stick.y=0;cursor.active=false
   $('#report h2').textContent='PAUSE'
-  $('#report p').textContent=gliding()&&p.mode!=='shore'?'Repère les filets d’air qui montent au-dessus des îles et des bancs de sable. Tourne avec les frégates pour prendre de l’altitude. Le variomètre bipe quand tu montes. ↑ pour cabrer, ↓ pour piquer et reprendre de la vitesse. Près d’une île, E ou Y pour te poser sur la plage.':freeFlight?(p.mode==='shore'?'Explore la plage et écoute les coquillages. Reviens '+(gliding()?'à ton aile':'au ponton')+' pour embarquer avec E, Y ou le bouton à l’écran.':'Explore les îles pour dévoiler la carte. Maintiens ↑ au-delà des nuages pour rejoindre l’orbite. ↓ pour descendre, E ou Y pour amerrir puis accoster. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'):'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
+  $('#report p').textContent=pauseHelp()
   $('#again').textContent='REPRENDRE';$('#report').hidden=false
   ac?.suspend()
  }
 }
 $('#launch').onclick=()=>begin(true)
+$('#beach').onclick=()=>{
+ begin(true)
+ const a=tour.nearest(p)
+ dockAt(a)
+ shore.enter(a,p.craft);announce(shore.name,'ESCALE');showBindings()
+}
+function dockAt(a){
+ const angle=atan2(-a.x,-a.z),r=107*a.size+34
+ Object.assign(p,{mode:'shore',berth:a,x:a.x+r*sin(angle),z:a.z+r*cos(angle),speed:0,y:16,alt:16,skim:0,zoom:1})
+ glide.region(p)
+}
 $('#craft').onclick=()=>pickCraft(1)
 showCraft()
 $('#combat').onclick=()=>begin(false)
@@ -152,6 +174,7 @@ $('#sound').onclick=e=>{
  if(!sound)ac?.suspend();else if(state==='live')initSound()
 }
 function roll(){
+ if(state==='live'&&freeFlight&&p.mode==='shore'){if(!fade)shore.strike();return}
  if(state!=='live'||p.cd>0||freeFlight&&p.mode!=='air'||gliding())return
  p.roll=p.dx<0?-1:1;p.spin=.58;p.cd=1.45;p.safe=max(.62,p.safe)
  note(6800,300,.56,.45,'noise');note(195,680,.48,.1,'triangle')
@@ -162,14 +185,18 @@ addEventListener('keydown',e=>{
  if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','Space'].includes(e.code))e.preventDefault()
  if(e.repeat)return
  if(e.code==='Space'&&state==='title'&&e.target.id==='craft'){pickCraft(1);return}
+ if(e.code==='Space'&&state==='title'&&e.target.id==='beach'){$('#beach').click();return}
  if(e.code==='Space'&&state==='title'&&e.target.id==='combat'){begin(false);return}
  if(e.code==='Escape'||e.code==='KeyP'){pause();return}
- if((e.code==='Space'||e.code==='Enter')&&state!=='live'&&!e.target.closest?.('a,#sound,#music,#pause,#combat,#craft')){
+ if((e.code==='Space'||e.code==='Enter')&&state!=='live'&&!e.target.closest?.('a,#sound,#music,#pause,#combat,#beach,#craft')){
   e.preventDefault()
   if(state==='paused')pause();else begin(state==='title'||freeFlight)
  }
- if(e.code==='KeyC')pickCraft(1)
+ if(e.code==='KeyC'){if(state==='title')pickCraft(1);else tossCola()}
  if(e.code==='KeyE')visitAction()
+ if(e.code==='KeyT')startTour()
+ if(ride&&['KeyA','KeyQ','ArrowLeft'].includes(e.code))chooseFork(-1)
+ if(ride&&['KeyD','ArrowRight'].includes(e.code))chooseFork(1)
  if(e.code==='KeyR')roll()
  if(/^Arrow|^Key[WAZQSD]/.test(e.code))cursor.active=false
  keys.add(e.code)
@@ -193,6 +220,19 @@ function moveJoy(e){
 joy.onpointerdown=e=>{held=e.pointerId;joy.setPointerCapture(held);moveJoy(e)}
 joy.onpointermove=e=>{if(held===e.pointerId)moveJoy(e)}
 joy.onlostpointercapture=()=>{held=null;stick.x=stick.y=0;$('#stick i').style.transform=''}
+const cola=createSkyCola(note),colaButton=$('#cola')
+slideCan($('#cola canvas').getContext('2d'),9,12,1.22,.25)
+function tossCola(){
+ if(!freeFlight||state!=='live'||fade||!cola.ready)return
+ if(p.mode==='shore'){
+  if(!shore.sliding)shore.toss(cola)
+ }else if(p.y<380&&p.mode!=='docked')cola.fromCraft(p,glide.cells)
+}
+colaButton.onpointerdown=e=>{
+ colaButton.setPointerCapture(e.pointerId);keys.add('Cola');tossCola()
+}
+colaButton.onlostpointercapture=()=>keys.delete('Cola')
+colaButton.onclick=e=>{if(!e.detail)tossCola()}
 $('#roll').onpointerdown=roll
 $('#boost').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);keys.add('Boost')}
 $('#boost').onlostpointercapture=()=>keys.delete('Boost')
@@ -209,14 +249,17 @@ function showBindings(){
  if(title?craft===GLIDER:gliding()&&p.mode!=='shore'){
   labels=gamepadUsed?[['STICK','Piloter'],['Y','Se poser'],['START','Pause']]:[['← →','Virer'],['↑ ↓','Cabrer · Piquer'],['E','Se poser'],['ÉCHAP','Pause']]
  }else if(freeFlight&&!title){
-  if(p.mode==='shore')labels=gamepadUsed?[['STICK','Marcher'],['RT','Courir'],['Y','Embarquer'],['START','Pause']]:[['FLÈCHES','Marcher'],['ESPACE','Courir'],['E','Embarquer'],['ÉCHAP','Pause']]
+  if(p.mode==='shore')labels=gamepadUsed?[['STICK','Marcher'],['RT','Courir'],['B','Taper'],['Y','Embarquer'],['START','Pause']]:[['FLÈCHES','Marcher'],['ESPACE','Courir'],['R','Taper'],['E','Embarquer'],['ÉCHAP','Pause']]
   else if(p.mode==='water'||p.mode==='mooring')labels=gamepadUsed?[['STICK','Naviguer'],['RT','Décoller'],['Y','Escale'],['START','Pause']]:[['← →','Virer'],['↑ ↓','Naviguer'],['ESPACE','Décoller'],['ÉCHAP','Pause']]
  }
+ if(ride)labels=gamepadUsed?[['STICK','Chemin'],['RT','Turbo'],['Y','Sortir'],['START','Pause']]:[['← →','Chemin'],['ESPACE','Turbo'],['E','Sortir'],['ÉCHAP','Pause']]
+ if(!title&&freeFlight)labels.splice(-1,0,[gamepadUsed?'RB':'C','Cola'])
  if(title)labels.unshift(gamepadUsed?['CROIX','Appareil']:['C','Appareil'])
  const panel=title?$('#help'):bindings
  panel.replaceChildren()
  for(const [key,label] of labels){
   const row=document.createElement('span'),cap=document.createElement('kbd')
+  if(label==='Cola'){row.className='cola';row.onclick=tossCola;row.title='Lancer une canette dans la mer'}
   cap.textContent=key;row.append(cap,label);panel.append(row)
  }
 }
@@ -227,7 +270,7 @@ function controls(){
  const pressed=i=>pad?.buttons[i]?.pressed
  const axis=i=>abs(pad?.axes[i]||0)>.16?pad.axes[i]:0
  if(!pad&&gamepadUsed){gamepadUsed=false;showBindings()}
- if(pad&&(axis(0)||axis(1)||pressed(0)||pressed(1)||pressed(3)||pressed(7)||pressed(9)||pressed(14)||pressed(15))){
+ if(pad&&(axis(0)||axis(1)||pressed(0)||pressed(1)||pressed(3)||pressed(5)||pressed(7)||pressed(9)||pressed(14)||pressed(15))){
   cursor.active=false
   if(!gamepadUsed){
    gamepadUsed=true
@@ -245,19 +288,21 @@ function controls(){
  }
  oldRoll=pressed(1);oldStart=pressed(9);oldFire=pressed(0)
  const has=(...ids)=>ids.some(id=>keys.has(id))?1:0
- const x=cursor.active?cursor.x:stick.x+axis(0)+has('ArrowRight','KeyD')-has('ArrowLeft','KeyA','KeyQ')
+ const x=cursor.active&&!ride?cursor.x:stick.x+axis(0)+(ride?(pressed(15)?1:0)-(pressed(14)?1:0):0)+has('ArrowRight','KeyD')-has('ArrowLeft','KeyA','KeyQ')
  const y=cursor.active?cursor.y:stick.y-axis(1)+has('ArrowUp','KeyW','KeyZ')-has('ArrowDown','KeyS')
  const turbo=has('Space','Boost')||pressed(7)||pressed(2)
  const action=has('ShiftLeft','ShiftRight')||pressed(0)
  const coast=action||has('Glide'),shoot=action||has('Mouse')||touch||innerWidth<=690||pressed(5)
+ const toss=has('KeyC','Cola')||pressed(5)
  if(state==='live'&&!touch&&innerWidth>690){
   const held=gamepadUsed?[x||y,turbo,action,p.spin]:[x,y,turbo,freeFlight?coast:shoot,p.spin]
-  const active=freeFlight&&p.mode==='shore'?[x||y,turbo,false,false]:
+  const active=ride?[x,turbo,false]:freeFlight&&p.mode==='shore'?[x||y,turbo,false,false]:
    gliding()?(gamepadUsed?[x||y,false,false]:[x,y,false,false]):
    freeFlight&&p.mode==='water'&&!gamepadUsed?[x,y,turbo,false]:held
+  if(freeFlight)active[bindings.children.length-2]=toss
   Array.from(bindings.children).forEach((el,i)=>el.classList.toggle('held',!!active[i]))
  }
- return {x:clip(x,-1,1),y:clip(y,-1,1),coast,shoot,turbo}
+ return {x:clip(x,-1,1),y:clip(y,-1,1),coast,shoot,turbo,toss}
 }
 function award(a,obj){
  combo=chain>0?min(8,combo+1):1;chain=4.2
@@ -320,12 +365,16 @@ function step(dt,u){
  time+=dt;p.cd-=dt;p.safe-=dt;p.spin=max(0,p.spin-dt);p.gun-=dt;chain-=dt
  shake=max(0,shake-21*dt);flash=max(0,flash-dt)
  if(freeFlight){
+  const onBeach=p.mode==='shore'
   updateTrip(u,dt)
+  if(onBeach!==(p.mode==='shore'))cola.reset()
+  cola.update(dt)
+  if(u.toss)tossCola()
   if(p.mode!=='shore')p.propeller=(p.propeller+dt*(p.mode==='water'?11+p.speed*.4:p.boosting?68:48))%TAU
   if(ac&&sound){
    rotor.frequency.setTargetAtTime(34+p.speed*.31+1.5*sin(time*26),ac.currentTime,.046)
    hum.frequency.setTargetAtTime(95+p.speed*1.14,ac.currentTime,.082)
-   motor.gain.setTargetAtTime(p.mode==='shore'||p.craft===GLIDER?0:p.mode==='water'?.054:p.y>285?.105*(1-p.morph):.16,ac.currentTime,.22)
+   motor.gain.setTargetAtTime(p.mode==='shore'||ride||p.craft===GLIDER?0:p.mode==='water'?.054:p.y>285?.105*(1-p.morph):.16,ac.currentTime,.22)
    ambient?.update(p,time,musicOn)
   }
   $('#roll').style.opacity=p.cd>0?.48:1
@@ -456,9 +505,50 @@ function announce(title,detail){
  small.textContent=detail
  $('#arrival').append(small,title)
 }
+function startTour(){
+ if(state!=='live'||!freeFlight||p.mode!=='shore'||p.berth.id%3!==2||fade||returning)return
+ ride=tour.start(p.berth)
+ if(!ride)return
+ cola.reset()
+ p.mode='flume';p.lookX=p.lookZ=0;p.space=0;p.boosting=false
+ tour.advance(ride,p,0,false)
+ announceAt=-10
+ note(280,980,.48,.12,'triangle')
+}
+$('#giant').onclick=startTour
+function chooseFork(side){
+ if(state!=='live'||!ride||!tour.choose(ride,side))return
+ note(side<0?610:810,1220,.18,.11,'triangle')
+ note(2800,470,.28,.09,'noise')
+}
+const fork=$('#fork'),leftFork=$('#leftFork'),rightFork=$('#rightFork')
+leftFork.onclick=()=>chooseFork(-1)
+rightFork.onclick=()=>chooseFork(1)
+function rideStep(dt,u){
+ if(ride.wait&&abs(u.x)>.48)chooseFork(u.x)
+ const a=tour.advance(ride,p,dt,u.turbo)
+ glide.region(p);atlas.update(p,glide.cells,dt)
+ if(!a)return
+ note(540,1250,.28,.13,'triangle')
+ if(ride.count===tour.links.length)endTour(a,true)
+}
+function endTour(a,descend=false){
+ const same=p.berth.x===a.x&&p.berth.z===a.z
+ dockAt(a)
+ ride=null;returning=descend;cola.reset()
+ if(!same)shore.enter(a,p.craft)
+ if(descend)shore.descend()
+ else{
+  shore.leaveSlide()
+  note(850,140,.32,.12,'noise')
+ }
+ announce(descend?'Splash !':shore.name,descend?shore.name:'RETOUR À LA PLAGE')
+}
 function visitAction(){
  if(!freeFlight||state!=='live'||fade>0)return
  cursor.active=false
+ if(ride){endTour(tour.nearest(p));return}
+ if(p.mode==='shore'&&shore.sliding){endTour(p.berth);return}
  if(p.mode==='shore'){
   if(!shore.near){announce(p.craft===GLIDER?'Retrouve ton aile':'Retrouve le ponton',p.craft===GLIDER?'RETOUR AU DELTAPLANE':'RETOUR AU BIPLAN');return}
   fade=1
@@ -491,9 +581,15 @@ function updateTrip(u,dt){
   }
  }
  if(p.mode==='shore'){
-  if(!fade)shore.update(u,dt,time)
+  if(!fade){
+   shore.update(u,dt,time)
+   if(!shore.sliding)returning=false
+   if(shore.summit&&!returning)startTour()
+  }
+ }else if(ride){
+  rideStep(dt,u)
  }else if(p.mode!=='docked'){
-  glide.update(p,u,dt,time)
+  glide.update(p,u,dt,time);tour.explore(glide.cells)
   atlas.update(p,glide.cells,dt)
   if(p.mode==='docked'){
    fade=1;announceAt=-10
@@ -514,21 +610,41 @@ function updateTrip(u,dt){
  if(p.mode!==lastMode){
   lastMode=p.mode;showBindings()
   $('#coast').hidden=$('#roll').hidden=p.mode!=='air'||p.craft===GLIDER
-  $('#boost').hidden=['landing','mooring','docked'].includes(p.mode)||p.craft===GLIDER&&p.mode!=='shore'
+  $('#boost').hidden=!ride&&(['landing','mooring','docked'].includes(p.mode)||p.craft===GLIDER&&p.mode!=='shore')
+  $('#roll').textContent=p.mode==='shore'?'TAPER':'TONNEAU'
   $('#boost').textContent=p.mode==='water'?'DÉCOLLER':p.mode==='shore'?'COURIR':'TURBO'
  }
 }
 function travelHud(){
  const walk=p.mode==='shore',water=p.mode==='water',air=p.mode==='air'
+ const sliding=!!ride||walk&&shore.sliding
+ const choosing=!!ride?.wait
+ if(choosing&&fork.hidden){
+  for(const branch of ride.routes){
+   const id=branch.side<0?'#leftFork':'#rightFork'
+   const metres=round(branch.path.at(-1).d)
+   $(id+' span').textContent=metres+' m'
+   $(id).setAttribute('aria-label',(branch.side<0?'Gauche, ':'Droite, ')+metres+' mètres')
+  }
+ }
+ fork.hidden=!choosing
+ if(choosing){
+  leftFork.style.setProperty('--wait',ride.main<0?ride.wait:0)
+  rightFork.style.setProperty('--wait',ride.main>0?ride.wait:0)
+ }
+ colaButton.hidden=fade>0||p.y>=380||walk&&shore.sliding||p.mode==='docked'
+ visit.classList.toggle('exit',sliding)
+ $('#giant').hidden=!walk||shore.sliding||p.berth.id%3!==2||fade>0
+ if(walk)$('#roll').hidden=!shore.armed||shore.sliding
  const docking=p.mode==='mooring'||p.mode==='docked'
  const band=p.y>=1152?'En orbite':p.y>=960?'Haute atmosphère':p.y>=710?'Stratosphère':p.y>=378?'Plein ciel':p.y>200?'Dans les nuages':p.y>45?'Les alizés':'Au ras des vagues'
- const title=walk?shore.name:water?'Sur le lagon':p.mode==='landing'?'Approche':p.mode==='takeoff'?'Décollage':docking?(gliding()?'Sur la plage':'Vers le ponton'):band
+ const title=ride?'Toboggan géant':walk?shore.name:water?'Sur le lagon':p.mode==='landing'?'Approche':p.mode==='takeoff'?'Décollage':docking?(gliding()?'Sur la plage':'Vers le ponton'):band
  // The upper atmosphere uses compressed distances, leaving low flight 1:1.
  const metres=max(0,p.y-12)+118800*(max(0,p.y-512)/700)**2
  const altitude=metres<1000?round(metres)+' M':(metres/1000).toFixed(1).replace('.',',')+' KM'
  const glider=p.craft===GLIDER,rising=glider&&air&&p.climbing
- const detail=walk?shore.hint:water?(p.nearIsland?'ÎLE EN VUE':'↑ NAVIGUER'):docking?'ESCALE':rising?altitude+'  ·  ASCENDANCE':altitude
- const label=air&&glider?'SE POSER':air?(p.y>605?'REDESCENDRE':'AMERRIR'):p.mode==='landing'?'ANNULER':water?p.nearIsland?'ACCOSTER':'DÉCOLLER':'EMBARQUER'
+ const detail=ride?'ÉTAPE '+(ride.count+1)+' / '+tour.links.length:walk?shore.hint:water?(p.nearIsland?'ÎLE EN VUE':'↑ NAVIGUER'):docking?'ESCALE':rising?altitude+'  ·  ASCENDANCE':altitude
+ const label=sliding?'SORTIR':air&&glider?'SE POSER':air?(p.y>605?'REDESCENDRE':'AMERRIR'):p.mode==='landing'?'ANNULER':water?p.nearIsland?'ACCOSTER':'DÉCOLLER':'EMBARQUER'
  const text=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v}
  text('#region',title);text('#height',detail)
  $('#logbook b').style.height=(walk||water?100:Math.max(8,round(p.y/1212*100)))+'%'
@@ -537,7 +653,7 @@ function travelHud(){
   chart.style.opacity=String(clip((620-p.y)/175,0,1)*.92)
   atlas.draw(p,time)
  }
- visit.hidden=fade>0||docking||p.mode==='takeoff'||walk&&!shore.near
+ visit.hidden=fade>0||docking||p.mode==='takeoff'||walk&&!sliding&&!shore.near
  visit.classList.toggle('ready',walk||(water||glider&&air)&&!!p.nearIsland)
  text('#visit span',label);text('#visit kbd',gamepadUsed?'Y':'E')
  const age=time-announceAt
@@ -550,6 +666,11 @@ function travelHud(){
 function camera(){
  if(freeFlight){
   scale=min(h/375,w/448)*p.zoom*(portrait?1+.24*clip((p.y-150)/270,0,1):1)
+  if(ride){
+   ox=w*.5-(p.x*C+p.z*S)*scale
+   oy=h*.5-((p.x*S-p.z*C)*.59-p.y*.82)*scale
+   return
+  }
   const lead=(portrait?.52:1)*(1-.46*p.space)
   const ax=p.x+lead*p.lookX,az=p.z+lead*p.lookZ
   ox=w*.5-(ax*C+az*S)*scale
@@ -860,9 +981,22 @@ function title(){
 }
 function sail(){
  if(p.mode==='shore'){
-  shore.draw(w,h,time);glide.glow(p,time,w,h);travelHud();return
+  shore.draw(w,h,time,cola);glide.glow(p,time,w,h);travelHud();return
  }
  if(p.space<.4)glide.world(p,time,scale,w,h,ox,oy)
+ if(p.y<500){
+  drawSkyFlume(c,project,scale,w,h,time,tour.links,ride)
+  cola.draw(c,project,scale)
+  if(ride){
+   const [x,y]=at(p)
+   if(!ride.wait)for(let j=0;j<20;j++){
+    const f=(time*2+j*.37)%1
+    box(c,x+cos(j*7)*22*f*scale,y+7*scale-36*f*(1-f)*scale,2,3,white)
+   }
+   slideRider(c,x,y-(6+sin(time*5)*1.6)*scale,.82*scale,sin(time*4)*.36,time,0,false)
+   glide.glow(p,time,w,h);travelHud();return
+  }
+ }
  orbit.draw(p,time,w,h,p.space)
  const yaw=theta+p.yaw,roll=p.bank+(p.spin?p.roll*TAU*(1-p.spin/.58):0)
  const size=93*scale*(1+.43*p.morph)

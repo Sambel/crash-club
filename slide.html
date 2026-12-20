@@ -1,0 +1,43 @@
+<style>
+@font-face{font-family:bar;src:url(barlow-condensed.woff2)}
+@font-face{font-family:pix;src:url(press-start-2p.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{margin:0;overflow:hidden;background:#134b9e;color:#fffbe8;font:22px bar,sans-serif}
+[hidden]{display:none!important}
+#lagoon{width:100%;height:100dvh;display:block;image-rendering:pixelated}
+a,button{cursor:pointer;color:inherit;text-decoration:none;background:#142046ed;font:inherit;border:2px solid #fff9;border-radius:12px;padding:7px 14px;box-shadow:0 4px #0e1337}
+button:hover,a:hover{filter:brightness(1.2);transform:translateY(-2px)}
+button:active{transform:translateY(3px);box-shadow:none}
+nav,#dash,#controls,#panel{position:fixed;display:flex;align-items:center}
+nav{top:14px;left:14px;gap:8px;z-index:3;font-size:18px}
+#dash{top:14px;right:14px;flex-direction:column;align-items:end;line-height:1;text-shadow:1px 2px #121635;filter:drop-shadow(0 1px 2px #102049)}
+#points{color:#ffeb58;font-size:34px;font-style:italic}
+#place{font-size:17px}
+#progress{width:118px;height:7px;background:#172148;border-radius:4px;margin-top:5px;overflow:hidden}
+#progress i{display:block;height:100%;background:#ffdf36}
+#panel{inset:0;flex-direction:column;justify-content:center;text-align:center;background:linear-gradient(90deg,#121437cf,#17295655 43%,transparent 80%);padding-right:46%;pointer-events:none}
+#panel button{pointer-events:auto;font:clamp(15px,3vmin,25px) pix;background:#ffe23c;color:#151c43;border:3px solid #191634;box-shadow:inset 0 -6px #ff9a2c,0 6px #151435;padding:20px 24px;transform:rotate(-3deg)}
+h1{font:italic 1000 min(15vw,17vh)/.79 bar,sans-serif;letter-spacing:-.04em;transform:rotate(-6deg) skew(-6deg);text-shadow:0 .065em #14163b,0 .09em #14163b;margin:0 0 .28em}
+h1 b{display:block;color:#ffdd2e;text-shadow:0 .045em #fb692d,0 .095em #14163b}
+#hint{font:clamp(17px,3.8vmin,25px)/1.16 bar,sans-serif;margin:8px 0 22px;text-shadow:1px 2px 2px #10102e;max-width:92%}
+#controls{bottom:15px;left:0;right:0;justify-content:center;gap:9px;pointer-events:none}
+#controls button{pointer-events:auto;font-size:23px;min-width:56px;min-height:52px}
+#controls #fire{background:#e3304c;transform:rotate(-3deg)}
+#controls span{font-size:17px;background:#121633c9;padding:5px 16px;border-radius:16px}
+@media(pointer:fine) and (min-width:800px){#controls button{display:none}}
+@media(pointer:coarse),(max-width:799px){#controls span{display:none}#controls{padding:0 16px}#bomb{margin-left:auto}}
+@media(orientation:portrait){#panel{padding:0 0 26vh;background:linear-gradient(#14224c77,#14224c55,transparent)}h1{font-size:22vw}nav{gap:4px}nav button,nav a{font-size:16px;padding:7px 10px}}
+@media(max-height:460px){#panel{padding-top:40px}#hint{margin:3px 0 10px}#panel button{padding:12px 18px}#controls button{min-height:38px}}
+#enter{position:fixed;top:76px;right:12px;font-size:15px;padding:5px 9px;background:#1a2149d9}
+#controls:not(.walking) .step,#controls.walking #fire,#controls.walking #bomb{display:none}
+#controls.walking{justify-content:center}
+@media(max-height:500px){#enter{top:68px;font-size:12px}}
+#controls #bomb{background:linear-gradient(to right,#136deb var(--ready,100%),#142046ed 0);color:#fff;text-shadow:0 2px #123681}
+@media(max-width:400px){#controls{gap:5px;padding:0 8px}#controls button{padding:5px 8px;font-size:19px;min-width:48px}#points{font-size:25px}#place{font-size:14px}#progress{width:91px}}
+</style>
+<canvas id="lagoon"></canvas>
+<nav><a href="#arcade">‹ ARCADE</a><button id="pause" hidden>PAUSE</button><button id="sound">SON</button></nav>
+<div id="dash" hidden><b id="points"></b><span id="place"></span><div id="progress"><i></i></div></div>
+<section id="panel"><h1>SPLASH<b>WORLD</b></h1><div id="hint">Traverse 8 pays et plonge dans la piscine géante !<br>← → Glisser · Espace Cola · B Bombe à eau</div><button id="go">GLISSER !</button></section>
+<button id="enter" hidden></button>
+<div id="controls" hidden><button id="left" aria-label="Gauche">◀</button><button class="step" id="up" aria-label="Haut">▲</button><button class="step" id="down" aria-label="Bas">▼</button><button id="right" aria-label="Droite">▶</button><button id="bomb" aria-label="Lancer une bombe à eau">BOMBE</button><button id="fire">COLA !</button><span>← → Glisser　·　ESPACE Cola · B Bombe à eau　·　ÉCHAP Pause</span></div>

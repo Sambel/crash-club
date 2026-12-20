@@ -134,10 +134,6 @@ const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
    land(63,high-7,'#753841');land(65,high-4,'#236445')
   }
   land(cliff?66:76,high,'#45994c');land(cliff?63:70,high+5,'#99db46')
-  if(cliff&&index%2){
-   for(let i=-9;i<10;i+=2)line(c,i,27-high,i-8,42,i%3?foam:'#48ddee',2)
-   for(let j=0;j<18;j++)oval(c,r()*28-22,39+r()*6,3+r()*3,2,foam)
-  }
   for(let i=0;i<32;i++){
    const x=r()*100-50,y=(r()-.5)*36-high
    oval(c,x,y,6,3,'#449848');oval(c,x-1,y-2,5,2,'#b3e347')
@@ -149,19 +145,67 @@ const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
    for(let i=0;i<4;i++)box(c,52+i*12,19+i*6,4,7,ink)
   }
   for(let i=0;i<6;i++)palm(c,(i%2?-1:1)*(27+r()*31),(r()-.5)*30-high,.55+r()*.57)
-  cv.fall=cliff&&index%2?high:0
+  if(cliff)cv.slide=waterslide(c,high)
   return cv
+ }
+ // A twisting open flume, from the summit deck to the lagoon. Sample by
+ // distance so the animated foam keeps moving smoothly through both bends.
+ function waterslide(c,high){
+  const points=[],deck=-round(high)-4
+  let length=0
+  for(let i=0;i<=100;i++){
+   const f=i/100,x=-26*cos(f*T*1.25),y=deck+(44-deck)*f
+   if(i)length+=Math.hypot(x-points[i-1].x,y-points[i-1].y)
+   points.push({x,y,length})
+  }
+  for(const i of [25,39,71]){
+   const {x,y}=points[i]
+   line(c,x,y,x,32,'#613246',5)
+   line(c,x-1,y,x-1,31,'#ffc471',2)
+  }
+  oval(c,0,45,33,12,foam);oval(c,0,45,30,10,'#09adcf')
+  oval(c,0,45,24,7,'#4ef3ed')
+  box(c,-41,deck-3,30,9,ink);box(c,-41,deck-8,30,10,'#ffb939')
+  for(let i=0;i<5;i++)box(c,-40+i*6,deck-7,4,8,'#ffe390')
+  line(c,-38,deck,-38,deck-26,ink,2)
+  path(c,'#ff3455',-37,deck-26,-19,deck-21,-37,deck-17)
+  c.save();c.lineJoin='round';c.lineCap='round'
+  function rail(offset,width,col){
+   c.beginPath()
+   for(const p of points)c.lineTo(p.x,p.y+offset)
+   c.strokeStyle=col;c.lineWidth=width;c.stroke()
+  }
+  rail(6,23,'#4c173e68');rail(3,22,ink);rail(3,19,'#cf2856')
+  rail(0,20,'#ff4561');rail(-1,17,'#ffcf39');rail(-1,13,'#fff6d2')
+  rail(-1,11,'#1088d7');rail(0,9,'#21d8f8')
+  c.restore()
+  const samples=[]
+  for(let j=1,d=0;d<length;d++){
+   while(points[j].length<d)j++
+   const a=points[j-1],b=points[j],u=(d-a.length)/(b.length-a.length)
+   samples.push([round(a.x+(b.x-a.x)*u),round(a.y+(b.y-a.y)*u)])
+  }
+  return samples
  }
  const isles=Array.from({length:12},(_,i)=>island(i%3,i))
  function land(c,index,x,y,k,t=0){
-  c.drawImage(isles[index%12],round(x-150*k),round(y-205*k),round(300*k),round(290*k))
-  const top=isles[index%12].fall
-  if(top){
-   for(let i=0;i<17;i++){
-    const d=(t*81+i*19.23)%(top+11),u=x+(i%7*2-6-d*8/(top+11))*k,v=y+(27-top+d)*k
-    line(c,u,v,u-k,v+k*5,i%2?foam:'#9afcff',k)
-    box(c,x+(sin(53*i)*17-8)*k,y+(43-7*Math.abs(sin(i+t*5)))*k,k*3,k*3,cream)
+  const cv=isles[index%12]
+  c.drawImage(cv,round(x-150*k),round(y-205*k),round(300*k),round(290*k))
+  if(cv.slide){
+   const route=cv.slide
+   c.save();c.translate(round(x),round(y));c.scale(k,k)
+   for(let i=0;i<21;i++){
+    const d=Math.floor((t*75+i*17.24)%route.length)
+    const [u,v]=route[d],[a,b]=route[min(d+4,route.length-1)]
+    const n=i%5-2
+    line(c,u+n,v,a+n,b,i%3?foam:cream,i%3?1:2)
    }
+   for(let j=0;j<20;j++){
+    const f=(t*1.52+j*.381)%1
+    const u=(j%2?1:-1)*(2+f*(9+j%10))
+    box(c,u,45-4*f*(1-f)*(4+j%9)+f*5,3,2,j%2?cream:foam)
+   }
+   c.restore()
   }
  }
  function cover(c,w,h,card){
@@ -175,5 +219,5 @@ const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
   Aircraft.draw(c,0,x,y,min(w*.78,h*1.18),.92,-.27,-.32)
   if(!card)Aircraft.draw(c,1,x+h*.53,y-h*.31,h*.28,.86,-.25,.25)
  }
- return {sea,land,cover,star,box,oval,line,path,palm,beacon,house}
+ return {slideDeck:id=>isles[id%12].slide[0],sea,land,cover,star,box,oval,line,path,palm,beacon,house}
 })()

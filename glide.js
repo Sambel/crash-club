@@ -766,7 +766,7 @@ function createFlight(c,project,theta){
    c.globalAlpha=1
   }
  }
- return {start,update,action,world,glow,dolphins,above:clouds.above,
+ return {start,region,update,action,world,glow,dolphins,above:clouds.above,
   soarers:(p,t,k,w,h)=>soarers(p,t,k,w,h,true),get cells(){return cells}}
 }
 
