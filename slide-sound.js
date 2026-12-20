@@ -79,6 +79,12 @@ function createSlideSound(){
   const trill=(tones,length=.065)=>tones.forEach((f,i)=>note(t+i*length,f,f*1.03,.22,.13,'triangle'))
   switch(kind){
    case 'throw':note(t,360,1140,.125,.11);note(t,0,0,.13,.1,'noise');break
+   case 'fizz':
+    note(t,1050,250,.052,.11,'triangle')
+    note(t,310,78,.115,.14)
+    note(t+.012,0,0,.28,.17,'noise')
+    for(let i=0;i<5;i++)note(t+.045+i*.036,460+79*i,950+155*i,.058,.048)
+    break
    case 'lob':note(t,175,820,.22,.15,'triangle');note(t,0,0,.14,.085,'noise');break
    case 'burst':
     note(t,290,51,.23,.27);note(t,0,0,.37,.31,'noise')

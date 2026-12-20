@@ -1,6 +1,8 @@
 // Splash World. Longitudinal distances are measured along the flume.
 const slidePlaces=['Côte d’Azur','Égypte','Alpes suisses','Tokyo','Bali','Mexique','Islande','Brésil']
 const slideGates=[215,1100],bombDelay=1.35,bombRadius=100
+// Land within the 231 pixels visible ahead of the rider in landscape.
+const colaFlight=.72,colaReach=160,fizzDuration=.52
 function slideRun(effect){
  const length=1800,finish=length*slidePlaces.length
  const s={d:0,x:0,v:0,speed:162,boost:0,cool:0,score:0,zone:0,objects:[],cans:[],bomb:null,reload:0,flight:0,landed:false,finish,length}
@@ -64,21 +66,26 @@ function slideRun(effect){
   if(zone!==s.zone){s.zone=zone;effect('zone',s)}
   waterBomb(dt,bomb)
   s.cool-=dt
-  if(fire&&s.cool<=0){
+  if(fire&&s.cool<=0&&s.d<finish){
    s.cans.push({x:s.x,d:s.d,age:0})
    s.cool=.31;effect('throw',s)
   }
-  for(const a of s.cans){
-   a.d+=dt*(s.speed+385);a.age+=dt
+  s.cans=s.cans.filter(a=>{
+   a.age+=dt
+   a.d=Math.min(finish,s.d+colaReach*Math.min(1,a.age/colaFlight))
    const target=s.objects.find(o=>o.kind==='ball'&&!o.gone&&o.d>a.d-15&&o.d<a.d+210&&Math.abs(o.x-a.x)<44)
    if(target){
     a.x+=(target.x-a.x)*dt*10
     if(Math.abs(target.d-a.d)<16&&Math.abs(target.x-a.x)<24){
-     a.age=1;target.gone=true;s.score+=500;effect('pop',target,500)
+     target.gone=true;s.score+=500;effect('pop',target,500)
+     effect('fizz',target)
+     return false
     }
    }
-  }
-  s.cans=s.cans.filter(a=>a.age<.86)
+   if(a.age<colaFlight&&a.d<finish)return true
+   effect('fizz',a)
+   return false
+  })
   for(const o of s.objects){
    if(o.gone||Math.abs(s.d-o.d)>14||Math.abs(o.x-s.x)>(o.kind==='star'?23:31))continue
    o.gone=true
@@ -87,7 +94,7 @@ function slideRun(effect){
    const points=o.kind==='star'?100:o.kind==='turbo'?200:0
    s.score+=points;effect(o.kind,o,points)
   }
-  if(s.d===finish){s.cans=[];effect('jump',s)}
+  if(s.d===finish)effect('jump',s)
  }
  return {s,step}
 }
@@ -98,6 +105,7 @@ const {round,sin,cos,min,max,PI,abs}=Math
 const white='#fffde3',ink='#192149',gold='#ffdc29'
 const places=slidePlaces
 const audio=createSlideSound(),keys=new Set()
+const fizz=[]
 let w,h,t=0,state='title',run=slideRun(effect),s=run.s,muted=false,burst=[],tag='',timer=0,end=0,flash=0,queued=false,bombQueued=false,ripple=null
 function resize(){
  const k=min(innerWidth/326,innerHeight/340)
@@ -115,6 +123,10 @@ function text(str,x,y,size,color=white){
 function effect(kind,o,points){
  audio.event(kind)
  if(kind==='throw'||kind==='lob')return
+ if(kind==='fizz'){
+  fizz.push({x:o.x,d:o.d,age:0,spin:Math.random()*PI})
+  return
+ }
  if(kind==='burst'){
   ripple={x:o.x,d:o.d,age:0}
   tag=points?'PLOUF ! +'+points:'PLOUF !';timer=.7
@@ -129,7 +141,7 @@ function effect(kind,o,points){
  const big=kind==='splash'
  if(big)end=0
  tag=({turbo:'TURBO !',jump:'VISE LE CENTRE !',pop:'POP !',ball:'BOÏNG !',splash:'SPLAAASH !'})[kind]||''
- if(points)tag+=' +'+points
+ if(points)tag+=(tag?' +':'+')+points
  timer=big?1.5:kind==='jump'?1:.58
  for(let i=0;i<(big?200:17);i++){
   const a=i*2.39,f=Math.random()
@@ -206,7 +218,7 @@ try{record=Number(localStorage.splashBest)||0}catch{}
 function go(){
  if(state==='live')return
  if(state==='pause'){audio.pause(false);MenuSound.pause(false)}
- else{room=null;visitNext=false;run=slideRun(effect);s=run.s;t=end=timer=flash=0;burst=[];ripple=null;audio.start();MenuSound.play('open')}
+ else{room=null;visitNext=false;run=slideRun(effect);s=run.s;t=end=timer=flash=0;burst=[];fizz.length=0;ripple=null;audio.start();MenuSound.play('open')}
  keys.clear();queued=bombQueued=false;state='live';ui()
 }
 function pause(){
@@ -240,6 +252,8 @@ function update(dt){
  if(state==='title')return
  const axis=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA')||keys.has('KeyQ'))
  if(room){walkRoom(dt,axis);return}
+ for(const splash of fizz)splash.age+=dt
+ while(fizz.length&&fizz[0].age>fizzDuration)fizz.shift()
  const prev=s.d
  run.step(dt,axis,queued||keys.has('Space'),bombQueued||keys.has('KeyB'))
  queued=bombQueued=false
@@ -248,7 +262,7 @@ function update(dt){
   const gate=s.zone*s.length+offset
   if(prev<gate&&s.d>=gate&&(gate===215||visitNext)){
    room={x:160,y:211,dx:0,dy:0,loot:[{x:67,y:161},{x:184,y:82},{x:279,y:122}]}
-   visitNext=false;burst=[];s.cans=[];s.bomb=null;s.reload=0;ripple=null;s.v=0;timer=0;audio.event('zone');ui()
+   visitNext=false;burst=[];s.bomb=null;s.reload=0;ripple=null;s.v=0;timer=0;audio.event('zone');ui()
   }
  }
  timer-=dt;flash-=dt
@@ -280,6 +294,57 @@ function pool(x,y){
   oval(u,v+3,17,11,'#1266af');oval(u,v,17,11,i%2?gold:'#ff4768');oval(u,v,9,5,'#109bd6');box(u-8,v-8,8,2,white)
  }
  for(const [r,col] of [[71,'#ffffff8a'],[58,'#ff4266'],[43,white],[24,'#ff4266']])oval(x,y,r,r*.66,col)
+}
+function drawFizz(x,y,age,spin){
+ const f=age/fizzDuration,lift=4*f*(1-f),spread=1-(1-f)**3
+ const cola='#80283a',caramel='#dd682e',cream='#ffda91'
+ c.save()
+ c.globalAlpha=min(1,(1-f)*3)
+ // A foamy ring on the water, followed by a crown of caramel spray.
+ const r=6+spread*37
+ for(const [color,width] of [[cream,5],[cola,2]]){
+  c.strokeStyle=color;c.lineWidth=width
+  c.beginPath();c.ellipse(x,y,r,.52*r,0,0,PI*2);c.stroke()
+ }
+ if(f<.48){
+  for(let i=-2;i<=2;i++){
+   const u=x+i*spread*30,v=y-(74-abs(i)*12)*lift
+   const width=7*(1-f/.48)
+   poly(cola,x-width,y,u-2,v,u+2,v,x+width,y)
+   poly(caramel,x-width*.6,y,u,v,x+width*.6,y)
+   oval(u,v,width+1,width+2,cream)
+   oval(u-1,v-2,width*.75,width,white)
+  }
+ }
+ for(let i=0;i<24;i++){
+  const a=spin+i*2.4,d=spread*(25+i%7*6)
+  const u=x+cos(a)*d,v=y+sin(a)*d*.55-lift*(13+i%6*7)
+  const size=1+(i%3+2)*(1-f)
+  if(i%3===0){
+   oval(u,v,size+1,size+1,caramel);oval(u,v,size,size,white)
+  }else{
+   const height=size*(1+abs(1-2*f))
+   oval(u,v,size,height,cola);oval(u,v-1,size*.7,height*.7,caramel)
+   box(u-1,v-height+1,2,2,cream)
+  }
+ }
+ if(f<.55){
+  const size=1-f/.55
+  for(let i=0;i<10;i++){
+   const a=spin+i*2.4,u=x+cos(a)*spread*24,v=y+sin(a)*spread*15-28*f
+   oval(u,v,13*size,9*size,caramel)
+   oval(u,v-3,12*size,8*size,i%2?white:cream)
+  }
+ }
+ // Split the actual can sprite along the label and tumble the halves apart.
+ for(const side of [-1,1]){
+  c.save()
+  c.translate(round(x+side*spread*37),round(y-5-lift*(side<0?34:49)))
+  c.rotate(side*(.4+f*8));c.beginPath();c.rect(-9,side<0?-13:0,18,13);c.clip()
+  slideCan(c,0,0,1.42)
+  c.restore()
+ }
+ c.restore()
 }
 function render(){
  const title=state==='title',jump=min(1,s.flight/1.65)
@@ -346,7 +411,7 @@ function render(){
  }
  for(const a of s.cans){
   const x=X(a.d)+a.x,y=Y(a.d)
-  oval(x,y,8,4,'#1551a788');slideCan(c,x,y-12-19*sin(a.age*PI/.86),1.2,t*17)
+  oval(x,y,8,4,'#1551a788');slideCan(c,x,y-10-24*sin(a.age*PI/colaFlight),1.35,a.age*17)
  }
  if(s.bomb){
   const b=s.bomb,f=b.age/.43,x=X(b.d)+b.x,y=Y(b.d),z=sin(f*PI)
@@ -369,6 +434,10 @@ function render(){
   c.restore()
  }
  const x=X(s.d)+s.x,y=round(base)
+ // Let the spray rise above roof edges, but keep the rider in front when
+ // catching up with a burst at close range.
+ const near=q=>abs(Y(q.d)-y)<83&&abs(X(q.d)+q.x-x)<88
+ for(const q of fizz)if(near(q))drawFizz(X(q.d)+q.x,Y(q.d),q.age,q.spin)
  if(!s.flight){
   for(let i=0;i<66;i++){
    const f=(t*2+i*.761)%1
@@ -382,6 +451,7 @@ function render(){
  slideRider(c,0,0,(title?1.56:1.13)+height*.006,s.v/205,t,max(0,s.cool/.31,1-(bombDelay-s.reload)/.34),height>0)
  c.restore()
  for(const a of houses)house(...a,true)
+ for(const q of fizz)if(!near(q))drawFizz(X(q.d)+q.x,Y(q.d),q.age,q.spin)
  for(const q of burst){
   const f=q.age,z=max(0,f*(q.vy-180*f))
   box(X(q.d)+q.x+q.vx*f,Y(q.d)+q.vz*f-z,4,5+z*.04,q.col)
@@ -390,7 +460,10 @@ function render(){
  $('#bomb').style.setProperty('--ready',(1-s.reload/bombDelay)*100+'%')
  $('#enter').hidden=state!=='live'||!!room||s.d<215||s.d>=s.finish-s.length+slideGates[1]
  $('#enter').textContent=visitNext?'✓ PROCHAINE MAISON':'E · VISITER LA PROCHAINE MAISON'
- if(timer>0)text(tag,w/2,h*.29+(timer%1)*9,s.landed?38:25,gold)
+ if(timer>0){
+  if(tag.startsWith('+')&&fizz.length)text(tag,x+(x>w/2?-53:53),y-23-(.58-timer)*30,18,gold)
+  else text(tag,w/2,h*.29+(timer%1)*9,s.landed?38:25,gold)
+ }
  if(flash>0){c.globalAlpha=flash*1.8;box(0,0,w,h,white);c.globalAlpha=1}
  $('#points').textContent=s.score+' PTS'
  $('#place').textContent=room?'Maison · '+room.loot.filter(a=>a.taken).length+'/3 colas':(s.zone+1)+'/'+places.length+' · '+places[s.zone]

@@ -27,6 +27,7 @@ function ride(hz, landingAxis) {
   const hits = kind => events.filter(e => e.kind === kind)
   assert.equal(hits('throw').length, 1)
   assert.deepEqual(hits('pop').map(e => e.points), [500])
+  assert.equal(hits('fizz').length, 1, 'a direct hit bursts the can exactly once')
   assert.equal(hits('ball').length, 0)
   assert.ok(hits('star').length > 0)
   assert.ok(hits('turbo').length > 0 && peak > 300)
@@ -64,3 +65,20 @@ for (let i = 0; i < 60; i++) bombRun.step(1 / 90, 0, false, true)
 assert.equal(hits.filter(e => e.kind === 'lob').length, 2)
 assert.equal(hits.filter(e => e.kind === 'burst').length, 1)
 console.log('OK Bombe à eau · deux ballons, trois étoiles, recharge et turbo intact')
+
+// An empty stretch gives every can a water landing, including throws made
+// just before the jump. No can should disappear silently or add points.
+const colaEvents = []
+const colaRun = slideRun((kind, target) => colaEvents.push({ kind, d: target.d }))
+colaRun.s.objects = []
+colaRun.s.d = colaRun.s.finish - 640
+while (!colaRun.s.flight) colaRun.step(1 / 90, 0, true)
+const throws = colaEvents.filter(e => e.kind === 'throw')
+const bursts = colaEvents.filter(e => e.kind === 'fizz')
+assert.ok(throws.length > 4)
+assert.equal(bursts.length, throws.length)
+assert.equal(bursts.at(-1).d, colaRun.s.finish)
+assert.ok(bursts.every((b, i) => b.d > throws[i].d && b.d <= colaRun.s.finish))
+assert.equal(colaRun.s.cans.length, 0)
+assert.equal(colaRun.s.score, 0)
+console.log('OK Cola · éclatement sur ballon, dans l’eau et au bout du toboggan')
