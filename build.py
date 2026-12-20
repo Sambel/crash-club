@@ -65,7 +65,7 @@ s += script('vendor/cuelume/cuelume')+script('menu-sound')
 s += script('router')+script('cars')+script('audio')
 for f in ['city','pursuit','damage','physics','fx','salon','crew','heat','heat-radio','play']:
     s += script(f,('club','monster') if f == 'physics' else 'club')
-s += ply_renderer()+script('aircraft')+script('lagoon')+script('cumulus')+script('shore')+script('glide')
+s += ply_renderer()+script('aircraft')+script('lagoon')+script('cumulus')+script('shore')+script('dolphins')+script('glide')
 s += script('atlas')+script('orbit')+script('rocket')+script('robots')
 for f in ['arcade','foot','pocket','sky','raid','monster']:
     s += script(f,f)

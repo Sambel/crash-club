@@ -10,11 +10,11 @@ Notable changes to Pixel Club. The game guide for Robo Raid is [docs/ROBO-RAID.m
 - **Hang glider.**
   - A voxel model with a striped delta sail, king post, control bar and a pilot in a prone harness.
   - No engine, no turbo and no barrel roll. It sinks slowly, ↑ trades speed for height and ↓ dives to pick up speed.
-  - Thermals rise above islands and sandbanks, up to the cloud base. The HUD shows **ASCENDANCE**, and a soft variometer beeps faster in stronger lift.
+  - Pale ribbons and golden leaves trace rising air above islands and sandbanks. A warm shoal in the first channel helps the glider recover from low flight. The HUD shows **ASCENDANCE**, and a soft variometer beeps faster in stronger lift.
   - **SE POSER** near an island starts a spiral approach that lands on the beach, and the same button cancels it. The wing waits on the sand beside the jetty, and **EMBARQUER** launches facing the sea.
   - The wind replaces the engine sound.
 - **Sea life for both craft.**
-  - A pod of four dolphins joins you low over open water and leaps alongside.
+  - Groups of two to four voxel dolphins swim their own routes, with moving flukes, staggered leaps and ripples at the waterline.
   - Sea turtles graze the sandbanks and reef edges and surface to breathe.
   - Frigatebirds circle above the thermals. They are drawn above or below the craft depending on their altitude.
 - **Boats that sail.** Each boat follows its own loop with a widening wake. Its type, hull, trim, sails, crew, hats, gear (rod, net, lobster pot or lantern), gull, size, speed and heading come from its position. A boat keeps its look when you fly back, but no two look alike. Types are sailboats, outrigger canoes, skiffs at anchor, and small fishing boats trailing their nets. About half of the possible spots have a boat. Lanterns glow only at dusk.

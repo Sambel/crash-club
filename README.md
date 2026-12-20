@@ -79,11 +79,11 @@ Walk with the arrows or stick and hold Space, RT, or **COURIR** to run. The thre
 
 On the title screen, press **C** (left or right on the gamepad's D-pad) or tap **APPAREIL** to switch between **HYDRAVION** and **DELTAPLANE**. The browser remembers your choice. Mission always flies the biplane.
 
-The hang glider has no engine, so there is no turbo and no barrel roll. It sinks slowly over open water. Warm air rises above the islands and, more gently, above the sandbanks. Frigatebirds circle in these thermals, the HUD shows **ASCENDANCE**, and a soft variometer beeps faster as the air lifts you. Turn tightly to stay in the thermal. The cloud base caps the climb. Hold ↑ to pull up and trade speed for height. Hold ↓ to dive and pick the speed back up.
+The hang glider has no engine, so there is no turbo and no barrel roll. It sinks slowly over open water. Look for pale spirals carrying golden leaves up from the islands and sandbanks. Fly straight for about ten seconds to reach a warm shoal in the channel. Circle with the frigatebirds to gain height, even after a dive to sea level. The HUD shows **ASCENDANCE** and a soft variometer beeps as the air lifts you. The cloud base caps the climb. Hold ↑ to pull up and trade speed for height. Hold ↓ to dive and pick the speed back up.
 
 Near an island, press **E** (Y, or **SE POSER** on touch). The glider spirals down outside the reef, then turns in and lands on the beach. Press again to cancel. On the beach, the wing waits on the sand beside the jetty. Press **E** next to it to launch facing the sea.
 
-Both craft share the sea life. A pod of dolphins joins you when you fly low over open water and leaps alongside. Sea turtles graze the sandbanks and reef edges. Every boat draws its own type, colours, crew, gear, route and speed: sailboats, outrigger canoes, skiffs at anchor with a fisherman, and small fishing boats trailing their nets. About half of the possible spots have a boat, so they stay rare.
+Both craft share the sea life. Look ahead for pods of dolphins crossing the channel. Each group follows its own route between the reefs. Watch the flukes dip and the foam spread where each dolphin lands. Sea turtles graze the sandbanks and reef edges. Every boat draws its own type, colours, crew, gear, route and speed: sailboats, outrigger canoes, skiffs at anchor with a fisherman, and small fishing boats trailing their nets. About half of the possible spots have a boat, so they stay rare.
 
 ## Make a game in the same style
 

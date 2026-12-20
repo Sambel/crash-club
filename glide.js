@@ -33,8 +33,11 @@ function createFlight(c,project,theta){
   for(const [x,z,kind] of [[45,775,'whale'],[75,308,'boat'],[-63,180,'ray']]){
    port.push({x:(x+rand()*54-27)*side,z:z+rand()*64-32,id:0,size:.8+rand()*.48,kind})
   }
+  // A warm shoal in the channel lets a new pilot discover lift by flying straight.
+  port.push({x:-side*(10+rand()*22),z:512+rand()*48,id:first,size:.68,kind:'shoal'})
   return port
  }
+ const dolphins=createDolphins(c,project,theta,stream)
  function region(p){
   let x=floor(p.x/460),z=floor(p.z/460)
   if(x===cx&&z===cz)return
@@ -55,6 +58,7 @@ function createFlight(c,project,theta){
    }
   }
   if(abs(cx)<4&&abs(cz)<5)cells.push(...harbour)
+  dolphins.region(cx,cz,cells)
   cells.sort((a,b)=>(a.x-b.x)*sin(theta)-(a.z-b.z)*cos(theta))
  }
  // Distance to the navigable edge of a reef, allowing for the wing tips.
@@ -132,11 +136,10 @@ function createFlight(c,project,theta){
  function start(p,seed,craft='hydravion'){
   worldSeed=seed;cx=cz=undefined
   harbour=anchorage()
-  Object.assign(p,{mode:'air',craft,space:0,morph:0,propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0,lift:0})
+  Object.assign(p,{mode:'air',craft,space:0,morph:0,propeller:0,speed:67,y:20,alt:20,vx:0,vz:67,turn:0,drift:0,pitch:0,lookX:0,lookZ:80,zoom:1,skim:.9,bank:0,moorTime:0,lift:0,climbing:false})
   // The hang glider is launched from the headland, with height to spare.
   if(craft===GLIDER)Object.assign(p,{speed:46,vz:46,y:150,alt:150,skim:0})
   sky.length=spray.length=0;drops=wind=0;flock=null
-  pod.on=0
   region(p);nearest(p)
  }
  function update(p,u,dt,t){
@@ -148,7 +151,6 @@ function createFlight(c,project,theta){
    if(p.mode==='water'||p.mode==='mooring')taxi(p,u,dt,t)
    else fly(p,u,dt,t)
   }
-  swim(p,dt)
   const afloat=p.mode==='water'||p.mode==='mooring'
   const sn=sin(p.drift),cs=cos(p.drift),speed=p.speed/86
   const lead=afloat?min(58,p.speed*1.5):83
@@ -197,13 +199,66 @@ function createFlight(c,project,theta){
  // Warm air rises over the islands and, more gently, over the sandbanks.
  // The column weakens near the cloud base, which caps the hang glider.
  const ceiling=300,sink=7
+ const thermalRadius=a=>a.kind==='land'?max(116,177*a.size):max(118,130*a.size)
+ const thermalPower=(a,t)=>(a.kind==='land'?30:24)*(.89+.11*sin(t*.4+a.id+a.x*.02))
+ const headroom=y=>clamp((ceiling-y)/70,0,1)
  function lift(p,t){
   let up=0
   for(const a of cells)if(a.kind==='land'||a.kind==='shoal'){
-   const land=a.kind==='land',d=hypot(a.x-p.x,a.z-p.z)/((land?150:95)*a.size)
-   if(d<1)up=max(up,(1-d*d)*(land?24:15)*(.8+.2*sin(t*.23+a.id)))
+   const d2=((a.x-p.x)**2+(a.z-p.z)**2)/thermalRadius(a)**2
+   if(d2<1)up=max(up,(1-d2)*thermalPower(a,t))
   }
-  return up*clamp((ceiling-p.y)/70,0,1)
+  return up*headroom(p.y)
+ }
+ // Wisps and sunlit flecks drift upwards through the usable core. Their
+ // bases start above the trees and their tips dissolve at cloud level.
+ function thermals(p,t,k,w,h){
+  if(p.craft!==GLIDER||p.mode!=='air')return
+  for(const a of cells)if(a.kind==='land'||a.kind==='shoal'){
+   const [x,y]=project(a.x,0,a.z),radius=thermalRadius(a),pad=radius*k
+   if(x< -pad||x>w+pad||y< -pad||y>h+pad+ceiling*k)continue
+   const base=a.kind==='shoal'?5:[29,68,106][a.id%3]*a.size
+   const span=ceiling-base,phase=a.x*.051+a.z*.024
+   const strength=thermalPower(a,t)/30
+   const inside=clamp(1-hypot(a.x-p.x,a.z-p.z)/radius,0,1)
+   const light=(.65+.35*strength)*(.83+.28*inside)*(.62+.38*headroom(p.y))
+   // A narrow spiral stays readable against the sparkling water. Keep
+   // the last segment pale and tapered instead of drawing a solid column.
+   const reach=radius*.27
+   const trace=(u,lane)=>{
+    const f=phase+u*7.1+lane*.18
+    const r=reach*(.8+.32*u)+lane*4
+    return project(a.x+r*cos(f),base+span*u,a.z+r*sin(f))
+   }
+   for(let i=0;i<3;i++){
+    const age=(t*(a.kind==='land'?.216:.185)+i/3+abs(phase))%1
+    const alpha=light*sin(age*PI)**.65
+    for(let lane=0;lane<2;lane++){
+     let [u,v]=trace(age,lane)
+     for(let n=1;n<=12;n++){
+      const f=age-n*.022
+      if(f<0||lane&&n>8)break
+      const [sx,sy]=trace(f,lane)
+      const taper=sin(n*PI/13)
+      c.globalAlpha=alpha*taper*(lane?.42:.76)
+      line(c,u,v,sx,sy,lane?foam:'#fffde8',max(1,(lane?k:max(1.7,k*2.5))*taper))
+      u=sx;v=sy
+     }
+    }
+    for(let j=0;j<4;j++){
+     const f=(age+j*.086)%1,[px,py]=trace(f,j-1)
+     const flutter=cos(t*3+phase+j*5+i)
+     c.globalAlpha=light*sin(f*PI)
+     if(j===0){
+      // A tiny turning leaf caught in the rising air.
+      const tip=5*flutter*k
+      path(c,'#f8ae43',px,py,px+tip,py-5*k,px+3*k,py)
+      line(c,px,py,px+tip,py-5*k,'#fff8a0',max(1,1.8*k))
+     }else line(c,px,py,px+flutter*3*k,py+2*k,white,max(1,2*k))
+    }
+   }
+  }
+  c.globalAlpha=1
  }
  // Hang glider: no engine, no boost. Pulling up trades speed for height,
  // diving buys it back, and the thermals do the rest. To land, the pilot
@@ -223,7 +278,7 @@ function createFlight(c,project,theta){
    const delta=heading-p.yaw
    steer=clamp(Math.atan2(sin(delta),cos(delta))*1.6,-1,1)
    if(reach>=0&&reach<14&&p.islandDistance>=0&&p.y<22){
-    p.mode='docked';p.speed=p.turn=p.dx=p.dy=0;p.lift=0
+    p.mode='docked';p.speed=p.turn=p.dx=p.dy=0;p.lift=0;p.climbing=false
     sky.length=spray.length=0
     return
    }
@@ -255,19 +310,8 @@ function createFlight(c,project,theta){
   const altitude=landing?max(p.alt,floorY):max(p.alt,aheadY,floorY)
   p.y=max(floorY,ease(p.y,altitude,dt*(altitude>p.y?4:5)))
   p.pitch=ease(p.pitch,clamp((p.y-before)/dt/87,-1,1)*.35+.015*sin(t*2.3),dt*5)
+  p.climbing=!landing&&!launch&&p.lift>sink&&rise>0&&p.y>before
   p.skim=0
- }
- // A pod of dolphins joins the craft over open water and stays alongside.
- const pod={x:0,z:0,yaw:0,on:0}
- function swim(p,dt){
-  const open=p.mode!=='landing'&&p.mode!=='docked'&&p.y<95&&p.islandDistance>40
-  pod.on=clamp(pod.on+dt*(open?.2:-.35),0,1)
-  const lead=p.speed*.45
-  if(!pod.on){pod.x=p.x;pod.z=p.z;pod.yaw=p.drift;return}
-  const f=1-Math.exp(-dt*2.2),delta=p.drift-pod.yaw
-  pod.x+=(p.x+sin(p.drift)*lead-pod.x)*f
-  pod.z+=(p.z+cos(p.drift)*lead-pod.z)*f
-  pod.yaw+=Math.atan2(sin(delta),cos(delta))*f
  }
  function fly(p,u,dt,t){
   const landing=p.mode==='landing',launch=p.mode==='takeoff'
@@ -611,58 +655,6 @@ function createFlight(c,project,theta){
    c.globalAlpha=1
   }
  }
- // Side view facing +x. The body follows its arc through the leap.
- function dolphin(x,y,angle,k){
-  c.save();c.translate(x,y);c.rotate(angle)
-  if(cos(angle)<0)c.scale(1,-1)
-  c.scale(k,k)
-  path(c,'#16304f',-1,-6,-6,-11,-6,-4)
-  path(c,'#16304f',16,0,10,-4,2,-6,-6,-5,-12,-2,-18,-6,-16,0,-18,5,-12,2,-4,4,7,4,13,2)
-  path(c,'#5c8fc2',14,0,9,-3,2,-5,-6,-4,-12,-1,-16,-4,-15,0,-16,3,-12,1,-4,3,7,3,12,1)
-  path(c,'#d8f3ff',-5,2,6,1,12,1,7,3,-4,3)
-  path(c,'#8fc3ea',8,-3,2,-4,-5,-3,2,-3)
-  box(c,9,-1,1,1,'#16304f')
-  c.restore()
- }
- function dolphins(p,t,k){
-  if(!pod.on)return
-  const fx=sin(pod.yaw),fz=cos(pod.yaw)
-  for(let i=0;i<4;i++){
-   const show=clamp((pod.on-.12-i*.2)*4,0,1)
-   if(!show)continue
-   const period=[2.9,3.4,3.1,3.7][i],u=(t/period+i*.37)%1
-   const side=[-64,-47,50,68][i]+5*sin(t*.6+i*2),along=[26,8,18,-2][i]
-   // Each dolphin surges ahead in the leap and falls back under water.
-   const spot=s=>{
-    const ahead=along+(s-.5)*20
-    return [pod.x+fx*ahead+fz*side,pod.z+fz*ahead-fx*side]
-   }
-   c.globalAlpha=show
-   if(u<.36){
-    const s=u/.36,n=min(1,s+.05),[x,z]=spot(s),[x2,z2]=spot(n)
-    const [sx,sy]=project(x,sin(s*PI)*11,z),[ex,ey]=project(x2,sin(n*PI)*11,z2)
-    const [wx,wy]=project(x,0,z)
-    oval(c,wx,wy,9*k,2.5*k,'#0d3e6a55')
-    if(s<.18||s>.82){
-     const [px,pz]=s<.5?spot(0):spot(1),[ox,oy]=project(px,0,pz)
-     for(let j=0;j<7;j++)box(c,ox+(j-3)*2.6*k,oy-abs(sin(j*1.9+t*9))*7*k,max(1,k*1.5),max(1,k*2),j%2?white:foam)
-    }
-    dolphin(sx,sy,Math.atan2(ey-sy,ex-sx),k)
-   }else{
-    const s=(u-.36)/.64,[x,z]=spot(1-s),[x2,z2]=spot(.95-s)
-    const [sx,sy]=project(x,0,z),[ex,ey]=project(x2,0,z2)
-    c.save();c.translate(sx,sy);c.rotate(Math.atan2(ey-sy,ex-sx));c.scale(k,k)
-    c.globalAlpha=show*.35;oval(c,0,0,14,3.5,'#0d3e6a')
-    if(s>.3&&s<.6){
-     c.globalAlpha=show
-     path(c,'#16304f',-1,0,-5,-6,-5,0)
-     line(c,-9,1,3,1,foam,1)
-    }
-    c.restore()
-   }
-  }
-  c.globalAlpha=1
- }
  // Frigatebirds circle in the thermals: the pilot's best clue to rising air.
  // Birds above the craft are drawn after it, the others with the sea.
  function soarers(p,t,k,w,h,over){
@@ -710,7 +702,7 @@ function createFlight(c,project,theta){
    }
    if(a.kind==='shoal'||a.kind==='land'&&a.id%2===0)turtles(a,t,k)
   }
-  dolphins(p,t,k)
+  dolphins.draw(t,k,w,h)
   // Sun path breaks into bright horizontal flecks on the wave crests.
   for(let i=0;i<310;i++){
    const y=(i*173.72+oy)%(h+5),v=y<0?y+h:y
@@ -744,6 +736,7 @@ function createFlight(c,project,theta){
    star(c,0,-25,2+1.5*cos(t*4));c.restore()
   }
   birds(p,t,k)
+  thermals(p,t,k,w,h)
   soarers(p,t,k,w,h,false)
   clouds.below(p,t,k,w,h,ox,oy)
   vapour(p,t,k)
@@ -773,7 +766,7 @@ function createFlight(c,project,theta){
    c.globalAlpha=1
   }
  }
- return {start,update,action,world,glow,above:clouds.above,
+ return {start,update,action,world,glow,dolphins,above:clouds.above,
   soarers:(p,t,k,w,h)=>soarers(p,t,k,w,h,true),get cells(){return cells}}
 }
 
@@ -859,7 +852,7 @@ function createAmbience(ac,master,noise){
   const sail=p.craft===Aircraft.GLIDER&&!coast?.035:0
   air.setTargetAtTime(atmosphere*(coast?.018:.045+sail+.14*(p.speed/165)**2+.07*Math.abs(p.dx)),now,.12)
   // Variometer: soft beeps, quicker and higher as the thermal strengthens.
-  if(sail&&p.mode==='air'&&p.lift>3&&now>nextVario){
+  if(sail&&p.mode==='air'&&p.climbing&&now>nextVario){
    if(enabled)beep(now,620+p.lift*16)
    nextVario=now+.66-p.lift*.013
   }

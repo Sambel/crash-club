@@ -23,7 +23,7 @@ const gliding=()=>freeFlight&&p.craft===GLIDER
 function showCraft(){
  $('#craft b').textContent=crafts.find(([id])=>id===craft)[1]
  $('#craft').setAttribute('aria-label','Changer d’appareil pour le vol libre · '+$('#craft b').textContent)
- $('#tip').textContent=craft===GLIDER?'Monte dans les ascendances · Pose-toi sur les plages':'Monte jusqu’aux étoiles · Amerris pour visiter les îles'
+ $('#tip').textContent=craft===GLIDER?'Suis les filets d’air et tourne pour monter':'Monte jusqu’aux étoiles · Amerris pour visiter les îles'
 }
 function pickCraft(step){
  if(state!=='title')return
@@ -131,7 +131,7 @@ function pause(){
  }else if(state==='live'){
   state='paused';keys.clear();stick.x=stick.y=0;cursor.active=false
   $('#report h2').textContent='PAUSE'
-  $('#report p').textContent=gliding()&&p.mode!=='shore'?'Pas de moteur : l’air chaud monte au-dessus des îles, là où tournent les frégates. Le variomètre bipe quand tu montes. ↑ pour cabrer, ↓ pour piquer et reprendre de la vitesse. Près d’une île, E ou Y pour te poser sur la plage.':freeFlight?(p.mode==='shore'?'Explore la plage et écoute les coquillages. Reviens '+(gliding()?'à ton aile':'au ponton')+' pour embarquer avec E, Y ou le bouton à l’écran.':'Explore les îles pour dévoiler la carte. Maintiens ↑ au-delà des nuages pour rejoindre l’orbite. ↓ pour descendre, E ou Y pour amerrir puis accoster. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'):'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
+  $('#report p').textContent=gliding()&&p.mode!=='shore'?'Repère les filets d’air qui montent au-dessus des îles et des bancs de sable. Tourne avec les frégates pour prendre de l’altitude. Le variomètre bipe quand tu montes. ↑ pour cabrer, ↓ pour piquer et reprendre de la vitesse. Près d’une île, E ou Y pour te poser sur la plage.':freeFlight?(p.mode==='shore'?'Explore la plage et écoute les coquillages. Reviens '+(gliding()?'à ton aile':'au ponton')+' pour embarquer avec E, Y ou le bouton à l’écran.':'Explore les îles pour dévoiler la carte. Maintiens ↑ au-delà des nuages pour rejoindre l’orbite. ↓ pour descendre, E ou Y pour amerrir puis accoster. Sur l’eau, avance avec ↑ et décolle avec Espace ou RT. En vol, Espace active le turbo et Maj permet de planer.'):'Espace pour le turbo, Maj ou clic pour tirer, R pour esquiver. Les anneaux réparent la coque.'
   $('#again').textContent='REPRENDRE';$('#report').hidden=false
   ac?.suspend()
  }
@@ -526,7 +526,7 @@ function travelHud(){
  // The upper atmosphere uses compressed distances, leaving low flight 1:1.
  const metres=max(0,p.y-12)+118800*(max(0,p.y-512)/700)**2
  const altitude=metres<1000?round(metres)+' M':(metres/1000).toFixed(1).replace('.',',')+' KM'
- const glider=p.craft===GLIDER,rising=glider&&air&&p.lift>4
+ const glider=p.craft===GLIDER,rising=glider&&air&&p.climbing
  const detail=walk?shore.hint:water?(p.nearIsland?'ÎLE EN VUE':'↑ NAVIGUER'):docking?'ESCALE':rising?altitude+'  ·  ASCENDANCE':altitude
  const label=air&&glider?'SE POSER':air?(p.y>605?'REDESCENDRE':'AMERRIR'):p.mode==='landing'?'ANNULER':water?p.nearIsland?'ACCOSTER':'DÉCOLLER':'EMBARQUER'
  const text=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v}

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const vm = require('node:vm')
-const source = fs.readFileSync(path.resolve(__dirname, '../glide.js'), 'utf8')
+const source = ['dolphins', 'glide'].map(name => fs.readFileSync(path.resolve(__dirname, '../' + name + '.js'), 'utf8')).join('\n')
 const GLIDER = 'deltaplane'
 const flight = vm.runInNewContext(source + '\ncreateFlight(null, null, .69)', {
   Lagoon: {}, createCumulus: () => ({}), Aircraft: { GLIDER }
@@ -36,6 +36,33 @@ tick(exploration)
 assert.equal(terrain(), origin, 'returning restores the same islands')
 begin(0, 0, 83055)
 assert.notEqual(terrain(), origin, 'a new flight changes the anchorage')
+
+// Pod positions depend on the archipelago and clock, never on a craft.
+const { dolphins } = flight
+function podPositions(t) {
+  return dolphins.pods.flatMap(route => route.members.map(d => dolphins.swim(route, d, t)))
+}
+for (let seed = 0; seed < 12; seed++) {
+  const pilot = begin(0, 0, seed)
+  const start = podPositions(0)
+  assert.ok(start.some(d => Math.hypot(d.x, d.z) > 500), 'pods also swim far from launch')
+  const later = podPositions(6)
+  assert.notDeepEqual(later, start, 'pods keep swimming when the plane stays put')
+  Object.assign(pilot, { x: 6200, z: 3900 })
+  tick(pilot)
+  assert.ok(podPositions(6).every(d => d.x > 4000), 'new regions have their own pods')
+  Object.assign(pilot, { x: 45, z: 210, yaw: 2 })
+  tick(pilot)
+  assert.deepEqual(podPositions(6), later, 'returning restores routes without resetting their phase')
+  begin(0, 0, seed, GLIDER)
+  assert.deepEqual(podPositions(6), later)
+  const islands = flight.cells.filter(a => a.kind === 'land')
+  for (let t = 0; t < 36; t += .5) {
+    for (const d of podPositions(t)) {
+      assert.ok(islands.every(a => Math.hypot(a.x - d.x, a.z - d.z) > 103 * a.size + 22), 'clear of beaches')
+    }
+  }
+}
 
 for (let seed = 0; seed < 100; seed++) {
   const pilot = begin(0, 0, seed)
@@ -116,6 +143,18 @@ assert.equal(drift.mode, 'air')
 for (let i = 0; i < 30 * 90; i++) tick(drift, { y: -1 })
 assert.ok(drift.y >= 16, 'the glider never touches the water')
 assert.equal(drift.mode, 'air')
+
+// Recover from a low pass without pulling up. A shoal has no terrain
+// avoidance, so only the rising air can account for the altitude gain.
+const low = begin(0, 0, 124956, GLIDER)
+const shoal = flight.cells.find(a => a.kind === 'shoal' && Math.abs(a.x) < 35 && a.z > 500 && a.z < 565)
+Object.assign(low, { x: shoal.x, z: shoal.z - 105, y: 16, alt: 16 })
+for (let i = 0; i < 2 * 90; i++) tick(low)
+assert.ok(low.climbing && low.y > 24, 'a visible thermal lifts the wing clear of the water')
+for (let i = 0; i < 2 * 90; i++) tick(low)
+assert.ok(low.y > 40, 'the crossing gives usable height')
+for (let i = 0; i < 90; i++) tick(low, { y: -1 })
+assert.ok(!low.climbing, 'a dive silences the climb indication')
 
 const thermal = begin(0, 0, 124956, GLIDER)
 const isle = landIsland()
@@ -199,5 +238,6 @@ flight.action(abort)
 assert.equal(abort.mode, 'landing')
 flight.action(abort)
 assert.equal(abort.mode, 'air', 'the approach can be cancelled')
+console.log('OK Lagon · groupes indépendants, récifs, continuité et reprise au ras de l’eau')
 console.log('OK Sky Bandits · archipels, orbite, approche, amerrissage, ponton et décollage')
 console.log('OK Deltaplane · plané sans moteur, ascendances, plafond, atterrissage sur la plage et envol')
