@@ -1,6 +1,6 @@
 # Pixel Club
 
-Pixel Club is an offline arcade and a starting point for making new games. Nine pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
+Pixel Club is an offline arcade and a starting point for making new games. Ten pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, race toy cars around a coffee cup, or hold back the shadows until dawn. Play in your browser or take the entire arcade offline.
 
 **[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
@@ -8,7 +8,7 @@ Pixel Club is an offline arcade and a starting point for making new games. Nine 
 
 ## Game gallery
 
-Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all nine.
+Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all ten.
 
 | [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
 | :---: | :---: |
@@ -19,10 +19,8 @@ Click a title to play. The games are in French. The [English controls guide](#ga
 | ![A toy car knocks a rival off course on a tight bend](docs/images/salon-gp.png) | ![Miniature cars enter an orange loop next to a giant gamepad](docs/images/pocket-gp.png) |
 | **[Robo Raid](https://sambel.github.io/crash-club/#raid)** | **[Monster Truck](https://sambel.github.io/crash-club/#monster)** |
 | ![A first-person view of the neon robot factory in Robo Raid](docs/images/robo-raid.png) | ![A lime monster truck lands a wall loop in front of the crowd](docs/images/monster-truck.png) |
-
-**[Splash World](https://sambel.github.io/crash-club/#slide)**
-
-![The duck float enters a seaside house](docs/images/splash-world.png)
+| **[Gardiens de la Lanterne](https://sambel.github.io/crash-club/#lanterne)** | **[Splash World](https://sambel.github.io/crash-club/#slide)** |
+| ![A knight surrounded by axes and shadows near the village lantern at night](docs/images/gardiens-lanterne.png) | ![The duck float enters a seaside house](docs/images/splash-world.png) |
 
 ## Quick start
 
@@ -57,6 +55,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 | [Pocket GP](https://sambel.github.io/crash-club/#pocket) | Race for three laps. Drive with the arrows, drift with Space, and press Shift for an emergency boost when prompted. | [pocket.js](pocket.js), [pocket.html](pocket.html) |
 | [Monster Truck](https://sambel.github.io/crash-club/#monster) | Hold ↑ for gas, ↓ to brake or reverse, ← → to steer and Space for turbo. Hit a mound and use ← → for a barrel roll, ↑ or Space for a front flip, ↓ for a backflip. Approach a chevron wall at speed for a loop. P or Escape pauses. | [monster.js](monster.js), [monster.html](monster.html), [cars.js](cars.js) |
 | [Robo Raid](https://sambel.github.io/crash-club/#raid) | Move with WASD (ZQSD on AZERTY), aim with the mouse, hold left click or F to fire, press Space to jump, and slide with Shift. Press M or tap the minimap to pause and see your objective. Aim for glowing weak spots and keep the heat gauge in the gold zone. | [raid.js](raid.js), [raid.html](raid.html), [robots.js](robots.js) |
+| [Gardiens de la Lanterne](https://sambel.github.io/crash-club/#lanterne) | Move with WASD, ZQSD or the arrows, or drag a finger anywhere on a touchscreen. Your skills strike on their own. Collect the blue gems and, at each level, pick one of three cards with 1, 2, 3 or the arrows and Enter. Stand near the lantern to heal. Survive until the Shadow King arrives at 6:00 and defeat him to see dawn. P or Escape pauses. See the [game guide](docs/LANTERNE.md). | [lantern.js](lantern.js), [lantern.html](lantern.html) |
 
 **Crash Club maps** · [Tokyo](https://sambel.github.io/crash-club/#tokyo) · [Times Square](https://sambel.github.io/crash-club/#times) · [Ocean Drive](https://sambel.github.io/crash-club/#miami) · [Highway](https://sambel.github.io/crash-club/#highway) · [Port Azur](https://sambel.github.io/crash-club/#docks) · [Mars](https://sambel.github.io/crash-club/#mars) · [Nova](https://sambel.github.io/crash-club/#nova)
 

@@ -1,0 +1,65 @@
+<style>
+@font-face{font-family:pixel;src:url(press-start-2p.woff2)}
+@font-face{font-family:bar;src:url(barlow-condensed.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none}
+[hidden]{display:none!important}
+body{margin:0;background:#120c2e;font:20px bar;color:#fff6e0;overflow:hidden}
+main{width:100%;height:100dvh;position:relative;isolation:isolate}
+#night{width:100%;height:100%;display:block;image-rendering:pixelated}
+nav,#hud,#panel,#call,#levelup{position:absolute;display:flex;align-items:center}
+nav{top:3%;right:2%;gap:7px;z-index:4}
+button,a{font:18px bar;background:#1a1438;color:#fff6e0;padding:7px 13px;border:2px solid #4b3a8c;box-shadow:0 4px #0d0a22;border-radius:8px;cursor:pointer;text-decoration:none}
+button:active{transform:translateY(3px)}
+button:hover,a:hover{border-color:#ffd23f}
+#sound{width:44px;height:40px;padding:0;display:grid;place-items:center}
+#sound svg{width:22px;height:22px}
+#sound[aria-pressed=false] .on{display:none}
+#sound[aria-pressed=true] .off{display:none}
+#hud{top:0;left:0;right:0;flex-direction:column;align-items:stretch;pointer-events:none;z-index:2}
+#xp{height:9px;background:#1a1430;border-bottom:2px solid #0d0a22}
+#xp i{display:block;height:100%;width:0;background:linear-gradient(#8fe3ff,#3a9fd6)}
+#stats{display:flex;gap:14px;align-items:center;padding:6px 2.4%;text-shadow:2px 2px #120c2e}
+#lvl{font:12px pixel;color:#8fe3ff}
+#clock{font:clamp(14px,2.2vw,22px) pixel;color:#ffd23f;position:absolute;left:50%;transform:translateX(-50%)}
+#kills{font-size:18px}
+#kills::before{content:'☠ ';color:#c9b6ff}
+#boss{margin:4px auto 0;width:min(60vw,420px);display:flex;flex-direction:column;align-items:center;gap:3px;font:10px pixel;color:#ff4d6d;text-shadow:2px 2px #120c2e}
+#boss div{width:100%;height:8px;background:#2a1f57;border:2px solid #120c2e}
+#boss i{display:block;height:100%;width:100%;background:#ff4d6d}
+#call{top:24%;left:50%;transform:translateX(-50%) rotate(-3deg);flex-direction:column;text-align:center;white-space:nowrap;pointer-events:none;z-index:2;filter:drop-shadow(2px 4px #120c2e)}
+#call b{font:clamp(13px,2.6vw,30px) pixel;color:#ffd23f;-webkit-text-stroke:5px #120c2e;paint-order:stroke fill}
+#call span{background:#7c63d6;padding:3px 13px;transform:skewX(-9deg);font-size:18px}
+#levelup{inset:0;flex-direction:column;justify-content:center;gap:12px;background:#120c2ecc;z-index:3;padding:12px}
+#levelup h2{margin:0;font:clamp(16px,3vw,30px) pixel;color:#ffd23f;text-shadow:0 4px #120c2e}
+#cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#cards button{width:clamp(150px,26vw,210px);display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;border:3px solid #4b3a8c;background:#1f1748;text-align:center}
+#cards button.on{border-color:#ffd23f;background:#2d2163;transform:translateY(-4px)}
+#cards canvas{width:45px;height:45px;image-rendering:pixelated}
+#cards b{font:11px pixel;color:#fff6e0;line-height:1.4}
+#cards small{font:9px pixel;color:#6dff9a}
+#cards span{font-size:17px;color:#d8cff5;line-height:1.15}
+#owned,#owned-pause{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font:9px pixel}
+#owned span{display:flex;align-items:center;gap:3px;background:#1a1430;padding:3px 5px;border-radius:4px}
+#owned canvas{width:18px;height:18px;image-rendering:pixelated}
+#owned-pause span{font:16px bar;background:#1a1430;padding:2px 7px;border-radius:4px}
+#levelup p{margin:0;font-size:15px;color:#a89fd0}
+#panel{inset:0;justify-content:flex-end;flex-direction:column;padding:0 10px 6dvh;gap:12px;text-align:center;background:linear-gradient(transparent 38%,#120c2ee6 88%);z-index:3}
+#panel h1{transform:rotate(-3deg);font:clamp(17px,min(4.4vw,5dvh),48px) pixel;color:#ffd23f;text-shadow:0 4px #c8901c,0 8px #120c2e;-webkit-text-stroke:6px #120c2e;paint-order:stroke fill;margin:0 0 6px;line-height:1.3}
+#panel p{margin:0;text-shadow:1px 2px #120c2e;max-width:580px;line-height:1.24;font-size:clamp(16px,2.2vw,21px)}
+#panel div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#go{background:#ffd23f;color:#1a1430;font:15px pixel;padding:18px 26px;border:4px solid #120c2e;box-shadow:inset 0 -6px #ff8a2b,0 4px #0d0a22}
+#again{font:12px pixel;padding:16px 18px}
+#stick{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid #fff6e055;background:#120c2e55;pointer-events:none;z-index:2;display:grid;place-items:center}
+#stick i{width:34px;height:34px;border-radius:50%;background:#ffd23fbb;border:3px solid #120c2e}
+@media(max-width:600px){nav{gap:4px}nav a,nav button{font-size:14px;padding:5px 8px}#sound{width:34px;height:34px;padding:0}#stats{gap:8px}#kills{font-size:15px}}
+@media(max-height:500px){#panel{gap:6px;padding-bottom:4dvh}#go{padding:10px 18px;font-size:12px}#panel p{font-size:15px}#cards button{padding:8px;gap:3px}#cards canvas{width:32px;height:32px}#levelup{gap:6px}#levelup p{display:none}}
+</style>
+<main>
+<canvas id="night" aria-label="Le village de la lanterne, la nuit"></canvas>
+<div id="hud" hidden><div id="xp"><i></i></div><div id="stats"><b id="lvl">NIV 1</b><b id="clock">00:00</b><span id="kills">0</span></div><div id="boss" hidden>ROI DES OMBRES<div><i></i></div></div></div>
+<nav><a href="#arcade">‹ ARCADE</a><button id="sound" aria-label="Son" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" fill="none" stroke="currentColor" stroke-width="2" d="M15 9q2 3 0 6M18 6q4 6 0 12"/><path class="off" fill="none" stroke="currentColor" stroke-width="2" d="M15 9l6 6M21 9l-6 6"/></svg></button><button id="pause" hidden>PAUSE</button></nav>
+<div id="call" hidden><b></b><span></span></div>
+<div id="stick" hidden><i></i></div>
+<section id="levelup" hidden><h2>NIVEAU 2 !</h2><div id="cards"></div><div id="owned"></div><p>1 · 2 · 3 ou flèches puis Entrée</p></section>
+<section id="panel"><h1>GARDIENS DE LA LANTERNE</h1><p></p><div id="owned-pause"></div><div><button id="go">JOUER</button><button id="again" hidden>RECOMMENCER</button></div></section>
+</main>
