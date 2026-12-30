@@ -1,6 +1,6 @@
 # Pixel Club
 
-Pixel Club is an offline arcade and a starting point for making new games. Nine pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
+Pixel Club is an offline arcade and a starting point for making new games. Ten pixel art games share one HTML file. Launch a car into rush-hour traffic, skim a tropical lagoon in a biplane, or race toy cars around a coffee cup. Play in your browser or take the entire arcade offline.
 
 **[Play Pixel Club](https://sambel.github.io/crash-club/) · [Download ZIP](https://github.com/Sambel/crash-club/archive/refs/heads/main.zip) · [Developer guide](docs/DEVELOPPEMENT.md) · [Art direction](docs/DIRECTION-ARTISTIQUE.md) · [Sprites and Ply2D](vendor/ply2d/README.md)**
 
@@ -8,7 +8,7 @@ Pixel Club is an offline arcade and a starting point for making new games. Nine 
 
 ## Game gallery
 
-Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all nine.
+Click a title to play. The games are in French. The [English controls guide](#games-and-controls) covers all ten.
 
 | [Crash Club](https://sambel.github.io/crash-club/#highway) | [Sky Bandits](https://sambel.github.io/crash-club/#sky) |
 | :---: | :---: |
@@ -19,10 +19,8 @@ Click a title to play. The games are in French. The [English controls guide](#ga
 | ![A toy car knocks a rival off course on a tight bend](docs/images/salon-gp.png) | ![Miniature cars enter an orange loop next to a giant gamepad](docs/images/pocket-gp.png) |
 | **[Robo Raid](https://sambel.github.io/crash-club/#raid)** | **[Monster Truck](https://sambel.github.io/crash-club/#monster)** |
 | ![A first-person view of the neon robot factory in Robo Raid](docs/images/robo-raid.png) | ![A lime monster truck lands a wall loop in front of the crowd](docs/images/monster-truck.png) |
-
-**[Splash World](https://sambel.github.io/crash-club/#slide)**
-
-![The duck float enters a seaside house](docs/images/splash-world.png)
+| **[Splash World](https://sambel.github.io/crash-club/#slide)** | **[Sea Bandits](https://sambel.github.io/crash-club/#sea)** |
+| ![The duck float enters a seaside house](docs/images/splash-world.png) | ![A red speedboat fires at pirates among the islands of Lagon Corail](docs/images/sea-bandits.png) |
 
 ## Quick start
 
@@ -48,6 +46,7 @@ In the games, **Espace** means Space, **Maj** means Shift, and **Échap** means 
 
 | Game | How to play | Key files |
 | --- | --- | --- |
+| [Sea Bandits](https://sambel.github.io/crash-club/#sea) | Steer with ← → or Q/D, change speed with ↑ ↓ or Z/S, or hold a finger on the water to set your course. Press Space or tap TURBO to ram a pirate. Cannons fire automatically. Collect crates and pick an upgrade with 1–3 or a tap. P or Escape pauses. | [sea.js](sea.js), [sea-physics.js](sea-physics.js), [sea-fleet.js](sea-fleet.js), [sea-water.js](sea-water.js), [sea-sound.js](sea-sound.js) |
 | [Splash World](https://sambel.github.io/crash-club/#slide) | Ride through eight countries and sixteen houses. Steer with ← → or the touch arrows. Throw cola cans with Space or COLA. Press B or hold BOMBE to throw water balloons that pop beach balls and collect nearby stars. Hit boost pads and aim for the middle of the pool. The first house opens automatically. Walk with the arrows or tap the floor, collect three cola cans and leave through the upper door. Press E to explore the next house. Escape pauses. | [slide.js](slide.js), [slide-decor.js](slide-decor.js), [slide-house.js](slide-house.js), [slide-room.js](slide-room.js), [slide-rider.js](slide-rider.js), [slide-sound.js](slide-sound.js) |
 | [Sky Bandits](https://sambel.github.io/crash-club/#sky) | Fly with the arrows. Hold Space to boost and press R to roll. Shift glides in Free Flight or fires in Mission. In Free Flight, press E to land on water and E near a buoy to explore on foot. On the title screen, C switches Free Flight to the engineless hang glider, which climbs in thermals and lands on beaches. | [sky.js](sky.js), [glide.js](glide.js), [shore.js](shore.js), [cumulus.js](cumulus.js), [aircraft.js](aircraft.js) |
 | [Super Strike](https://sambel.github.io/crash-club/#foot) | Six-a-side football. Move with the arrows and sprint with Shift. X passes or switches players, V lobs, and C charges a shot or tackles. | [foot.js](foot.js), [foot.html](foot.html) |
@@ -67,6 +66,12 @@ The car accelerates automatically when you release both pedals. On touchscreens,
 Choose a circuit below the vehicle cards. **Port Azur** has two moving ferries with trucks on deck. **Mars** gives you a longer flight over three rings of traffic. Aim for the middle of **Nova** to catch two streams crossing on a figure eight.
 
 On **Highway**, watch for openings between the moving groups of cars. Use ← → to move across the bridge and ↑ ↓ to aim farther or closer. Release to keep your target. A gold marker predicts a vehicle under you. In **New York**, choose between the oncoming taxis on Seventh Avenue and the diagonal flow along Broadway. The red steps mark the plaza between them. Heavy impacts can start a fire, while lighter hits crumple metal.
+
+### Your first run in Sea Bandits
+
+Choose **Jouer** and steer towards a floating crate. A gold arrow points to nearby crates just off screen. When a cannonball whistles overhead, steer the centre of your boat outside the red circle. Save the turbo for ramming a pirate. Survive for 90 seconds, then sink the flagship **Le Brûle-Mer**. Choose **Balade libre** to explore the islands without enemies.
+
+Press **N** to toggle the music, **M** to mute the game and **F** for full screen. Pause to adjust the music and effects separately. Choose **Menu** and then **‹ Arcade** to return to the library.
 
 ### First run in Monster Truck
 

@@ -20,12 +20,33 @@ async function run() {
     page.on('request', r => { if (/^https?:/.test(r.url())) errors.push(r.url()) })
     await page.goto(entry)
     await page.waitForSelector('#library .box')
-    assert.equal(await page.locator('#library .box').count(), 9)
+    assert.equal(await page.locator('#library .box').count(), 10)
 
-    for (const route of ['sky', 'glider', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster', 'slide']) {
+    for (const route of ['sky', 'glider', 'foot', 'heat', 'miami', 'salon', 'pocket', 'raid', 'tokyo', 'times', 'highway', 'docks', 'mars', 'nova', 'monster', 'slide', 'sea']) {
       if (route === 'sky') await page.click('#play')
-      else await page.goto(entry + '#' + (route === 'glider' ? 'sky' : route))
-      if (route === 'slide') {
+      else if (route === 'sea') {
+        await page.keyboard.press('ArrowLeft')
+        assert.equal(await page.getAttribute('#play', 'href'), '#sea')
+        await page.keyboard.press('Enter')
+      } else await page.goto(entry + '#' + (route === 'glider' ? 'sky' : route))
+      if (route === 'sea') {
+        await page.click('#sail')
+        assert.equal(await page.title(), 'Sea Bandits · Pixel Club')
+        await page.waitForFunction(() => document.querySelector('#speed b').textContent !== '0')
+        await page.keyboard.press('Space')
+        await page.waitForSelector('#turbo.cool')
+        await page.keyboard.press('Escape')
+        assert.equal(await page.textContent('#heading'), 'PAUSE')
+        await page.click('#again')
+        await page.click('#pause')
+        await page.click('#menu')
+        await page.click('#free')
+        assert.equal(await page.textContent('#objective'), 'BALADE LIBRE')
+        await page.keyboard.press('KeyM')
+        assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
+        await page.reload()
+        await page.click('#back')
+      } else if (route === 'slide') {
         await page.click('#go')
         await page.keyboard.press('KeyB')
         await page.waitForFunction(() => parseFloat(document.querySelector('#bomb').style.getPropertyValue('--ready')) < 100)

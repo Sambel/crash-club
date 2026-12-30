@@ -9,7 +9,8 @@ const games=[
  ['pocket','POCKET','GP','COURSE  ·  3 TOURS','Pocket GP'],
  ['raid','ROBO','RAID','TIR  ·  6 ÉTAGES','Robo Raid'],
  ['monster','MONSTER','TRUCK','FREESTYLE  ·  ARÈNE','Monster Truck'],
- ['slide','SPLASH','WORLD','TOBOGGAN  ·  8 PAYS','Splash World']
+ ['slide','SPLASH','WORLD','TOBOGGAN  ·  8 PAYS','Splash World'],
+ ['sea','SEA','BANDITS','SURVIE NAVALE  ·  LAGON CORAIL','Sea Bandits']
 ]
 const ink='#14132e',white='#fffbe7',gold='#ffd433',pink='#ff3864'
 let ctx,seed
@@ -209,6 +210,7 @@ function paint(canvas,id,card=false){
  canvas.width=W;canvas.height=H
  ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;seed=829
  if(id===0){Lagoon.cover(ctx,W,H,card);return}
+ if(games[id][0]==='sea'){createOcean(canvas).jacket(card);return}
  if(id===8){
   slideDecor(ctx,W,H,0,0,80)
   const x=W*(card?.5:narrow?.55:.73)
@@ -269,7 +271,7 @@ function select(i,step=i-selected){
  selected=i
  const [hash,a,b,tag]=games[i]
  $('#bill h1 span').textContent=a;$('#bill h1 span+span').textContent=b
- $('.kicker span').textContent=tag;$('.kicker b').hidden=i!==8
+ $('.kicker span').textContent=tag;$('.kicker b').hidden=hash!=='sea'
  $('#play').href='#'+hash
  boxes.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
  paint($('#scene'),i)

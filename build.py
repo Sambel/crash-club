@@ -55,6 +55,7 @@ pocket = pocket.replace('<aside>', '<aside><a href="#arcade">‹ ARCADE</a>').re
 s = head+'<body>'+template('club','<style>'+club.split('<script src=',1)[0])
 s += template('arcade',Path('arcade.html').read_text(encoding='utf-8'))+template('foot',Path('foot.html').read_text(encoding='utf-8'))
 s += template('sky',Path('sky.html').read_text(encoding='utf-8'))
+s += template('sea',Path('sea.html').read_text(encoding='utf-8'))
 s += template('slide',Path('slide.html').read_text(encoding='utf-8'))
 s += template('monster',Path('monster.html').read_text(encoding='utf-8'))
 s += template('raid',Path('raid.html').read_text(encoding='utf-8'))
@@ -67,14 +68,17 @@ s += script('router')+script('cars')+script('audio')
 for f in ['city','pursuit','damage','physics','fx','salon','crew','heat','heat-radio','play']:
     s += script(f,('club','monster') if f == 'physics' else 'club')
 s += ply_renderer()+script('aircraft')+script('lagoon')+script('cumulus')+script('shore-sharks')+script('shore')+script('dolphins')+script('glide')
+s += script('sea-physics')+script('sea-fleet')+script('sea-water')+script('sea-sound','sea')
 s += script('atlas')+script('orbit')+script('rocket')+script('robots')
 s += script('sky-cola')+script('sky-tour')+script('sky-flume')+script('slide-rider')+script('slide-decor')+script('slide-house','slide')+script('slide-room','slide')+script('slide-sound','slide')+script('slide','slide')
-for f in ['arcade','foot','pocket','sky','raid','monster']:
+for f in ['arcade','foot','pocket','sky','sea','raid','monster']:
     s += script(f,f)
 s += '</body></html>'
 # Keep unrelated files from the workspace out of the public release.
 sounds = ['bong1','crash','glass_breaking','mechanical_explosion','midnight','neon','skid','thud2','yell']
 s = s.replace('/*BANK*/{}',json.dumps({name:encode('sounds/'+name+'.mp3') for name in sounds}))
+sea_sounds = ['bois','canon','coque','corail','embruns','fer','gerbe','recul']
+s = s.replace('/*SEA_BANK*/{}',json.dumps({name:encode('sounds/sea/'+name+'.mp3') for name in sea_sounds}))
 for license in ['vendor/cuelume/LICENSE','vendor/ply2d/LICENSE','press-start-2p-LICENSE.txt','barlow-condensed-LICENSE.txt']:
     s += '\n<!-- '+Path(license).read_text(encoding='utf-8')+' -->'
 bundle = secure(s)

@@ -17,9 +17,9 @@ def require(condition, message):
 
 
 def verify(html):
-    for screen in ['arcade', 'slide', 'sky', 'foot', 'club', 'pocket', 'raid', 'monster']:
+    for screen in ['arcade', 'slide', 'sky', 'sea', 'foot', 'club', 'pocket', 'raid', 'monster']:
         require(html.count(f'<template id="tpl-{screen}">') == 1, screen)
-    for marker in ('/*BANK*/{}', '<!-- BUILD_CSP -->', '<script src=', 'Derniere-Sortie.mp3'):
+    for marker in ('/*BANK*/{}', '/*SEA_BANK*/{}', '<!-- BUILD_CSP -->', '<script src=', 'Derniere-Sortie.mp3'):
         require(marker not in html, f'Ressource non assemblée : {marker}')
     policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
     require(policy and "connect-src 'none'" in policy[1], 'CSP absente ou connexions ouvertes')
@@ -93,7 +93,7 @@ raid_levels()
 with tempfile.TemporaryDirectory() as temp:
     target = Path(temp)
     for pattern in ('*.js', '*.woff2', '*LICENSE.txt', '*.mp3', 'build*.py',
-                    'shell.html', 'slide.html', 'arcade.html', 'foot.html', 'sky.html', 'pocket.html', 'raid.html', 'monster.html'):
+                    'shell.html', 'slide.html', 'arcade.html', 'foot.html', 'sky.html', 'sea.html', 'pocket.html', 'raid.html', 'monster.html'):
         for file in ROOT.glob(pattern):
             shutil.copyfile(file, target / file.name)
     for folder in ('vendor', 'sounds'):

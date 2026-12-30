@@ -2,6 +2,11 @@
 
 Notable changes to Pixel Club. The game guide for Robo Raid is [docs/ROBO-RAID.md](docs/ROBO-RAID.md).
 
+## 2026-12-31 — Sea Bandits
+
+- [Sea Bandits](https://sambel.github.io/crash-club/#sea) joins the arcade. Dodge cannon fire, ram pirates and collect upgrades before the flagship arrives, or choose **Balade libre** to explore the lagoon.
+- The pause screen has separate volume controls for the **Corail** soundtrack and the boat and combat sounds.
+
 ## 2026-12-19 — Sky Bandits Free Flight
 
 ### Added

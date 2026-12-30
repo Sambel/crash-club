@@ -1,5 +1,5 @@
 // Orthographic lagoon. The sea repeats in world space, not screen space.
-const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
+const Lagoon=['arcade','sky','sea'].includes(screenId)&&(()=>{
  const {sin,cos,PI,round,max,min}=Math,T=2*PI
  const ink='#182044',cream='#fff4c8',foam='#cefff2'
  let seed=421
@@ -145,7 +145,10 @@ const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
    for(let i=0;i<4;i++)box(c,52+i*12,19+i*6,4,7,ink)
   }
   for(let i=0;i<6;i++)palm(c,(i%2?-1:1)*(27+r()*31),(r()-.5)*30-high,.55+r()*.57)
-  if(cliff)cv.slide=waterslide(c,high)
+  if(cliff){
+   if(screenId==='sea')cv.fall=high
+   else cv.slide=waterslide(c,high)
+  }
   return cv
  }
  // A twisting open flume, from the summit deck to the lagoon. Sample by
@@ -191,7 +194,23 @@ const Lagoon=['arcade','sky'].includes(screenId)&&(()=>{
  function land(c,index,x,y,k,t=0){
   const cv=isles[index%12]
   c.drawImage(cv,round(x-150*k),round(y-205*k),round(300*k),round(290*k))
-  if(cv.slide){
+  if(cv.fall){
+   c.save();c.translate(round(x),round(y));c.scale(k,k)
+   const top=30-cv.fall
+   path(c,'#247793',-14,top,9,top,16,40,-18,40)
+   path(c,'#58e2ec',-11,top-3,8,top-3,14,40,-16,40)
+   for(let i=0;i<32;i++){
+    const f=(t*1.14+i*.328)%1,a=top+f*(41-top)
+    const xx=((i*43)%19-10)*(1+f*.42)
+    box(c,xx,a,1+i%3,min(42-a,5+f*26),i%4?foam:'#98fcff')
+   }
+   oval(c,-1,42,30,8,'#26c6db')
+   for(let i=0;i<43;i++){
+    const f=(t*1.47+.393*i)%1
+    box(c,sin(2.4*i)*(12+f*19),40+4*sin(7*i)+4*f-4*f*(1-f)*(5+i%9),2+i%4,3,i%4?foam:cream)
+   }
+   c.restore()
+  }else if(cv.slide){
    const route=cv.slide
    c.save();c.translate(round(x),round(y));c.scale(k,k)
    for(let i=0;i<21;i++){
